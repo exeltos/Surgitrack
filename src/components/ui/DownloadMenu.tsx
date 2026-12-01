@@ -16,6 +16,7 @@ export default function DownloadMenu({
   variant = 'secondary',
   disabled,
   align = 'right',
+  extra = [],
 }: {
   /** The rows to download; built only when an option is chosen. */
   table: () => ExportTable;
@@ -29,6 +30,8 @@ export default function DownloadMenu({
   variant?: 'primary' | 'secondary';
   disabled?: boolean;
   align?: 'left' | 'right';
+  /** More ways to take the list away, listed after Excel and PDF (e.g. a ZIP of chosen rows). */
+  extra?: ActionMenuItem[];
 }) {
   const both = (label: string) =>
     grouped ? [tr('{0} · αναλυτικά', label), tr('{0} · ομαδοποιημένα', label)] : [label];
@@ -68,6 +71,7 @@ export default function DownloadMenu({
           },
         ]
       : []),
+    ...extra,
   ];
   return (
     <ActionMenu

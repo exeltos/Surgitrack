@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {CalendarDays, X} from 'lucide-react';
 import DownloadMenu from './DownloadMenu';
+import type {ActionMenuItem} from './ActionMenu';
 import PrintPreviewModal from '../assets/PrintPreviewModal';
 import {tableReportHtml, type ExportTable} from '../../core/exportTable';
 import {getI18nLang, tr} from '../../i18n';
@@ -15,6 +16,7 @@ export default function ListExport({
   grouped,
   disabled,
   pickDay,
+  extra,
 }: {
   table: (day?: string) => ExportTable;
   /** The grouped version of the same list. */
@@ -22,6 +24,8 @@ export default function ListExport({
   disabled?: boolean;
   /** Offers a day to take the list as it was on (the tables are built with it); none: only today's. */
   pickDay?: boolean;
+  /** More items for the Download menu, after Excel and PDF. */
+  extra?: ActionMenuItem[];
 }) {
   const [day, setDay] = useState('');
   const today = new Date().toLocaleDateString('sv-SE');
@@ -83,6 +87,7 @@ export default function ListExport({
           disabled={disabled}
           onPrint={preview(table)}
           onPrintGrouped={grouped ? preview(grouped) : undefined}
+          extra={extra}
         />
       </div>
       {report && <PrintPreviewModal title={report.title} html={report.html} onClose={() => setReport(null)} />}

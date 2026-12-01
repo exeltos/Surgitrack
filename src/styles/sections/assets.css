@@ -815,3 +815,18 @@ html body .sets-main .sets-expiry.expired {
     width: 184px;
   }
 }
+
+/* Sets list: a tick per Set (and one for all) for the ZIP download, before the name. */
+html body .set-pick {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+  accent-color: var(--c-cyan-40);
+  cursor: pointer;
+}
+/* The header cell has less side padding than the rows: line the «select all» tick up with the ticks below it. */
+html body th > .set-pick {
+  margin-left: 6px;
+}

@@ -1,12 +1,13 @@
 import {useBrowseList} from '../../core/browseList';
 import {STERILE_STATES, expiryStatus, formatExpiry, expiryFilterOptions, matchesExpiry} from '../../core/sterileExpiry';
 import {ListEmpty} from '../../components/ui/EmptyState';
-import {useMemo} from 'react';
+import {useMemo, useState} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
-import {Plus, ChevronRight, FileSpreadsheet} from 'lucide-react';
+import {Plus, ChevronRight, FileSpreadsheet, FileArchive} from 'lucide-react';
 import {limitFilterOptions, matchesUsage, usageFilterOptions} from '../../core/usageFilter';
 import ListExport from '../../components/ui/ListExport';
-import {setsExportTable} from '../../core/assetExport';
+import {setsExportTable, toolsExportTable} from '../../core/assetExport';
+import {downloadXlsxZip} from '../../core/exportTable';
 import {useLibraries} from '../../core/LibraryStore';
 import {MoreRows} from '../../components/ui/ProgressiveList';
 import {useProgressiveList} from '../../core/useProgressiveList';
@@ -37,6 +38,8 @@ export default function SetsPage() {
   const [usage, setUsage] = useRememberedState('usage', '');
   const [expiry, setExpiry] = useRememberedState('expiry', '');
   const [completeness, setCompleteness] = useRememberedState('completeness', '');
+  // Sets ticked for the .zip download (an Excel of its instruments per Set).
+  const [picked, setPicked] = useState<Set<string>>(new Set());
   // Limited-use and counted-use instruments per Set, for the usage filters.
   const limitedBySet = useMemo(() => {
     const map = new Map<string, typeof tools>();
@@ -82,6 +85,31 @@ export default function SetsPage() {
     tools.forEach(t => t.setId && map.set(t.setId, (map.get(t.setId) || 0) + 1));
     return map;
   }, [tools]);
+  // Only the Sets still listed count (a search or a filter may hide some that were ticked).
+  const pickedSets = filtered.filter(s => picked.has(s.id));
+  const allPicked = filtered.length > 0 && pickedSets.length === filtered.length;
+  const togglePick = (id: string) =>
+    setPicked(current => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const pickAll = () => setPicked(allPicked ? new Set() : new Set(filtered.map(s => s.id)));
+  const downloadPicked = () => {
+    if (!pickedSets.length) return;
+    const title = tr('Σετ εργαλείων');
+    void downloadXlsxZip(title, [
+      {name: `00 ${tr('Σύνοψη')}`, table: setsExportTable(pickedSets, memberCount, title)},
+      ...pickedSets.map(s => ({
+        name: `${s.barcode} ${s.name}`,
+        table: toolsExportTable(
+          tools.filter(t => t.setId === s.id && t.state !== 'RETIRED'),
+          `${s.barcode} · ${s.name}`,
+        ),
+      })),
+    ]);
+  };
   const order = useTableSort(filtered, {
     name: s => s.name,
     barcode: s => s.barcode,
@@ -217,12 +245,21 @@ export default function SetsPage() {
           },
         ]}
         extra={
-          <>
-            <ListExport
-              table={() => setsExportTable(filtered, memberCount, tr('Σετ εργαλείων'))}
-              disabled={filtered.length === 0}
-            />
-          </>
+          <ListExport
+            table={() => setsExportTable(filtered, memberCount, tr('Σετ εργαλείων'))}
+            disabled={filtered.length === 0}
+            extra={[
+              {
+                key: 'zip',
+                icon: <FileArchive size={16} />,
+                label: pickedSets.length ? tr('ZIP · {0} Σετ', pickedSets.length) : tr('ZIP επιλεγμένων'),
+                hint: tr('Ένα Excel με τα εργαλεία κάθε τσεκαρισμένου Σετ.'),
+                onSelect: downloadPicked,
+                disabled: !pickedSets.length,
+                title: pickedSets.length ? undefined : tr('Τσεκάρετε πρώτα Σετ στη λίστα.'),
+              },
+            ]}
+          />
         }
       />
       <ScrollableListPanel ariaLabel={tr('Λίστα Σετ εργαλείων')}>
@@ -260,7 +297,22 @@ export default function SetsPage() {
           <table className="asset-registry-table registry-fixed sets-registry sets-main">
             <thead>
               <tr>
-                <SortTh label={tr('Όνομα Σετ')} sortKey="name" sort={order.sort} onSort={order.toggle} />
+                <SortTh
+                  label={tr('Όνομα Σετ')}
+                  sortKey="name"
+                  sort={order.sort}
+                  onSort={order.toggle}
+                  before={
+                    <input
+                      type="checkbox"
+                      className="set-pick"
+                      checked={allPicked}
+                      onChange={pickAll}
+                      aria-label={tr('Επιλογή όλων των Σετ της λίστας')}
+                      title={tr('Επιλογή όλων των Σετ της λίστας')}
+                    />
+                  }
+                />
                 <SortTh label="Barcode" sortKey="barcode" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={tr('Ειδικότητα')} sortKey="specialty" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={tr('Τμήμα')} sortKey="department" sort={order.sort} onSort={order.toggle} />
@@ -279,6 +331,13 @@ export default function SetsPage() {
                   <tr key={s.id}>
                     <td>
                       <div className="registry-asset-name">
+                        <input
+                          type="checkbox"
+                          className="set-pick"
+                          checked={picked.has(s.id)}
+                          onChange={() => togglePick(s.id)}
+                          aria-label={tr('Επιλογή {0}', s.barcode)}
+                        />
                         <AssetTypeIcon kind="SET" framed size={15} />
                         <span>
                           {/* The colour tapes sit on the name's line, so every row keeps the same height. */}

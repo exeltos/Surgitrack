@@ -54,15 +54,15 @@ const crc32 = (bytes: Uint8Array) => {
   return (crc ^ 0xffffffff) >>> 0;
 };
 
-/** A zip archive without compression: enough for an .xlsx and needs no library. */
-const zip = (files: Array<{name: string; content: string}>) => {
+/** A zip archive without compression: enough for an .xlsx (or a folder of them) and needs no library. */
+const zipParts = (files: Array<{name: string; content: string | Uint8Array}>) => {
   const encoder = new TextEncoder();
   const parts: Uint8Array[] = [];
   const central: Uint8Array[] = [];
   let offset = 0;
   for (const file of files) {
     const name = encoder.encode(file.name);
-    const data = encoder.encode(file.content);
+    const data = typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
     const crc = crc32(data);
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
@@ -93,10 +93,10 @@ const zip = (files: Array<{name: string; content: string}>) => {
   end.setUint16(10, files.length, true);
   end.setUint32(12, centralSize, true);
   end.setUint32(16, offset, true);
-  return new Blob([...parts, ...central, new Uint8Array(end.buffer)] as BlobPart[], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
+  return [...parts, ...central, new Uint8Array(end.buffer)];
 };
+const zip = (files: Array<{name: string; content: string}>) =>
+  new Blob(zipParts(files) as BlobPart[], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 
 const sheetXml = (table: ExportTable) => {
   const width = table.headers.length;
@@ -270,6 +270,23 @@ const save = (blob: Blob, title: string, extension: string) => {
 /** Downloads the table as an Excel workbook. */
 export function downloadXlsx(table: ExportTable) {
   save(xlsxBlob(table), markTable(table).title, 'xlsx');
+}
+
+/**
+ * Several tables in one .zip, an Excel workbook each (a Set's instruments per file, say), named by `files[].name`
+ * (made safe for a file name, «.xlsx» added). `title` names the .zip.
+ */
+export async function downloadXlsxZip(title: string, files: Array<{name: string; table: ExportTable}>) {
+  const used = new Set<string>();
+  const entries = await Promise.all(
+    files.map(async ({name, table}) => {
+      let base = safeName(name) || 'SurgiTrack';
+      for (let n = 2; used.has(base); n++) base = `${safeName(name)}_${n}`;
+      used.add(base);
+      return {name: `${base}.xlsx`, content: new Uint8Array(await xlsxBlob(table).arrayBuffer())};
+    }),
+  );
+  save(new Blob(zipParts(entries) as BlobPart[], {type: 'application/zip'}), title, 'zip');
 }
 
 // Text that Excel or LibreOffice would read as a formula (= + - @, or a leading tab / carriage return).
