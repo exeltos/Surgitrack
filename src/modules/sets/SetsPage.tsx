@@ -245,22 +245,21 @@ export default function SetsPage() {
           },
         ]}
         extra={
-          <>
-            <ListExport
-              table={() => setsExportTable(filtered, memberCount, tr('Σετ εργαλείων'))}
-              disabled={filtered.length === 0}
-            />
-            <button
-              type="button"
-              className={`asset-filter-toggle ${pickedSets.length ? 'has-active' : ''}`}
-              onClick={downloadPicked}
-              disabled={!pickedSets.length}
-              title={tr('Τσεκάρετε Σετ στη λίστα: ένα Excel με τα εργαλεία κάθε Σετ, μαζί σε ένα αρχείο ZIP.')}
-            >
-              <FileArchive size={15} />
-              <span>{pickedSets.length ? tr('ZIP · {0} Σετ', pickedSets.length) : tr('ZIP επιλεγμένων')}</span>
-            </button>
-          </>
+          <ListExport
+            table={() => setsExportTable(filtered, memberCount, tr('Σετ εργαλείων'))}
+            disabled={filtered.length === 0}
+            extra={[
+              {
+                key: 'zip',
+                icon: <FileArchive size={16} />,
+                label: pickedSets.length ? tr('ZIP · {0} Σετ', pickedSets.length) : tr('ZIP επιλεγμένων'),
+                hint: tr('Ένα Excel με τα εργαλεία κάθε τσεκαρισμένου Σετ.'),
+                onSelect: downloadPicked,
+                disabled: !pickedSets.length,
+                title: pickedSets.length ? undefined : tr('Τσεκάρετε πρώτα Σετ στη λίστα.'),
+              },
+            ]}
+          />
         }
       />
       <ScrollableListPanel ariaLabel={tr('Λίστα Σετ εργαλείων')}>

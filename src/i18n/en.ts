@@ -810,8 +810,8 @@ export const en: Record<string, string> = {
   'Σε βλάβη': 'Under repair',
   'ZIP · {0} Σετ': 'ZIP · {0} Sets',
   'ZIP επιλεγμένων': 'ZIP of ticked',
-  'Τσεκάρετε Σετ στη λίστα: ένα Excel με τα εργαλεία κάθε Σετ, μαζί σε ένα αρχείο ZIP.':
-    'Tick Sets in the list: an Excel of each Set\u2019s instruments, together in one ZIP file.',
+  'Ένα Excel με τα εργαλεία κάθε τσεκαρισμένου Σετ.': 'An Excel of the instruments of each ticked Set.',
+  'Τσεκάρετε πρώτα Σετ στη λίστα.': 'Tick Sets in the list first.',
   'Επιλογή όλων των Σετ της λίστας': 'Select every Set in the list',
   'Επιλογή {0}': 'Select {0}',
   'Χωρίς κωδικό': 'No code',
