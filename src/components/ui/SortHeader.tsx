@@ -1,3 +1,4 @@
+import type {ReactNode} from 'react';
 import {ArrowDown, ArrowUp, ChevronsUpDown} from 'lucide-react';
 import {tr} from '../../i18n';
 import {ariaSortOf, type Sort} from '../../core/tableSort';
@@ -51,10 +52,13 @@ export function SortTh<K extends string>(props: {
   sort: Sort<K>;
   onSort: (key: K) => void;
   className?: string;
+  /** Something before the title in the same cell (a «select all» tick). */
+  before?: ReactNode;
 }) {
-  const {className, ...header} = props;
+  const {className, before, ...header} = props;
   return (
     <th className={className} aria-sort={ariaSortOf(header.sort, header.sortKey)}>
+      {before}
       <SortHeader {...header} />
     </th>
   );
