@@ -826,3 +826,7 @@ html body .set-pick {
   accent-color: var(--c-cyan-40);
   cursor: pointer;
 }
+/* The header cell has less side padding than the rows: line the «select all» tick up with the ticks below it. */
+html body th > .set-pick {
+  margin-left: 6px;
+}
