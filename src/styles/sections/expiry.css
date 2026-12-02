@@ -65,7 +65,8 @@ html body .expiry-rest-link:hover {
     width: 168px;
   }
   html body .registry-fixed:not(.sets-registry):not(.expiry-table) th:nth-child(5) {
-    width: 92px;
+    /* Wide enough for the «Εξαντλημένο» / «Σε βλάβη» badge under the figures. */
+    width: 116px;
   }
   html body .registry-fixed:not(.sets-registry):not(.expiry-table) th:nth-child(6) {
     width: 132px;

@@ -242,7 +242,13 @@ export default function StockPage() {
                       sort={order.sort}
                       onSort={order.toggle}
                     />
-                    <SortTh label={tr('Χρήσεις')} sortKey="uses" sort={order.sort} onSort={order.toggle} />
+                    <SortTh
+                      className="col-uses"
+                      label={tr('Χρήσεις')}
+                      sortKey="uses"
+                      sort={order.sort}
+                      onSort={order.toggle}
+                    />
                     <SortTh label={tr('Κατάσταση')} sortKey="state" sort={order.sort} onSort={order.toggle} />
                     <th>
                       <span className="visually-hidden">{tr('Άνοιγμα')}</span>
