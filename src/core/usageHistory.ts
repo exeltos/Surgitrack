@@ -16,14 +16,31 @@ export interface UsesOnDay {
 
 const CORRECTION = /^(?:Διόρθωση χρήσεων|Uses corrected)\s*·\s*(\d+)\s*→\s*(\d+)/;
 /**
- * The uses as they stand after a use or a correction, the way the user reads them on the instrument: what is left and
- * how many were made, "Υπόλοιπο 2 · χρήσεις 8/10"; a correction adds what they were before, "(πριν 7/10)".
+ * The uses as they stand after a use or a correction, the way the user reads them on the instrument: how many were
+ * made and what is left, "Χρήσεις 8/10 - Υπόλοιπο 2"; a correction adds what they were before, "(πριν 7/10)". Written
+ * before, the other way round: "Υπόλοιπο 2 · χρήσεις 8/10".
  */
 const LEFT =
   /(?:Υπόλοιπο|Left)\s*(-?\d+)\s*·\s*(?:χρήσεις|uses)\s*(\d+)\s*\/\s*(\d+)(?:\s*\((?:πριν|before)\s*(\d+)\s*\/)?/;
+const USED =
+  /(?:Χρήσεις|χρήσεις|Uses)\s*(\d+)\s*\/\s*(\d+)\s*-\s*(?:Υπόλοιπο|υπόλοιπο|left)\s*(-?\d+)(?:\s*\((?:πριν|before)\s*(\d+)\s*\/)?/;
 
-/** «Υπόλοιπο 2 · χρήσεις 8/10»: what is left and the uses made, out of the limit. */
-export const usesLeftText = (uses: number, limit: number) => `Υπόλοιπο ${limit - uses} · χρήσεις ${uses}/${limit}`;
+/** «Χρήσεις 8/10 - Υπόλοιπο 2»: the uses made out of the limit, and what is left. */
+export const usesLeftText = (uses: number, limit: number) => `Χρήσεις ${uses}/${limit} - Υπόλοιπο ${limit - uses}`;
+
+/**
+ * A movement's text as the history shows it: the uses as "Χρήσεις 8/10 - Υπόλοιπο 2" however they were written, and
+ * without the words «καταγραφή χρήσης» (the uses say it).
+ */
+export const usesShown = (text: string) =>
+  text
+    .replace(
+      /(?:Υπόλοιπο)\s*(-?\d+)\s*·\s*χρήσεις\s*(\d+)\s*\/\s*(\d+)/g,
+      (_, left, uses, limit) => `Χρήσεις ${uses}/${limit} - Υπόλοιπο ${left}`,
+    )
+    .split(' · ')
+    .filter(seg => !/^καταγραφή χρήσης$/i.test(seg.trim()))
+    .join(' · ');
 
 /** «−3 χρήσεις (clips)»: the uses one send took from an instrument used more than once in the operation. */
 const SEVERAL = /−\s*(\d+)\s*χρήσεις\s*\(clips\)/;
@@ -34,18 +51,20 @@ const SEVERAL = /−\s*(\d+)\s*χρήσεις\s*\(clips\)/;
  */
 export const correctionOf = (status: string): {from: number; to: number} | undefined => {
   const left = LEFT.exec(status);
-  if (left) {
-    const to = Number(left[2]);
+  const used = USED.exec(status);
+  const found = used ? {to: used[1], before: used[4]} : left ? {to: left[2], before: left[4]} : undefined;
+  if (found) {
+    const to = Number(found.to);
     const took = Number(SEVERAL.exec(status)?.[1] || 1);
-    return {from: left[4] !== undefined ? Number(left[4]) : Math.max(0, to - took), to};
+    return {from: found.before !== undefined ? Number(found.before) : Math.max(0, to - took), to};
   }
-  const used = CORRECTION.exec(status);
-  return used ? {from: Number(used[1]), to: Number(used[2])} : undefined;
+  const corrected = CORRECTION.exec(status);
+  return corrected ? {from: Number(corrected[1]), to: Number(corrected[2])} : undefined;
 };
 
 /**
  * How a correction of the uses is written in the history: by what is left when there is a limit (what the user reads
- * on the instrument), "Υπόλοιπο 2 · χρήσεις 8/10 (πριν 7/10)"; by the uses made when there is none.
+ * on the instrument), "Χρήσεις 8/10 - Υπόλοιπο 2 (πριν 7/10)"; by the uses made when there is none.
  */
 export const correctionText = (before: number, after: number, limit: number | undefined, label: string) =>
   limit ? `${label} · ${usesLeftText(after, limit)} (πριν ${before}/${limit})` : `${label} · ${before} → ${after}`;

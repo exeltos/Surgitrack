@@ -3,6 +3,7 @@ import {movementKindOf, movementText, type MovementKind} from '../../core/moveme
 import {tr, trData} from '../../i18n';
 import type {Movement} from '../../types/domain';
 import {time, type CycleEntry, type Round} from './traceModel';
+import {usesShown} from '../../core/usageHistory';
 
 type Props = {
   rounds: Round[];
@@ -253,7 +254,7 @@ const peopleOf = (m: Movement, stage?: string) => {
           : [['', recorder]];
   return {
     action: movementText(segments[0]),
-    rest: rest.map(movementText).join(' · '),
+    rest: usesShown(rest.join(' · ')).split(' · ').filter(Boolean).map(movementText).join(' · '),
     roles: roles.filter(([, who]) => !!who),
   };
 };
@@ -296,14 +297,19 @@ function MoveStep({
           {tr('Αιτιολογία')}: {m.note}
         </small>
       )}
-      {m.patientCode &&
-        (onPatient ? (
-          <button type="button" className="trace-link" onClick={() => onPatient(m.patientCode!)}>
-            {m.patientCode}
-          </button>
-        ) : (
-          <b>{m.patientCode}</b>
-        ))}
+      {m.patientCode && (
+        <span className="trace-flow-role">
+          {/* Under «Ασθενής» the column says it already. */}
+          {stage !== 'patient' && <i>{tr('Ασθενής')}:</i>}{' '}
+          {onPatient ? (
+            <button type="button" className="trace-link" onClick={() => onPatient(m.patientCode!)}>
+              {m.patientCode}
+            </button>
+          ) : (
+            <b>{m.patientCode}</b>
+          )}
+        </span>
+      )}
       {stage === 'patient' && m.from && <small>{trData(m.from)}</small>}
       {from && (
         <span className="trace-flow-role">

@@ -267,10 +267,11 @@ describe('TraceFlow', () => {
       within(round)
         .getAllByRole('listitem')
         .filter(li => li.classList.contains('trace-flow-step'));
-    expect(stepsOf(opened)[0]).toHaveTextContent('Υπόλοιπο 2 · χρήσεις 8/10');
-    expect(stepsOf(opened)[0]).toHaveTextContent('PT-5');
+    expect(stepsOf(opened)[0]).toHaveTextContent('Χρήσεις 8/10 - Υπόλοιπο 2');
+    expect(stepsOf(opened)[0]).toHaveTextContent('Ασθενής: PT-5');
     const patient = stepsOf(closed)[7];
     expect(patient).toHaveTextContent('PT-5');
+    expect(patient).not.toHaveTextContent('Ασθενής: PT-5');
     expect(patient).not.toHaveTextContent('Υπόλοιπο');
   });
 });

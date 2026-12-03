@@ -320,7 +320,7 @@ export function useAssetEditActions(
     });
     notify(
       asset.maxUses
-        ? tr('{0}: υπόλοιπο {1} · χρήσεις {2}/{3}.', asset.barcode, asset.maxUses - after, after, asset.maxUses)
+        ? tr('{0}: χρήσεις {1}/{2} - υπόλοιπο {3}.', asset.barcode, after, asset.maxUses, asset.maxUses - after)
         : tr('{0}: χρήσεις {1} → {2}.', asset.barcode, before, after),
     );
   };
@@ -350,7 +350,7 @@ export function useAssetEditActions(
     });
     notify(
       asset.maxUses
-        ? tr('{0}: υπόλοιπο {1} · χρήσεις {2}/{3}.', asset.barcode, asset.maxUses - after, after, asset.maxUses)
+        ? tr('{0}: χρήσεις {1}/{2} - υπόλοιπο {3}.', asset.barcode, after, asset.maxUses, asset.maxUses - after)
         : tr('{0}: χρήσεις {1} → {2}.', asset.barcode, before, after),
     );
   };

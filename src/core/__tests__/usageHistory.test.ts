@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {correctionOf, correctionText, usesLeftText, usesOnDay} from '../usageHistory';
+import {correctionOf, correctionText, usesLeftText, usesOnDay, usesShown} from '../usageHistory';
 import {toolsExportTable, toolsGroupedExportTable} from '../assetExport';
 import type {Movement, Tool} from '../../types/domain';
 
@@ -112,9 +112,9 @@ describe('the exports on a day', () => {
 
 describe('the uses written as what is left', () => {
   it('writes what is left and the uses made, with what they were before a correction', () => {
-    expect(usesLeftText(8, 10)).toBe('Υπόλοιπο 2 · χρήσεις 8/10');
+    expect(usesLeftText(8, 10)).toBe('Χρήσεις 8/10 - Υπόλοιπο 2');
     expect(correctionText(6, 7, 10, 'Διόρθωση χρήσεων')).toBe(
-      'Διόρθωση χρήσεων · Υπόλοιπο 3 · χρήσεις 7/10 (πριν 6/10)',
+      'Διόρθωση χρήσεων · Χρήσεις 7/10 - Υπόλοιπο 3 (πριν 6/10)',
     );
     expect(correctionText(6, 7, undefined, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · 6 → 7');
   });
@@ -127,8 +127,15 @@ describe('the uses written as what is left', () => {
     expect(correctionOf('Διόρθωση χρήσεων · 6 → 7 · Α')).toEqual({from: 6, to: 7});
     expect(correctionOf('Αποστολή')).toBeUndefined();
     // A limit lowered under the uses already made: what is left reads below zero.
-    expect(correctionText(8, 4, 3, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · Υπόλοιπο -1 · χρήσεις 4/3 (πριν 8/3)');
+    expect(correctionText(8, 4, 3, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · Χρήσεις 4/3 - Υπόλοιπο -1 (πριν 8/3)');
     expect(correctionOf('Διόρθωση χρήσεων · Υπόλοιπο -1 · χρήσεις 4/3 (πριν 8/3)')).toEqual({from: 8, to: 4});
+    expect(correctionOf('Διόρθωση χρήσεων · Χρήσεις 4/3 - Υπόλοιπο -1 (πριν 8/3) · Α')).toEqual({from: 8, to: 4});
+    expect(correctionOf('Αποστολή προς αποστείρωση · Χρήσεις 8/10 - Υπόλοιπο 2 · Α')).toEqual({from: 7, to: 8});
+  });
+  it('shows the uses made first and what is left, however they were written', () => {
+    expect(usesShown('καταγραφή χρήσης · Υπόλοιπο 2 · χρήσεις 8/10')).toBe('Χρήσεις 8/10 - Υπόλοιπο 2');
+    expect(usesShown('Χρήσεις 8/10 - Υπόλοιπο 2')).toBe('Χρήσεις 8/10 - Υπόλοιπο 2');
+    expect(usesShown('−1 χρήση σε 1 εργαλείο')).toBe('−1 χρήση σε 1 εργαλείο');
   });
   it('places the uses on a past day from the sends written with what is left', () => {
     const movements = [
