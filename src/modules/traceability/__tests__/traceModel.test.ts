@@ -33,6 +33,23 @@ describe('roundsOf', () => {
     ]);
   });
 
+  it('opens the next round with the send back to Sterilization that closed one (patient and uses left)', () => {
+    const send = {
+      ...move('send-1', '02/11/2026 11:00', 'P1'),
+      status: 'Αποστολή προς αποστείρωση · Υπόλοιπο 2 · χρήσεις 8/10',
+    };
+    const rounds = roundsOf(
+      [move('receive-1', '01/11/2026 08:00'), send, move('receive-2', '03/11/2026 08:00')],
+      [cycle('c1', '01/11/2026 10:00')],
+    );
+    expect(rounds.map(r => [r.opener?.id, r.moves.map(m => m.id)])).toEqual([
+      ['send-1', ['receive-2']],
+      [undefined, ['receive-1', 'send-1']],
+    ]);
+    // Sent and nothing since: the round under way is the one the send opened.
+    expect(roundsOf([send], [])[0].opener?.id).toBe('send-1');
+  });
+
   it('starts a new round at a second cycle with no use between', () => {
     const rounds = roundsOf([], [cycle('c1', '01/11/2026 10:00'), cycle('c2', '02/11/2026 10:00')]);
     expect(rounds.map(r => r.cycle?.id)).toEqual(['c2', 'c1']);

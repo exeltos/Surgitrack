@@ -291,7 +291,13 @@ export default function ToolsPage() {
                 <SortTh label="Barcode" sortKey="barcode" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={tr('Ειδικότητα')} sortKey="specialty" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={tr('Θέση')} sortKey="place" sort={order.sort} onSort={order.toggle} />
-                <SortTh label={tr('Χρήσεις')} sortKey="uses" sort={order.sort} onSort={order.toggle} />
+                <SortTh
+                  className="col-uses"
+                  label={tr('Χρήσεις')}
+                  sortKey="uses"
+                  sort={order.sort}
+                  onSort={order.toggle}
+                />
                 <SortTh label={tr('Κατάσταση')} sortKey="state" sort={order.sort} onSort={order.toggle} />
                 <th>
                   <span className="visually-hidden">{tr('Άνοιγμα')}</span>

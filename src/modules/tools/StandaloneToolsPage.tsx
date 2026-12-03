@@ -340,7 +340,13 @@ export default function StandaloneToolsPage() {
                 <SortTh label="Barcode" sortKey="barcode" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={tr('Ειδικότητα')} sortKey="specialty" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={tr('Τμήμα')} sortKey="department" sort={order.sort} onSort={order.toggle} />
-                <SortTh label={tr('Χρήσεις')} sortKey="uses" sort={order.sort} onSort={order.toggle} />
+                <SortTh
+                  className="col-uses"
+                  label={tr('Χρήσεις')}
+                  sortKey="uses"
+                  sort={order.sort}
+                  onSort={order.toggle}
+                />
                 <SortTh label={tr('Κατάσταση')} sortKey="state" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={tr('Λήξη')} sortKey="expiry" sort={order.sort} onSort={order.toggle} />
                 <th>

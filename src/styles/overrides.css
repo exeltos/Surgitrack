@@ -4379,6 +4379,16 @@ html body .usage-service-badge {
   font-weight: 650;
   white-space: nowrap;
 }
+/* In a list's uses column the badge sits on its own line under the figures, and the column is wide enough for it:
+   beside the figures it ran over into the Status column. */
+html body td > .usage-exhausted-badge,
+html body td > .usage-service-badge {
+  display: table;
+  margin: 3px 0 0;
+}
+html body table.registry-fixed th.col-uses {
+  width: 118px;
+}
 
 /* A strip of five cards (the individual instruments: the usage types) keeps them on one row on a wide screen. */
 html body .compact-kpis.kpis-wide {

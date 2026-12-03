@@ -6,6 +6,7 @@ import type {SetUpdatePatch, ToolUpdatePatch} from '../types';
 import {renameComposition, staleCompositionLines} from '../../core/nameCheck';
 import {templateWithAdded} from '../../core/compositionCheck';
 import {describeChanges} from '../../core/editChanges';
+import {correctionText} from '../../core/usageHistory';
 import {tr} from '../../i18n';
 import type {useSurgiSession} from './useSurgiSession';
 import type {useSurgiRecords} from './useSurgiRecords';
@@ -314,10 +315,14 @@ export function useAssetEditActions(
       assetKind: kind,
       from: asset.department || '—',
       to: asset.department || '—',
-      status: `Διόρθωση χρήσεων · ${before} → ${after} · ${currentUser.name}`,
+      status: `${correctionText(before, after, asset.maxUses, 'Διόρθωση χρήσεων')} · ${currentUser.name}`,
       by: currentUser.name,
     });
-    notify(tr('{0}: χρήσεις {1} → {2}.', asset.barcode, before, after));
+    notify(
+      asset.maxUses
+        ? tr('{0}: χρήσεις {1}/{2} - υπόλοιπο {3}.', asset.barcode, after, asset.maxUses, asset.maxUses - after)
+        : tr('{0}: χρήσεις {1} → {2}.', asset.barcode, before, after),
+    );
   };
   /**
    * Sets how many uses were made (an instrument that was in use before the system, brought in with its uses, or one
@@ -340,10 +345,14 @@ export function useAssetEditActions(
       assetKind: kind,
       from: asset.department || '—',
       to: asset.department || '—',
-      status: `${tr('Διόρθωση χρήσεων')} · ${before} → ${after} · ${currentUser.name}`,
+      status: `${correctionText(before, after, asset.maxUses, tr('Διόρθωση χρήσεων'))} · ${currentUser.name}`,
       by: currentUser.name,
     });
-    notify(tr('{0}: χρήσεις {1} → {2}.', asset.barcode, before, after));
+    notify(
+      asset.maxUses
+        ? tr('{0}: χρήσεις {1}/{2} - υπόλοιπο {3}.', asset.barcode, after, asset.maxUses, asset.maxUses - after)
+        : tr('{0}: χρήσεις {1} → {2}.', asset.barcode, before, after),
+    );
   };
   return {
     addToolsToSet,

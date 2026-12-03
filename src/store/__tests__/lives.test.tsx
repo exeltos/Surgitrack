@@ -114,7 +114,10 @@ describe('instrument lives', () => {
     const admin = renderHook(() => useSurgi(), {wrapper}).result;
     act(() => admin.current.correctUses('TOOL', tool.id, -1));
     expect(admin.current.tools.find(t => t.id === tool.id)!.uses).toBe(tool.uses - 1);
-    expect(admin.current.movements[0].status).toContain(`Διόρθωση χρήσεων · ${tool.uses} → ${tool.uses - 1}`);
+    const limit = tool.maxUses!;
+    expect(admin.current.movements[0].status).toContain(
+      `Διόρθωση χρήσεων · Χρήσεις ${tool.uses - 1}/${limit} - Υπόλοιπο ${limit - tool.uses + 1} (πριν ${tool.uses}/${limit})`,
+    );
   });
 
   it('counts the uses of an instrument with a wear check without a limit, never takes it out of use, and lets the admin add uses', () => {

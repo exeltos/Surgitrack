@@ -1,5 +1,6 @@
 import {releaseIndicatorVerdict} from '../../core/releaseIndicators';
 import {usesThisTime} from '../../core/usageStatus';
+import {usesLeftText} from '../../core/usageHistory';
 import type {
   AssetKind,
   PreparationRecord,
@@ -87,6 +88,7 @@ export function useReceiptAndCycleActions(
     const undo = takeSnapshot('DISPATCH', kind, id, sets, tools, {
       after: dispatchedToolExhausted ? 'RETIRED' : 'PENDING_STERILIZATION',
       usesCounted: limited.length > 0 || setLimited,
+      took: Object.fromEntries(limited.map(t => [t.id, usesOf(t)])),
     });
     if (!dispatchedToolExhausted) updateState(kind, id, 'PENDING_STERILIZATION');
     if (limited.length) {
@@ -119,6 +121,14 @@ export function useReceiptAndCycleActions(
         ),
       );
     }
+    // What is left of the dispatched item itself after this use, as the user reads it on the instrument.
+    const ownTool = kind === 'TOOL' ? limited.find(t => t.id === id && t.maxUses) : undefined;
+    const ownSet = setLimited ? sets.find(s => s.id === id) : undefined;
+    const left = ownTool
+      ? ` · ${usesLeftText(ownTool.uses + usesOf(ownTool), ownTool.maxUses!)}`
+      : ownSet?.maxUses
+        ? ` · ${usesLeftText((ownSet.uses || 0) + 1, ownSet.maxUses)}`
+        : '';
     const dispatchId = `m${uniqueStamp()}-${Math.random().toString(36).slice(2, 6)}`;
     addMovement({
       id: dispatchId,
@@ -134,7 +144,7 @@ export function useReceiptAndCycleActions(
         limited.length - several.length
           ? ` · −1 χρήση σε ${limited.length - several.length} εργαλεί${limited.length - several.length === 1 ? 'ο' : 'α'}`
           : ''
-      }${several.map(t => ` · −${usesOf(t)} χρήσεις (clips) · ${t.barcode}`).join('')}${notUsed.length ? ` · χωρίς χρήση: ${notUsed.map(t => t.barcode).join(', ')}` : ''}`,
+      }${several.map(t => ` · −${usesOf(t)} χρήσεις (clips) · ${t.barcode}`).join('')}${notUsed.length ? ` · χωρίς χρήση: ${notUsed.map(t => t.barcode).join(', ')}` : ''}${left}`,
       by: currentUser.name,
       patientCode,
       note,

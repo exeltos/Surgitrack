@@ -3,6 +3,7 @@ import {movementKindOf, movementText, type MovementKind} from '../../core/moveme
 import {tr, trData} from '../../i18n';
 import type {Movement} from '../../types/domain';
 import {time, type CycleEntry, type Round} from './traceModel';
+import {usesShown} from '../../core/usageHistory';
 
 type Props = {
   rounds: Round[];
@@ -92,9 +93,13 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
             if (!stage) return others.push(m);
             byStage.set(stage, [...(byStage.get(stage) || []), m]);
           });
-        const dates = [...round.moves.map(m => m.at), ...(round.cycle ? [round.cycle.at] : [])].sort(
-          (a, b) => time(a) - time(b),
-        );
+        // The send that opened this round (with the patient before it and what is left of the uses): «Αποστολή».
+        if (round.opener) byStage.set('send', [round.opener, ...(byStage.get('send') || [])]);
+        const dates = [
+          ...round.moves.map(m => m.at),
+          ...(round.opener ? [round.opener.at] : []),
+          ...(round.cycle ? [round.cycle.at] : []),
+        ].sort((a, b) => time(a) - time(b));
         const from = dates[0] && day(dates[0]);
         const to = dates.length > 1 ? day(dates[dates.length - 1]) : undefined;
         return (
@@ -135,7 +140,7 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
                       </div>
                     )}
                     {moves.map(m => (
-                      <MoveStep key={m.id} move={m} undone={undone.has(m.id)} onPatient={onPatient} />
+                      <MoveStep key={m.id} move={m} stage={stage.key} undone={undone.has(m.id)} onPatient={onPatient} />
                     ))}
                   </li>
                 );
@@ -249,13 +254,23 @@ const peopleOf = (m: Movement, stage?: string) => {
           : [['', recorder]];
   return {
     action: movementText(segments[0]),
-    rest: rest.map(movementText).join(' · '),
+    rest: usesShown(rest.join(' · ')).split(' · ').filter(Boolean).map(movementText).join(' · '),
     roles: roles.filter(([, who]) => !!who),
   };
 };
 
-function MoveStep({move: m, undone, onPatient}: {move: Movement; undone: boolean; onPatient?: (code: string) => void}) {
-  const stage = stageOf(m);
+function MoveStep({
+  move: m,
+  stage,
+  undone,
+  onPatient,
+}: {
+  move: Movement;
+  /** The column it is shown in: a send back with a patient is in «Αποστολή» of the round it opens too. */
+  stage: string;
+  undone: boolean;
+  onPatient?: (code: string) => void;
+}) {
   const {action, rest, roles} = peopleOf(m, stage);
   // Only a department is a place worth saying (where it came from, where it went): the steps inside Sterilization
   // (→ Σύνθεση, → Φόρτωση) are the stages themselves.
@@ -273,20 +288,28 @@ function MoveStep({move: m, undone, onPatient}: {move: Movement; undone: boolean
           {[action, rest].filter(Boolean).join(' · ')}
         </small>
       )}
-      {routine && rest && <small className={`trace-flow-action${failed ? ' failed' : ''}`}>{rest}</small>}
+      {/* Under «Ασθενής» the send back says only the patient: what it adds (the uses left) is said under «Αποστολή». */}
+      {routine && rest && stage !== 'patient' && (
+        <small className={`trace-flow-action${failed ? ' failed' : ''}`}>{rest}</small>
+      )}
       {m.undoes && m.note && (
         <small>
           {tr('Αιτιολογία')}: {m.note}
         </small>
       )}
-      {m.patientCode &&
-        (onPatient ? (
-          <button type="button" className="trace-link" onClick={() => onPatient(m.patientCode!)}>
-            {m.patientCode}
-          </button>
-        ) : (
-          <b>{m.patientCode}</b>
-        ))}
+      {m.patientCode && (
+        <span className="trace-flow-role">
+          {/* Under «Ασθενής» the column says it already. */}
+          {stage !== 'patient' && <i>{tr('Ασθενής')}:</i>}{' '}
+          {onPatient ? (
+            <button type="button" className="trace-link" onClick={() => onPatient(m.patientCode!)}>
+              {m.patientCode}
+            </button>
+          ) : (
+            <b>{m.patientCode}</b>
+          )}
+        </span>
+      )}
       {stage === 'patient' && m.from && <small>{trData(m.from)}</small>}
       {from && (
         <span className="trace-flow-role">

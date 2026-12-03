@@ -48,6 +48,8 @@ export type UndoSnapshot = {
   after: AssetState;
   /** A use was counted (only who may correct uses can take it back). */
   usesCounted: boolean;
+  /** The uses the movement took from each instrument it counted (a send), by the instrument's id. */
+  took?: Record<string, number>;
   /** Problem reports the movement opened (closed when it is undone). */
   issueIds?: string[];
   /** The record it wrote (receipt, delivery, preparation, stage check): left out of reports once undone. */
@@ -80,6 +82,7 @@ export function takeSnapshot(
   extra: {
     after: AssetState;
     usesCounted?: boolean;
+    took?: Record<string, number>;
     issueIds?: string[];
     recordId?: string;
     recall?: UndoSnapshot['recall'];
@@ -102,6 +105,7 @@ export function takeSnapshot(
     id,
     after: extra.after,
     usesCounted: !!extra.usesCounted,
+    ...(extra.took && Object.keys(extra.took).length ? {took: extra.took} : {}),
     ...(extra.issueIds?.length ? {issueIds: extra.issueIds} : {}),
     ...(extra.recordId ? {recordId: extra.recordId} : {}),
     ...(extra.recall?.length ? {recall: extra.recall} : {}),
