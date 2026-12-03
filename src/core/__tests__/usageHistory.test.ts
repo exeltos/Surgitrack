@@ -216,4 +216,24 @@ describe('the uses written as what is left', () => {
     expect(usesOnDay(relabelled, [old], '2026-11-30', now3).byId.get('t1')!.uses).toBe(5);
     expect(usesOnDay(relabelled, [old], '2026-12-01', now3).byId.get('t1')!.uses).toBe(8);
   });
+  it('reads an instrument send from what it kept, also one counted with a wear check', () => {
+    const own = move('30/11/2026 12:00', 'Αποστολή προς αποστείρωση · Υπόλοιπο 3 · χρήσεις 7/10 · Α');
+    const worn = {
+      ...move('01/12/2026 12:00', 'Ηλεκτρονική αποστολή · Α · −1 χρήση σε 1 εργαλείο'),
+      undo: {
+        action: 'DISPATCH',
+        kind: 'TOOL',
+        id: 't1',
+        after: 'PENDING_STERILIZATION',
+        usesCounted: true,
+        took: {t1: 1},
+        assets: [{kind: 'TOOL', id: 't1', before: {uses: 7}}],
+      },
+    } as Movement;
+    const tools = [tool({uses: 8, maxUses: undefined, wearCheck: true})];
+    const at = (day: string) =>
+      usesOnDay(tools, [worn, own], day, new Date(2026, 11, 3, 12).getTime()).byId.get('t1')!.uses;
+    expect(at('2026-11-30')).toBe(7);
+    expect(at('2026-12-01')).toBe(8);
+  });
 });

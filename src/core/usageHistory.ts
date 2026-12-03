@@ -87,12 +87,12 @@ const perMinute = (steps: Step[]): Step[] => {
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * The uses a Set's send took from its instruments, from what it kept of them before (to be undone). A send keeps the
+ * The uses a send (of a Set or an instrument) took from its instruments, from what it kept of them before (to be undone). A send keeps the
  * uses it took from each instrument it counted; an older one only says so in its text: one use from each instrument
  * counted, or the uses written next to it ("−3 χρήσεις (clips) · T1"), none from one marked not used ("χωρίς χρήση: T1,
  * T2"), under any barcode the instrument had.
  */
-const setSendSteps = (m: Movement, toolsById: Map<string, Tool>): Array<[string, {from: number; to: number}]> => {
+const sendSteps = (m: Movement, toolsById: Map<string, Tool>): Array<[string, {from: number; to: number}]> => {
   if (!m.undo || !m.undo.usesCounted || m.undo.legacy || m.undo.action !== 'DISPATCH') return [];
   const took = m.undo.took;
   const notUsed = new Set(
@@ -135,8 +135,9 @@ export const usesOnDay = (tools: Tool[], movements: Movement[], day: string, now
     if (m.undoes || undone.has(m.id)) continue;
     const stamp = movementStamp(m.at);
     if (!stamp) continue;
-    if (m.assetKind === 'SET') {
-      for (const [barcode, step] of setSendSteps(m, toolsById)) {
+    // A send keeps its instruments as they were before it: the uses it took are read from there, whatever the text.
+    if (m.assetKind === 'SET' || (m.undo?.took && m.undo.action === 'DISPATCH')) {
+      for (const [barcode, step] of sendSteps(m, toolsById)) {
         corrections.set(barcode, [...(corrections.get(barcode) || []), {stamp, ...step}]);
       }
       continue;
