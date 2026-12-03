@@ -585,6 +585,8 @@ export const en: Record<string, string> = {
   'Εργαλείο αντικατάστασης': 'Replacement instrument',
   'Εργαλείο περιορισμένων χρήσεων': 'Limited-use instrument',
   χρήσεις: 'uses',
+  υπόλοιπο: 'left',
+  '{0}: υπόλοιπο χρήσεων {1} → {2}.': '{0}: uses left {1} → {2}.',
   'Εργαλείο με έλεγχο φθοράς': 'Instrument with a wear check',
   'Εργαλείο που αφαιρείται': 'Instrument being removed',
   'Εργαλείο, κωδικός ή barcode σε {0}...': 'Instrument, code or barcode in {0}...',

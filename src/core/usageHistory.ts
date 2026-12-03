@@ -1,4 +1,5 @@
 import {movementStamp} from './movementTime';
+import {tr} from '../i18n';
 import type {Movement, Tool} from '../types/domain';
 
 /**
@@ -15,6 +16,32 @@ export interface UsesOnDay {
 }
 
 const CORRECTION = /^(?:Διόρθωση χρήσεων|Uses corrected)\s*·\s*(\d+)\s*→\s*(\d+)/;
+/**
+ * The same change told by what is left: "Διόρθωση χρήσεων · υπόλοιπο 4 → 3 · 7/10 χρήσεις", or a use in a patient
+ * recorded afterwards, "Χρήση σε ασθενή · υπόλοιπο 4 → 3 · 7/10 χρήσεις".
+ */
+const CORRECTION_LEFT =
+  /^(?:Διόρθωση χρήσεων|Uses corrected|Χρήση σε ασθενή|Use in a patient)\s*·\s*(?:υπόλοιπο|left)\s*(\d+)\s*→\s*(\d+)\s*·\s*(\d+)\s*\/\s*(\d+)/;
+
+/** The uses before and after a correction, from its movement's text (either way it is written); none: not one. */
+export const correctionOf = (status: string): {from: number; to: number} | undefined => {
+  const left = CORRECTION_LEFT.exec(status);
+  if (left) {
+    const limit = Number(left[4]);
+    return {from: limit - Number(left[1]), to: limit - Number(left[2])};
+  }
+  const used = CORRECTION.exec(status);
+  return used ? {from: Number(used[1]), to: Number(used[2])} : undefined;
+};
+
+/**
+ * How a correction of the uses is written in the history: by what is left when there is a limit (what the user reads
+ * on the instrument), "υπόλοιπο 4 → 3 · 7/10 χρήσεις"; by the uses made when there is none.
+ */
+export const correctionText = (before: number, after: number, limit: number | undefined, label: string) =>
+  limit
+    ? `${label} · ${tr('υπόλοιπο')} ${limit - before} → ${limit - after} · ${after}/${limit} ${tr('χρήσεις')}`
+    : `${label} · ${before} → ${after}`;
 const barcodeOf = (label: string) => label.split(' · ')[0].trim().toUpperCase();
 
 /** The end of a day (YYYY-MM-DD) as a time, local. */
@@ -60,10 +87,10 @@ export const usesOnDay = (tools: Tool[], movements: Movement[], day: string, now
     const barcode = barcodeOf(m.asset);
     const stamp = movementStamp(m.at);
     if (!stamp) continue;
-    const found = CORRECTION.exec(m.status);
+    const found = correctionOf(m.status);
     if (found) {
       const list = corrections.get(barcode) || [];
-      list.push({stamp, from: Number(found[1]), to: Number(found[2])});
+      list.push({stamp, ...found});
       corrections.set(barcode, list);
     } else if (/^(Δημιουργία|Created)/.test(m.status)) {
       created.set(barcode, Math.min(created.get(barcode) ?? Infinity, stamp));

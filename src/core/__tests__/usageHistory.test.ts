@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {usesOnDay} from '../usageHistory';
+import {correctionOf, correctionText, usesOnDay} from '../usageHistory';
 import {toolsExportTable, toolsGroupedExportTable} from '../assetExport';
 import type {Movement, Tool} from '../../types/domain';
 
@@ -107,5 +107,30 @@ describe('the exports on a day', () => {
     expect(table.rows[0][table.headers.indexOf('Χρήσεις που έγιναν')]).toBe(1);
     expect(table.rows[0][table.headers.indexOf('Υπόλοιπο ανά τεμάχιο')]).toBe('14');
     expect(table.title).toContain('1/11/2026');
+  });
+});
+
+describe('a correction of the uses, written by what is left', () => {
+  it('writes what is left when there is a limit, and the uses made when there is none', () => {
+    expect(correctionText(6, 7, 10, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · υπόλοιπο 4 → 3 · 7/10 χρήσεις');
+    expect(correctionText(6, 7, undefined, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · 6 → 7');
+  });
+  it('reads back the uses made from either form, and from a use in a patient recorded afterwards', () => {
+    expect(correctionOf('Διόρθωση χρήσεων · υπόλοιπο 4 → 3 · 7/10 χρήσεις · Α')).toEqual({from: 6, to: 7});
+    expect(correctionOf('Χρήση σε ασθενή · υπόλοιπο 3 → 2 · 8/10 χρήσεις · Α')).toEqual({from: 7, to: 8});
+    expect(correctionOf('Διόρθωση χρήσεων · 6 → 7 · Α')).toEqual({from: 6, to: 7});
+    expect(correctionOf('Αποστολή')).toBeUndefined();
+  });
+  it('places the uses on a past day from the corrections written by what is left', () => {
+    const movements = [
+      move('30/11/2026 12:00', 'Χρήση σε ασθενή · υπόλοιπο 4 → 3 · 7/10 χρήσεις · Α'),
+      move('01/12/2026 12:00', 'Χρήση σε ασθενή · υπόλοιπο 3 → 2 · 8/10 χρήσεις · Α'),
+    ];
+    const at = (day: string) =>
+      usesOnDay([tool({uses: 8, maxUses: 10})], movements, day, new Date(2026, 11, 3, 12).getTime()).byId.get('t1')!
+        .uses;
+    expect(at('2026-11-29')).toBe(6);
+    expect(at('2026-11-30')).toBe(7);
+    expect(at('2026-12-01')).toBe(8);
   });
 });
