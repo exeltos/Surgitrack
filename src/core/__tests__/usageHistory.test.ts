@@ -142,4 +142,16 @@ describe('the uses written as what is left', () => {
     expect(at('2026-11-30')).toBe(7);
     expect(at('2026-12-01')).toBe(8);
   });
+  it('takes the uses a send says it took (clips), and leaves out a send that was undone', () => {
+    expect(
+      correctionOf('Ηλεκτρονική αποστολή · Α · −3 χρήσεις (clips) · T000001 · Υπόλοιπο 12 · χρήσεις 8/20'),
+    ).toEqual({
+      from: 5,
+      to: 8,
+    });
+    const sent = move('30/11/2026 12:00', 'Αποστολή προς αποστείρωση · Υπόλοιπο 2 · χρήσεις 8/10 · Α');
+    const undo = {...move('30/11/2026 12:05', 'Αναίρεση αποστολής'), undoes: sent.id} as Movement;
+    const day = usesOnDay([tool({uses: 7, maxUses: 10})], [undo, sent], '2026-12-01', new Date(2026, 11, 3).getTime());
+    expect(day.byId.get('t1')!.uses).toBe(7);
+  });
 });

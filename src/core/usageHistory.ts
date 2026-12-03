@@ -25,15 +25,19 @@ const LEFT =
 /** «Υπόλοιπο 2 · χρήσεις 8/10»: what is left and the uses made, out of the limit. */
 export const usesLeftText = (uses: number, limit: number) => `Υπόλοιπο ${limit - uses} · χρήσεις ${uses}/${limit}`;
 
+/** «−3 χρήσεις (clips)»: the uses one send took from an instrument used more than once in the operation. */
+const SEVERAL = /−\s*(\d+)\s*χρήσεις\s*\(clips\)/;
+
 /**
  * The uses before and after a change, from its movement's text: a correction ("Διόρθωση χρήσεων · 6 → 7", or by what is
- * left with what they were before), or a use recorded with what is left (one use: before is one less).
+ * left with what they were before), or a send recorded with what is left (one use, or the uses it says it took).
  */
 export const correctionOf = (status: string): {from: number; to: number} | undefined => {
   const left = LEFT.exec(status);
   if (left) {
     const to = Number(left[2]);
-    return {from: left[4] !== undefined ? Number(left[4]) : Math.max(0, to - 1), to};
+    const took = Number(SEVERAL.exec(status)?.[1] || 1);
+    return {from: left[4] !== undefined ? Number(left[4]) : Math.max(0, to - took), to};
   }
   const used = CORRECTION.exec(status);
   return used ? {from: Number(used[1]), to: Number(used[2])} : undefined;
@@ -84,9 +88,11 @@ export const usesOnDay = (tools: Tool[], movements: Movement[], day: string, now
   const cutoff = endOfDay(day);
   const corrections = new Map<string, Array<{stamp: number; from: number; to: number}>>();
   const created = new Map<string, number>();
+  // A move undone (a send made by mistake) changed nothing in the end: its uses were put back.
+  const undone = new Set(movements.map(m => m.undoes).filter((id): id is string => !!id));
   // The movements are kept newest first: walking them oldest first keeps corrections of the same minute in order.
   for (const m of [...movements].reverse()) {
-    if (m.assetKind !== 'TOOL' || m.undoes) continue;
+    if (m.assetKind !== 'TOOL' || m.undoes || undone.has(m.id)) continue;
     const barcode = barcodeOf(m.asset);
     const stamp = movementStamp(m.at);
     if (!stamp) continue;
