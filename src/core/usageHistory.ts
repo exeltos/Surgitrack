@@ -1,5 +1,4 @@
 import {movementStamp} from './movementTime';
-import {tr} from '../i18n';
 import type {Movement, Tool} from '../types/domain';
 
 /**
@@ -17,18 +16,24 @@ export interface UsesOnDay {
 
 const CORRECTION = /^(?:Διόρθωση χρήσεων|Uses corrected)\s*·\s*(\d+)\s*→\s*(\d+)/;
 /**
- * The same change told by what is left: "Διόρθωση χρήσεων · υπόλοιπο 4 → 3 · 7/10 χρήσεις", or a use in a patient
- * recorded afterwards, "Χρήση σε ασθενή · υπόλοιπο 4 → 3 · 7/10 χρήσεις".
+ * The uses as they stand after a use or a correction, the way the user reads them on the instrument: what is left and
+ * how many were made, "Υπόλοιπο 2 · χρήσεις 8/10"; a correction adds what they were before, "(πριν 7/10)".
  */
-const CORRECTION_LEFT =
-  /^(?:Διόρθωση χρήσεων|Uses corrected|Χρήση σε ασθενή|Use in a patient)\s*·\s*(?:υπόλοιπο|left)\s*(-?\d+)\s*→\s*(-?\d+)\s*·\s*(\d+)\s*\/\s*(\d+)/;
+const LEFT =
+  /(?:Υπόλοιπο|Left)\s*(-?\d+)\s*·\s*(?:χρήσεις|uses)\s*(\d+)\s*\/\s*(\d+)(?:\s*\((?:πριν|before)\s*(\d+)\s*\/)?/;
 
-/** The uses before and after a correction, from its movement's text (either way it is written); none: not one. */
+/** «Υπόλοιπο 2 · χρήσεις 8/10»: what is left and the uses made, out of the limit. */
+export const usesLeftText = (uses: number, limit: number) => `Υπόλοιπο ${limit - uses} · χρήσεις ${uses}/${limit}`;
+
+/**
+ * The uses before and after a change, from its movement's text: a correction ("Διόρθωση χρήσεων · 6 → 7", or by what is
+ * left with what they were before), or a use recorded with what is left (one use: before is one less).
+ */
 export const correctionOf = (status: string): {from: number; to: number} | undefined => {
-  const left = CORRECTION_LEFT.exec(status);
+  const left = LEFT.exec(status);
   if (left) {
-    const limit = Number(left[4]);
-    return {from: limit - Number(left[1]), to: limit - Number(left[2])};
+    const to = Number(left[2]);
+    return {from: left[4] !== undefined ? Number(left[4]) : Math.max(0, to - 1), to};
   }
   const used = CORRECTION.exec(status);
   return used ? {from: Number(used[1]), to: Number(used[2])} : undefined;
@@ -36,12 +41,10 @@ export const correctionOf = (status: string): {from: number; to: number} | undef
 
 /**
  * How a correction of the uses is written in the history: by what is left when there is a limit (what the user reads
- * on the instrument), "υπόλοιπο 4 → 3 · 7/10 χρήσεις"; by the uses made when there is none.
+ * on the instrument), "Υπόλοιπο 2 · χρήσεις 8/10 (πριν 7/10)"; by the uses made when there is none.
  */
 export const correctionText = (before: number, after: number, limit: number | undefined, label: string) =>
-  limit
-    ? `${label} · ${tr('υπόλοιπο')} ${limit - before} → ${limit - after} · ${after}/${limit} ${tr('χρήσεις')}`
-    : `${label} · ${before} → ${after}`;
+  limit ? `${label} · ${usesLeftText(after, limit)} (πριν ${before}/${limit})` : `${label} · ${before} → ${after}`;
 const barcodeOf = (label: string) => label.split(' · ')[0].trim().toUpperCase();
 
 /** The end of a day (YYYY-MM-DD) as a time, local. */

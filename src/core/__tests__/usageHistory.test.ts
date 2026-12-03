@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {correctionOf, correctionText, usesOnDay} from '../usageHistory';
+import {correctionOf, correctionText, usesLeftText, usesOnDay} from '../usageHistory';
 import {toolsExportTable, toolsGroupedExportTable} from '../assetExport';
 import type {Movement, Tool} from '../../types/domain';
 
@@ -110,24 +110,30 @@ describe('the exports on a day', () => {
   });
 });
 
-describe('a correction of the uses, written by what is left', () => {
-  it('writes what is left when there is a limit, and the uses made when there is none', () => {
-    expect(correctionText(6, 7, 10, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · υπόλοιπο 4 → 3 · 7/10 χρήσεις');
+describe('the uses written as what is left', () => {
+  it('writes what is left and the uses made, with what they were before a correction', () => {
+    expect(usesLeftText(8, 10)).toBe('Υπόλοιπο 2 · χρήσεις 8/10');
+    expect(correctionText(6, 7, 10, 'Διόρθωση χρήσεων')).toBe(
+      'Διόρθωση χρήσεων · Υπόλοιπο 3 · χρήσεις 7/10 (πριν 6/10)',
+    );
     expect(correctionText(6, 7, undefined, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · 6 → 7');
   });
-  it('reads back the uses made from either form, and from a use in a patient recorded afterwards', () => {
-    expect(correctionOf('Διόρθωση χρήσεων · υπόλοιπο 4 → 3 · 7/10 χρήσεις · Α')).toEqual({from: 6, to: 7});
-    expect(correctionOf('Χρήση σε ασθενή · υπόλοιπο 3 → 2 · 8/10 χρήσεις · Α')).toEqual({from: 7, to: 8});
+  it('reads back the uses from a correction, from a send with what is left (one use), and from the older form', () => {
+    expect(correctionOf('Διόρθωση χρήσεων · Υπόλοιπο 3 · χρήσεις 7/10 (πριν 6/10) · Α')).toEqual({from: 6, to: 7});
+    expect(correctionOf('Αποστολή προς αποστείρωση · καταγραφή χρήσης · Υπόλοιπο 2 · χρήσεις 8/10')).toEqual({
+      from: 7,
+      to: 8,
+    });
     expect(correctionOf('Διόρθωση χρήσεων · 6 → 7 · Α')).toEqual({from: 6, to: 7});
     expect(correctionOf('Αποστολή')).toBeUndefined();
-    // A limit lowered under the uses already made: what was left reads below zero.
-    expect(correctionText(8, 4, 5, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · υπόλοιπο -3 → 1 · 4/5 χρήσεις');
-    expect(correctionOf('Διόρθωση χρήσεων · υπόλοιπο -3 → 1 · 4/5 χρήσεις · Α')).toEqual({from: 8, to: 4});
+    // A limit lowered under the uses already made: what is left reads below zero.
+    expect(correctionText(8, 4, 3, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · Υπόλοιπο -1 · χρήσεις 4/3 (πριν 8/3)');
+    expect(correctionOf('Διόρθωση χρήσεων · Υπόλοιπο -1 · χρήσεις 4/3 (πριν 8/3)')).toEqual({from: 8, to: 4});
   });
-  it('places the uses on a past day from the corrections written by what is left', () => {
+  it('places the uses on a past day from the sends written with what is left', () => {
     const movements = [
-      move('30/11/2026 12:00', 'Χρήση σε ασθενή · υπόλοιπο 4 → 3 · 7/10 χρήσεις · Α'),
-      move('01/12/2026 12:00', 'Χρήση σε ασθενή · υπόλοιπο 3 → 2 · 8/10 χρήσεις · Α'),
+      move('30/11/2026 12:00', 'Αποστολή προς αποστείρωση · καταγραφή χρήσης · Υπόλοιπο 3 · χρήσεις 7/10 · Α'),
+      move('01/12/2026 12:00', 'Αποστολή προς αποστείρωση · καταγραφή χρήσης · Υπόλοιπο 2 · χρήσεις 8/10 · Α'),
     ];
     const at = (day: string) =>
       usesOnDay([tool({uses: 8, maxUses: 10})], movements, day, new Date(2026, 11, 3, 12).getTime()).byId.get('t1')!

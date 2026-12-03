@@ -1,4 +1,5 @@
 import {parseDisplayDate} from '../../core/displayDate';
+import {movementKindOf} from '../../core/movementText';
 import type {
   Movement,
   ProcessLoadItem,
@@ -113,9 +114,11 @@ export const cyclesOf = (
 
 /**
  * One round of an item: from its return to sterilization through the cycle and the delivery to its use on a patient.
- * A round closes after a use with a patient code, and a second cycle without a use between starts a new one.
+ * A round closes after a use with a patient code, and a second cycle without a use between starts a new one. The send
+ * back to Sterilization that closed a round (with its patient and what is left of the uses) also opens the next one:
+ * `opener`, shown under «Αποστολή» of that round, while the closed round keeps only the patient under «Ασθενής».
  */
-export type Round = {key: string; cycle?: CycleEntry; moves: Movement[]};
+export type Round = {key: string; cycle?: CycleEntry; moves: Movement[]; opener?: Movement};
 
 export const roundsOf = (moves: Movement[], cycles: CycleEntry[]): Round[] => {
   type Event = {at: number; move?: Movement; cycle?: CycleEntry};
@@ -129,6 +132,8 @@ export const roundsOf = (moves: Movement[], cycles: CycleEntry[]): Round[] => {
     if (current) rounds.push(current);
     current = undefined;
   };
+  // A round opened by a send and nothing else yet.
+  const onlyOpened = (round?: Round) => !!round?.opener && !round.moves.length && !round.cycle;
   events.forEach(e => {
     if (e.cycle) {
       if (current?.cycle) close();
@@ -139,13 +144,23 @@ export const roundsOf = (moves: Movement[], cycles: CycleEntry[]): Round[] => {
     const m = e.move!;
     // The same use recorded twice (used, then sent back with the code): it stays with the round it ended.
     const previous = rounds[rounds.length - 1];
-    if (!current && m.patientCode && previous?.moves.some(x => x.patientCode === m.patientCode)) {
+    if (
+      (!current || onlyOpened(current)) &&
+      m.patientCode &&
+      previous?.moves.some(x => x.patientCode === m.patientCode)
+    ) {
       previous.moves.push(m);
+      // A send back recorded after the use: it opens the next round all the same.
+      if (movementKindOf(m.status) === 'SEND') current = {...(current || {key: `${m.id}:next`, moves: []}), opener: m};
       return;
     }
     current ??= {key: m.id, moves: []};
     current.moves.push(m);
-    if (m.patientCode) close();
+    if (m.patientCode) {
+      close();
+      // The send back with the patient starts the item's next round in Sterilization.
+      if (movementKindOf(m.status) === 'SEND') current = {key: `${m.id}:next`, moves: [], opener: m};
+    }
   });
   close();
   return rounds.reverse();
@@ -220,7 +235,11 @@ export const roundsBetween = (rounds: Round[], from: string, to: string) => {
   const end = to ? dayEdge(to, true) : undefined;
   if (start === undefined && end === undefined) return rounds;
   return rounds.filter(r =>
-    [...r.moves.map(m => m.at), ...(r.cycle ? [r.cycle.start, r.cycle.at] : [])].some(at => {
+    [
+      ...r.moves.map(m => m.at),
+      ...(r.opener ? [r.opener.at] : []),
+      ...(r.cycle ? [r.cycle.start, r.cycle.at] : []),
+    ].some(at => {
       const t = time(at);
       return !!t && (start === undefined || t >= start) && (end === undefined || t <= end);
     }),

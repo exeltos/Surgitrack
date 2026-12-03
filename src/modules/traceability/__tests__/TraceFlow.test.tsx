@@ -248,4 +248,29 @@ describe('TraceFlow', () => {
     expect(step).toHaveTextContent('Αναίρεσε ΕΛΕΝΗ');
     expect(step).not.toHaveTextContent('Παρέλαβε ΕΛΕΝΗ');
   });
+
+  it('says what is left of the uses under «Αποστολή» of the round the send opens, and only the patient under «Ασθενής»', () => {
+    const send = move('s', 'Αποστολή προς αποστείρωση · Υπόλοιπο 2 · χρήσεις 8/10', '01/12/2026 12:00', {
+      patientCode: 'PT-5',
+    });
+    render(
+      <TraceFlow
+        rounds={[
+          {key: 'next', moves: [], opener: send},
+          {key: 'closed', moves: [move('r', 'Παραλαβή στην Αποστείρωση', '28/11/2026 08:00'), send]},
+        ]}
+        undone={new Set()}
+      />,
+    );
+    const [opened, closed] = screen.getAllByRole('listitem').filter(li => li.classList.contains('trace-flow-round'));
+    const stepsOf = (round: HTMLElement) =>
+      within(round)
+        .getAllByRole('listitem')
+        .filter(li => li.classList.contains('trace-flow-step'));
+    expect(stepsOf(opened)[0]).toHaveTextContent('Υπόλοιπο 2 · χρήσεις 8/10');
+    expect(stepsOf(opened)[0]).toHaveTextContent('PT-5');
+    const patient = stepsOf(closed)[7];
+    expect(patient).toHaveTextContent('PT-5');
+    expect(patient).not.toHaveTextContent('Υπόλοιπο');
+  });
 });

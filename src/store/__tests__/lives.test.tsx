@@ -116,7 +116,7 @@ describe('instrument lives', () => {
     expect(admin.current.tools.find(t => t.id === tool.id)!.uses).toBe(tool.uses - 1);
     const limit = tool.maxUses!;
     expect(admin.current.movements[0].status).toContain(
-      `Διόρθωση χρήσεων · υπόλοιπο ${limit - tool.uses} → ${limit - tool.uses + 1} · ${tool.uses - 1}/${limit} χρήσεις`,
+      `Διόρθωση χρήσεων · Υπόλοιπο ${limit - tool.uses + 1} · χρήσεις ${tool.uses - 1}/${limit} (πριν ${tool.uses}/${limit})`,
     );
   });
 
