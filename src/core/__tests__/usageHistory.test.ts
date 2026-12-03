@@ -120,6 +120,9 @@ describe('a correction of the uses, written by what is left', () => {
     expect(correctionOf('Χρήση σε ασθενή · υπόλοιπο 3 → 2 · 8/10 χρήσεις · Α')).toEqual({from: 7, to: 8});
     expect(correctionOf('Διόρθωση χρήσεων · 6 → 7 · Α')).toEqual({from: 6, to: 7});
     expect(correctionOf('Αποστολή')).toBeUndefined();
+    // A limit lowered under the uses already made: what was left reads below zero.
+    expect(correctionText(8, 4, 5, 'Διόρθωση χρήσεων')).toBe('Διόρθωση χρήσεων · υπόλοιπο -3 → 1 · 4/5 χρήσεις');
+    expect(correctionOf('Διόρθωση χρήσεων · υπόλοιπο -3 → 1 · 4/5 χρήσεις · Α')).toEqual({from: 8, to: 4});
   });
   it('places the uses on a past day from the corrections written by what is left', () => {
     const movements = [

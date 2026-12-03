@@ -21,7 +21,7 @@ const CORRECTION = /^(?:Διόρθωση χρήσεων|Uses corrected)\s*·\s*(
  * recorded afterwards, "Χρήση σε ασθενή · υπόλοιπο 4 → 3 · 7/10 χρήσεις".
  */
 const CORRECTION_LEFT =
-  /^(?:Διόρθωση χρήσεων|Uses corrected|Χρήση σε ασθενή|Use in a patient)\s*·\s*(?:υπόλοιπο|left)\s*(\d+)\s*→\s*(\d+)\s*·\s*(\d+)\s*\/\s*(\d+)/;
+  /^(?:Διόρθωση χρήσεων|Uses corrected|Χρήση σε ασθενή|Use in a patient)\s*·\s*(?:υπόλοιπο|left)\s*(-?\d+)\s*→\s*(-?\d+)\s*·\s*(\d+)\s*\/\s*(\d+)/;
 
 /** The uses before and after a correction, from its movement's text (either way it is written); none: not one. */
 export const correctionOf = (status: string): {from: number; to: number} | undefined => {
