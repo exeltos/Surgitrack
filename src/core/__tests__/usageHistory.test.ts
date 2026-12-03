@@ -154,4 +154,32 @@ describe('the uses written as what is left', () => {
     const day = usesOnDay([tool({uses: 7, maxUses: 10})], [undo, sent], '2026-12-01', new Date(2026, 11, 3).getTime());
     expect(day.byId.get('t1')!.uses).toBe(7);
   });
+  it('counts the uses a Set send took from its instruments, from what it kept of them before', () => {
+    const own = move('30/11/2026 12:00', 'Αποστολή προς αποστείρωση · Υπόλοιπο 3 · χρήσεις 7/10 · Α');
+    const setSend = {
+      ...move(
+        '01/12/2026 12:00',
+        'Ηλεκτρονική αποστολή · Α · −1 χρήση σε 1 εργαλείο · χωρίς χρήση: T000002',
+        'S1 · SET',
+      ),
+      assetKind: 'SET',
+      undo: {
+        action: 'DISPATCH',
+        kind: 'SET',
+        id: 's1',
+        after: 'PENDING_STERILIZATION',
+        usesCounted: true,
+        assets: [
+          {kind: 'TOOL', id: 't1', before: {uses: 7}},
+          {kind: 'TOOL', id: 't2', before: {uses: 4}},
+        ],
+      },
+    } as Movement;
+    const tools = [tool({uses: 8, maxUses: 10}), tool({id: 't2', barcode: 'T000002', uses: 4, maxUses: 10})];
+    const at = (day: string) => usesOnDay(tools, [setSend, own], day, new Date(2026, 11, 3, 12).getTime()).byId;
+    expect(at('2026-11-30').get('t1')!.uses).toBe(7);
+    expect(at('2026-12-01').get('t1')!.uses).toBe(8);
+    expect(at('2026-12-01').get('t2')!.uses).toBe(4);
+    expect(at('2026-11-30').get('t2')!.uses).toBe(4);
+  });
 });

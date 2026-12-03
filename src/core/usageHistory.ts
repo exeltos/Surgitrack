@@ -84,6 +84,35 @@ const perMinute = (steps: Step[]): Step[] => {
     });
 };
 
+/**
+ * The uses a Set's send took from its instruments: the send keeps them as they were before (to be undone), and each
+ * instrument counted lost one use, or the uses written next to it ("−3 χρήσεις (clips) · T1"); one marked not used
+ * ("χωρίς χρήση: T1, T2") lost none.
+ */
+const setSendSteps = (m: Movement, toolsById: Map<string, Tool>): Array<[string, {from: number; to: number}]> => {
+  if (!m.undo || !m.undo.usesCounted || m.undo.legacy || m.undo.action !== 'DISPATCH') return [];
+  const notUsed = new Set(
+    (/(?:χωρίς χρήση):\s*([^·]+)/.exec(m.status)?.[1] || '')
+      .split(',')
+      .map(b => b.trim().toUpperCase())
+      .filter(Boolean),
+  );
+  const steps: Array<[string, {from: number; to: number}]> = [];
+  for (const asset of m.undo.assets) {
+    const tool = asset.kind === 'TOOL' ? toolsById.get(asset.id) : undefined;
+    const before = asset.before.uses;
+    if (!tool || typeof before !== 'number' || !(tool.maxUses || tool.wearCheck)) continue;
+    const barcode = tool.barcode.toUpperCase();
+    if (notUsed.has(barcode)) continue;
+    const clips = new RegExp(
+      `−\\s*(\\d+)\\s*χρήσεις\\s*\\(clips\\)\\s*·\\s*${barcode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`,
+      'i',
+    ).exec(m.status);
+    steps.push([barcode, {from: before, to: before + Number(clips?.[1] || 1)}]);
+  }
+  return steps;
+};
+
 export const usesOnDay = (tools: Tool[], movements: Movement[], day: string, now = Date.now()): UsesOnDay => {
   const cutoff = endOfDay(day);
   const corrections = new Map<string, Array<{stamp: number; from: number; to: number}>>();
@@ -91,11 +120,19 @@ export const usesOnDay = (tools: Tool[], movements: Movement[], day: string, now
   // A move undone (a send made by mistake) changed nothing in the end: its uses were put back.
   const undone = new Set(movements.map(m => m.undoes).filter((id): id is string => !!id));
   // The movements are kept newest first: walking them oldest first keeps corrections of the same minute in order.
+  const toolsById = new Map(tools.map(t => [t.id, t]));
   for (const m of [...movements].reverse()) {
-    if (m.assetKind !== 'TOOL' || m.undoes || undone.has(m.id)) continue;
-    const barcode = barcodeOf(m.asset);
+    if (m.undoes || undone.has(m.id)) continue;
     const stamp = movementStamp(m.at);
     if (!stamp) continue;
+    if (m.assetKind === 'SET') {
+      for (const [barcode, step] of setSendSteps(m, toolsById)) {
+        corrections.set(barcode, [...(corrections.get(barcode) || []), {stamp, ...step}]);
+      }
+      continue;
+    }
+    if (m.assetKind !== 'TOOL') continue;
+    const barcode = barcodeOf(m.asset);
     const found = correctionOf(m.status);
     if (found) {
       const list = corrections.get(barcode) || [];
