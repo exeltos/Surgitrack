@@ -84,15 +84,19 @@ const perMinute = (steps: Step[]): Step[] => {
     });
 };
 
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /**
- * The uses a Set's send took from its instruments: the send keeps them as they were before (to be undone), and each
- * instrument counted lost one use, or the uses written next to it ("−3 χρήσεις (clips) · T1"); one marked not used
- * ("χωρίς χρήση: T1, T2") lost none.
+ * The uses a Set's send took from its instruments, from what it kept of them before (to be undone). A send keeps the
+ * uses it took from each instrument it counted; an older one only says so in its text: one use from each instrument
+ * counted, or the uses written next to it ("−3 χρήσεις (clips) · T1"), none from one marked not used ("χωρίς χρήση: T1,
+ * T2"), under any barcode the instrument had.
  */
 const setSendSteps = (m: Movement, toolsById: Map<string, Tool>): Array<[string, {from: number; to: number}]> => {
   if (!m.undo || !m.undo.usesCounted || m.undo.legacy || m.undo.action !== 'DISPATCH') return [];
+  const took = m.undo.took;
   const notUsed = new Set(
-    (/(?:χωρίς χρήση):\s*([^·]+)/.exec(m.status)?.[1] || '')
+    (/χωρίς χρήση:\s*([^·]+)/.exec(m.status)?.[1] || '')
       .split(',')
       .map(b => b.trim().toUpperCase())
       .filter(Boolean),
@@ -101,11 +105,17 @@ const setSendSteps = (m: Movement, toolsById: Map<string, Tool>): Array<[string,
   for (const asset of m.undo.assets) {
     const tool = asset.kind === 'TOOL' ? toolsById.get(asset.id) : undefined;
     const before = asset.before.uses;
-    if (!tool || typeof before !== 'number' || !(tool.maxUses || tool.wearCheck)) continue;
+    if (!tool || typeof before !== 'number') continue;
     const barcode = tool.barcode.toUpperCase();
-    if (notUsed.has(barcode)) continue;
+    if (took) {
+      if (took[asset.id]) steps.push([barcode, {from: before, to: before + took[asset.id]}]);
+      continue;
+    }
+    if (!(tool.maxUses || tool.wearCheck)) continue;
+    const barcodes = [tool.barcode, ...(tool.legacyBarcodes || [])].map(b => b.toUpperCase());
+    if (barcodes.some(b => notUsed.has(b))) continue;
     const clips = new RegExp(
-      `−\\s*(\\d+)\\s*χρήσεις\\s*\\(clips\\)\\s*·\\s*${barcode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`,
+      `−\\s*(\\d+)\\s*χρήσεις\\s*\\(clips\\)\\s*·\\s*(?:${barcodes.map(escape).join('|')})(?![\\w-])`,
       'i',
     ).exec(m.status);
     steps.push([barcode, {from: before, to: before + Number(clips?.[1] || 1)}]);

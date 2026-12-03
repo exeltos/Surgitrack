@@ -88,6 +88,7 @@ export function useReceiptAndCycleActions(
     const undo = takeSnapshot('DISPATCH', kind, id, sets, tools, {
       after: dispatchedToolExhausted ? 'RETIRED' : 'PENDING_STERILIZATION',
       usesCounted: limited.length > 0 || setLimited,
+      took: Object.fromEntries(limited.map(t => [t.id, usesOf(t)])),
     });
     if (!dispatchedToolExhausted) updateState(kind, id, 'PENDING_STERILIZATION');
     if (limited.length) {

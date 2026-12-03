@@ -182,4 +182,38 @@ describe('the uses written as what is left', () => {
     expect(at('2026-12-01').get('t2')!.uses).toBe(4);
     expect(at('2026-11-30').get('t2')!.uses).toBe(4);
   });
+  it('counts a Set send by the instruments it counted then, under any barcode they had', () => {
+    const undo = (assets: Array<{id: string; uses: number}>, took?: Record<string, number>) => ({
+      action: 'DISPATCH',
+      kind: 'SET',
+      id: 's1',
+      after: 'PENDING_STERILIZATION',
+      usesCounted: true,
+      ...(took ? {took} : {}),
+      assets: assets.map(a => ({kind: 'TOOL', id: a.id, before: {uses: a.uses}})),
+    });
+    const sent = (status: string, u: ReturnType<typeof undo>) =>
+      ({...move('01/12/2026 12:00', status, 'S1 · SET'), assetKind: 'SET', undo: u}) as Movement;
+    const now3 = new Date(2026, 11, 3, 12).getTime();
+    // Kept with the send: only the instrument counted then took a use, though the other has a limit now.
+    const kept = sent(
+      'Ηλεκτρονική αποστολή · Α',
+      undo(
+        [
+          {id: 't1', uses: 5},
+          {id: 't2', uses: 0},
+        ],
+        {t1: 1},
+      ),
+    );
+    const tools = [tool({uses: 6}), tool({id: 't2', barcode: 'T000002', uses: 0, maxUses: 10})];
+    expect(usesOnDay(tools, [kept], '2026-12-01', now3).byId.get('t1')!.uses).toBe(6);
+    expect(usesOnDay(tools, [kept], '2026-11-30', now3).byId.get('t1')!.uses).toBe(5);
+    expect(usesOnDay(tools, [kept], '2026-11-30', now3).byId.get('t2')!.uses).toBe(0);
+    // An older send names the instrument by the barcode it had then.
+    const old = sent('Ηλεκτρονική αποστολή · Α · −3 χρήσεις (clips) · T1', undo([{id: 't1', uses: 5}]));
+    const relabelled = [tool({barcode: 'T2', legacyBarcodes: ['T1'], uses: 8})];
+    expect(usesOnDay(relabelled, [old], '2026-11-30', now3).byId.get('t1')!.uses).toBe(5);
+    expect(usesOnDay(relabelled, [old], '2026-12-01', now3).byId.get('t1')!.uses).toBe(8);
+  });
 });
