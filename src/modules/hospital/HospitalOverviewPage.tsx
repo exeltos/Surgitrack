@@ -560,21 +560,6 @@ export default function HospitalOverviewPage() {
               </Link>
             ))}
           </div>
-          <div
-            className="dash-columns"
-            role="img"
-            aria-label={perDay.map(x => `${dayLabel(x.day)}: ${x.n}`).join(', ')}
-          >
-            {perDay.map(x => (
-              <span key={x.day.getTime()} className="dash-col" title={`${dayLabel(x.day)}: ${x.n}`}>
-                <i style={{height: `${(x.n / perDayMax) * 100}%`}} className={x.n ? '' : 'zero'} />
-              </span>
-            ))}
-          </div>
-          <div className="dash-axis">
-            <span>{dayLabel(perDay[0].day)}</span>
-            <span>{dayLabel(perDay[perDay.length - 1].day)}</span>
-          </div>
           <div className="dash-switch" role="tablist" aria-label={L('Τι δείχνει η λίστα', 'What the list shows')}>
             {(
               [
@@ -595,6 +580,25 @@ export default function HospitalOverviewPage() {
               </button>
             ))}
           </div>
+          {activityView === 'all' && (
+            <>
+              <div
+                className="dash-columns"
+                role="img"
+                aria-label={perDay.map(x => `${dayLabel(x.day)}: ${x.n}`).join(', ')}
+              >
+                {perDay.map(x => (
+                  <span key={x.day.getTime()} className="dash-col" title={`${dayLabel(x.day)}: ${x.n}`}>
+                    <i style={{height: `${(x.n / perDayMax) * 100}%`}} className={x.n ? '' : 'zero'} />
+                  </span>
+                ))}
+              </div>
+              <div className="dash-axis">
+                <span>{dayLabel(perDay[0].day)}</span>
+                <span>{dayLabel(perDay[perDay.length - 1].day)}</span>
+              </div>
+            </>
+          )}
           {activityView === 'changes' ? (
             <ul
               className="dash-list dash-changes"
