@@ -75,4 +75,12 @@ describe('equipment changes', () => {
     ];
     expect(equipmentChanges(list, 0).map(c => c.moves.length)).toEqual([2, 1]);
   });
+
+  it('keeps Sets and instruments apart', () => {
+    const list = [
+      move('A', '2026-12-03T10:00:00Z', 'Επαναφορά από τον Κάδο', {to: 'Απόθεμα'}),
+      move('B', '2026-12-03T10:00:00Z', 'Επαναφορά από τον Κάδο', {to: 'Απόθεμα', assetKind: 'SET'}),
+    ];
+    expect(equipmentChanges(list, 0)).toHaveLength(2);
+  });
 });
