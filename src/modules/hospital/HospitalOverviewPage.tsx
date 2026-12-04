@@ -620,7 +620,7 @@ export default function HospitalOverviewPage() {
               tabIndex={0}
               aria-label={L('Αλλαγές εξοπλισμού', 'Equipment changes')}
             >
-              {shownChanges.slice(0, 30).map(c => {
+              {shownChanges.slice(0, 10).map(c => {
                 const first = c.moves[0];
                 const Icon = CHANGE_ICON[c.kind];
                 const where = [trData(first.from), trData(first.to)].filter(Boolean);
@@ -651,7 +651,7 @@ export default function HospitalOverviewPage() {
             </ul>
           ) : (
             <ul className="dash-list" tabIndex={0} aria-label={L('Τελευταίες κινήσεις', 'Latest movements')}>
-              {shownMovements.slice(0, 30).map(m => (
+              {shownMovements.slice(0, 10).map(m => (
                 <li key={m.id}>
                   <History size={15} />
                   <Link to={assetPath(m.asset) || '/movements'}>
