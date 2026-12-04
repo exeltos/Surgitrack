@@ -2325,7 +2325,6 @@ export const en: Record<string, string> = {
   '{0} Σετ · {1} μεμονωμένα': '{0} Sets · {1} standalone',
   'Όλα εντάξει: τίποτα δεν περιμένει.': 'All clear: nothing is waiting.',
   'Όλο το ιστορικό': 'Full history',
-  'Δεν υπάρχουν κινήσεις ακόμα.': 'No movements yet.',
   'Πού βρίσκεται ο εξοπλισμός': 'Where the equipment is',
   'Service / απολεσθέντα': 'Service / lost',
   'Κινήσεις 14 ημερών': 'Movements, last 14 days',
