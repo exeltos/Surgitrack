@@ -16,7 +16,7 @@ const RULES: Array<[EquipmentChangeKind, RegExp]> = [
   ],
   [
     'MOVE',
-    /^(Μεταφορά εργαλείου (σε Set|στο Απόθεμα)|Προσθήκη εργαλείου στη σύνθεση|Αφαίρεση εργαλείου από Set|Αφαίρεση από σύνθεση|Αντικατάσταση στη σύνθεση από)/,
+    /^(Μεταφορά εργαλείου (σε Set|στο Απόθεμα)|Προσθήκη εργαλείου στη σύνθεση|Αφαίρεση εργαλείου από Set|Αφαίρεση από σύνθεση|Αντικατάσταση στη σύνθεση από|Αντικατάσταση εργαλείου )/,
   ],
   ['OUT', /^(Απόσυρση|Συμπλήρωση ορίου χρήσεων)/],
 ];
@@ -25,7 +25,7 @@ const RULES: Array<[EquipmentChangeKind, RegExp]> = [
 export const equipmentChangeOf = (status: string): EquipmentChangeKind | undefined =>
   RULES.find(([, rule]) => rule.test(status.trim()))?.[0];
 
-/** One change, or several made together (the same kind, by the same person, in the same minute, to the same place). */
+/** One change, or several made together (the same kind, by the same person, in the same minute, from and to the same place). */
 export interface EquipmentChange {
   key: string;
   kind: EquipmentChangeKind;
@@ -47,7 +47,7 @@ export const equipmentChanges = (movements: readonly Movement[], since: number):
     const kind = equipmentChangeOf(m.status);
     if (!kind) continue;
     const head = m.status.split(' · ')[0].trim();
-    const key = [kind, head, stamp, m.by, m.to].join('|');
+    const key = [kind, head, stamp, m.by, m.from, m.to].join('|');
     const group = groups.get(key);
     if (group) group.moves.push(m);
     else groups.set(key, {key: `${key}|${m.id}`, kind, head, moves: [m], stamp});

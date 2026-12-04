@@ -23,6 +23,7 @@ describe('equipment changes', () => {
     expect(equipmentChangeOf('Προσθήκη εργαλείου στη σύνθεση Set')).toBe('MOVE');
     expect(equipmentChangeOf('Αφαίρεση εργαλείου από Set')).toBe('MOVE');
     expect(equipmentChangeOf('Αντικατάσταση στη σύνθεση από T2')).toBe('MOVE');
+    expect(equipmentChangeOf('Αντικατάσταση εργαλείου T1')).toBe('MOVE');
     expect(equipmentChangeOf('Συμπλήρωση ορίου χρήσεων (10/10) · αυτόματα εκτός χρήσης')).toBe('OUT');
     expect(equipmentChangeOf('Απόσυρση · Φθορά')).toBe('OUT');
     expect(equipmentChangeOf('Παραλαβή παραγγελίας · νέο εργαλείο στο Απόθεμα')).toBe('NEW');
@@ -56,5 +57,13 @@ describe('equipment changes', () => {
       move('U1', '2026-12-03T10:05:00Z', 'Αναίρεση αποστολής', {undoes: 'D1'}),
     ];
     expect(equipmentChanges(list, 0)).toEqual([]);
+  });
+
+  it('keeps moves from different places apart', () => {
+    const list = [
+      move('A', '2026-12-03T10:00:00Z', 'Μεταφορά εργαλείου στο Απόθεμα', {from: 'Set S1', to: 'Απόθεμα'}),
+      move('B', '2026-12-03T10:00:00Z', 'Μεταφορά εργαλείου στο Απόθεμα', {from: 'Set S3', to: 'Απόθεμα'}),
+    ];
+    expect(equipmentChanges(list, 0)).toHaveLength(2);
   });
 });
