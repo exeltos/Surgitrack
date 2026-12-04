@@ -47,7 +47,8 @@ export const equipmentChanges = (movements: readonly Movement[], since: number):
     const kind = equipmentChangeOf(m.status);
     if (!kind) continue;
     const head = m.status.split(' · ')[0].trim();
-    const key = [kind, head, stamp, m.by, m.from, m.to].join('|');
+    // An instrument out of use carries its own reason and count after the head, shown for the whole group.
+    const key = [kind, kind === 'OUT' ? m.status.trim() : head, stamp, m.by, m.from, m.to].join('|');
     const group = groups.get(key);
     if (group) group.moves.push(m);
     else groups.set(key, {key: `${key}|${m.id}`, kind, head, moves: [m], stamp});

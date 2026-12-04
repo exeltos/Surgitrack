@@ -66,4 +66,13 @@ describe('equipment changes', () => {
     ];
     expect(equipmentChanges(list, 0)).toHaveLength(2);
   });
+
+  it('keeps instruments taken out of use for different reasons apart', () => {
+    const list = [
+      move('A', '2026-12-03T10:00:00Z', 'Απόσυρση · Φθορά · χρήσεις 9/10'),
+      move('B', '2026-12-03T10:00:00Z', 'Απόσυρση · Σπάσιμο · χρήσεις 3/10'),
+      move('C', '2026-12-03T10:00:00Z', 'Απόσυρση · Φθορά · χρήσεις 9/10'),
+    ];
+    expect(equipmentChanges(list, 0).map(c => c.moves.length)).toEqual([2, 1]);
+  });
 });
