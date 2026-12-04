@@ -2175,6 +2175,9 @@ html body .dash-activity-stats button.active {
   background: var(--c-gray-95-10);
   color: var(--c-cyan-20);
 }
+html body .dash-activity-stats button.active small {
+  color: var(--c-cyan-20);
+}
 html body .dash-activity > .dash-list b {
   font-size: 12px;
 }
