@@ -26,6 +26,7 @@ describe('an instrument counted until wear, reported worn', () => {
     const after = result.current.retiredTools.find(t => t.id === tool.id)!;
     expect(after.state).toBe('RETIRED');
     expect(after.setId).toBeUndefined();
+    expect(after.mode).toBe('STANDALONE');
     expect(after.retiredReason).toContain('Φθαρμένη λάμα');
     expect(result.current.sets.find(s => s.id === tool.setId)!.actual).toBe(Math.max(0, setBefore - 1));
     expect(result.current.issues.some(i => i.status === 'OPEN' && i.asset.startsWith(tool.barcode))).toBe(false);

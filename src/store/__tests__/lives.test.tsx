@@ -38,6 +38,25 @@ describe('instrument lives', () => {
     expect(result.current.retiredTools.find(t => t.id === tool.id)!.retiredNoticeSeenAt).toBeTruthy();
   });
 
+  it('takes a Set member that reaches its limit out of the Set as well as out of use', () => {
+    sessionStorage.setItem('surgitrack-demo-role', 'ADMIN');
+    const {result} = renderHook(() => useSurgi(), {wrapper});
+    const set = result.current.sets.find(
+      s =>
+        s.state === 'IN_DEPARTMENT' &&
+        result.current.tools.some(t => t.setId === s.id && t.state !== 'RETIRED' && !t.maxUses),
+    )!;
+    const member = result.current.tools.find(t => t.setId === set.id && t.state !== 'RETIRED' && !t.maxUses)!;
+    act(() => result.current.configureUsageLimit('TOOL', member.id, member.uses + 1));
+    expect(result.current.tools.find(t => t.id === member.id)!.maxUses).toBe(member.uses + 1);
+    act(() => result.current.sendToSterilization('SET', set.id, 'PT-1'));
+
+    const retired = result.current.retiredTools.find(t => t.id === member.id)!;
+    expect(retired.state).toBe('RETIRED');
+    expect(retired.setId).toBeUndefined();
+    expect(retired.mode).toBe('STANDALONE');
+  });
+
   it('sends an instrument marked not used without taking a life, and without asking for a patient code', () => {
     const {result} = renderHook(() => useSurgi(), {wrapper});
     const tool = result.current.tools.find(

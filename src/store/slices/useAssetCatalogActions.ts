@@ -414,7 +414,16 @@ export function useAssetCatalogActions(
     const why = `Μετά από έλεγχο στις ${tool.uses || 0} χρήσεις${note.trim() ? ` · ${note.trim()}` : ''}`;
     setTools(list =>
       list.map(t =>
-        t.id === toolId ? {...t, state: 'RETIRED' as const, retiredAt: at, retiredReason: why, setId: undefined} : t,
+        t.id === toolId
+          ? {
+              ...t,
+              state: 'RETIRED' as const,
+              retiredAt: at,
+              retiredReason: why,
+              mode: 'STANDALONE' as const,
+              setId: undefined,
+            }
+          : t,
       ),
     );
     if (set) setSets(list => list.map(s => (s.id === set.id ? {...s, actual: Math.max(0, s.actual - 1)} : s)));

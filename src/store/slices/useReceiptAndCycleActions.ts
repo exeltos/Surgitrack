@@ -102,6 +102,8 @@ export function useReceiptAndCycleActions(
                 state: 'RETIRED' as const,
                 retiredAt: at,
                 retiredReason: 'Συμπλήρωση ορίου χρήσεων',
+                // Out of its Set, so no longer a member of one (as the nightly integrity check expects).
+                mode: 'STANDALONE' as const,
                 setId: undefined,
               }
             : used;
