@@ -138,9 +138,7 @@ export default function HospitalOverviewPage() {
     () =>
       movements
         .map((m, index) => ({m, index, stamp: movementStamp(m.at)}))
-        .sort((a, b) => b.stamp - a.stamp || a.index - b.index)
-        .slice(0, 8)
-        .map(x => x.m),
+        .sort((a, b) => b.stamp - a.stamp || a.index - b.index),
     [movements],
   );
   // Only the stages this hospital runs (Studio › Sterilization Flow); the sterilizer stage shows what waits
@@ -328,6 +326,12 @@ export default function HospitalOverviewPage() {
   // daily round.
   const changes = useMemo(() => equipmentChanges(movements, perDay[0].day.getTime()), [movements, perDay]);
   const [activityView, setActivityView] = useState<'changes' | 'all'>('changes');
+  // «Σήμερα», «7 ημέρες», «14 ημέρες» filter the list below in place (a row opens the item).
+  const [activityDays, setActivityDays] = useState<1 | 7 | 14>(14);
+  const sinceDays = (days: number) => perDay[perDay.length - days].day.getTime();
+  const changesIn = (days: number) => changes.filter(c => c.stamp >= sinceDays(days));
+  const shownChanges = changesIn(activityDays);
+  const shownMovements = latestMovements.filter(x => x.stamp >= sinceDays(activityDays)).map(x => x.m);
   const changeLabel = (c: EquipmentChange) => {
     const first = c.moves[0];
     if (c.kind === 'NEW') {
@@ -349,7 +353,6 @@ export default function HospitalOverviewPage() {
         ? L(`${c.moves.length} Σετ`, `${c.moves.length} Sets`)
         : L(`${c.moves.length} εργαλεία`, `${c.moves.length} instruments`);
   const CHANGE_ICON = {NEW: Plus, MOVE: ArrowLeftRight, OUT: Ban};
-  const perDayTotal = perDay.reduce((sum, x) => sum + x.n, 0);
   const deptMax = Math.max(1, ...byDepartment.map(d => d.total));
   // Today's work in Sterilization, for «Σήμερα»: the cycles started and the loads released (the cards below show what
   // is where now and what waits).
@@ -549,21 +552,33 @@ export default function HospitalOverviewPage() {
             <Link to="/movements">{L('Όλο το ιστορικό', 'Full history')}</Link>
           </header>
           <div className="dash-activity-stats">
-            {[
-              [L('Σήμερα', 'Today'), perDay[perDay.length - 1].n],
-              [L('7 ημέρες', '7 days'), perDay.slice(-7).reduce((sum, x) => sum + x.n, 0)],
-              [L('14 ημέρες', '14 days'), perDayTotal],
-            ].map(([label, n]) => (
-              <Link key={String(label)} to="/movements">
-                <b>{n}</b>
+            {(
+              [
+                [1, L('Σήμερα', 'Today')],
+                [7, L('7 ημέρες', '7 days')],
+                [14, L('14 ημέρες', '14 days')],
+              ] as const
+            ).map(([days, label]) => (
+              <button
+                key={days}
+                type="button"
+                aria-pressed={activityDays === days}
+                className={activityDays === days ? 'active' : undefined}
+                onClick={() => setActivityDays(days)}
+              >
+                <b>
+                  {activityView === 'changes'
+                    ? changesIn(days).length
+                    : perDay.slice(-days).reduce((sum, x) => sum + x.n, 0)}
+                </b>
                 <small>{label}</small>
-              </Link>
+              </button>
             ))}
           </div>
           <div className="dash-switch" role="tablist" aria-label={L('Τι δείχνει η λίστα', 'What the list shows')}>
             {(
               [
-                ['changes', L('Αλλαγές εξοπλισμού', 'Equipment changes'), changes.length],
+                ['changes', L('Αλλαγές εξοπλισμού', 'Equipment changes'), shownChanges.length],
                 ['all', L('Όλες οι κινήσεις', 'All movements'), undefined],
               ] as const
             ).map(([key, label, n]) => (
@@ -605,7 +620,7 @@ export default function HospitalOverviewPage() {
               tabIndex={0}
               aria-label={L('Αλλαγές εξοπλισμού', 'Equipment changes')}
             >
-              {changes.slice(0, 30).map(c => {
+              {shownChanges.slice(0, 30).map(c => {
                 const first = c.moves[0];
                 const Icon = CHANGE_ICON[c.kind];
                 const where = [trData(first.from), trData(first.to)].filter(Boolean);
@@ -626,20 +641,17 @@ export default function HospitalOverviewPage() {
                   </li>
                 );
               })}
-              {changes.length === 0 && (
+              {shownChanges.length === 0 && (
                 <li className="ok">
                   <span>
-                    {L(
-                      'Καμία αλλαγή εξοπλισμού τις τελευταίες 14 ημέρες.',
-                      'No equipment changes in the last 14 days.',
-                    )}
+                    {L('Καμία αλλαγή εξοπλισμού σε αυτό το διάστημα.', 'No equipment changes in this period.')}
                   </span>
                 </li>
               )}
             </ul>
           ) : (
             <ul className="dash-list" tabIndex={0} aria-label={L('Τελευταίες κινήσεις', 'Latest movements')}>
-              {latestMovements.slice(0, 12).map(m => (
+              {shownMovements.slice(0, 30).map(m => (
                 <li key={m.id}>
                   <History size={15} />
                   <Link to={assetPath(m.asset) || '/movements'}>
@@ -650,9 +662,9 @@ export default function HospitalOverviewPage() {
                   </Link>
                 </li>
               ))}
-              {movements.length === 0 && (
+              {shownMovements.length === 0 && (
                 <li className="ok">
-                  <span>{L('Δεν υπάρχουν κινήσεις ακόμα.', 'No movements yet.')}</span>
+                  <span>{L('Καμία κίνηση σε αυτό το διάστημα.', 'No movements in this period.')}</span>
                 </li>
               )}
             </ul>

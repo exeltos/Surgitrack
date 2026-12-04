@@ -2162,3 +2162,52 @@ html body .dash-changes li.change-out > svg {
     height: 0;
   }
 }
+
+/* «Δραστηριότητα»: the three numbers filter the list below in place, small, the chosen one marked; the lists in
+   smaller type so more rows fit. */
+html body .dash-activity-stats {
+  gap: 4px;
+  margin: 2px 0 0;
+}
+html body .dash-activity-stats button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--c-gray-90);
+  border-radius: 999px;
+  background: none;
+  color: var(--st-muted);
+  font: inherit;
+  cursor: pointer;
+}
+html body .dash-activity-stats button b {
+  color: var(--c-cyan-20);
+  font-size: 13px;
+  line-height: 1.2;
+}
+html body .dash-activity-stats button small {
+  font-size: 11px;
+}
+html body .dash-activity-stats button:hover {
+  border-color: var(--c-cyan-60);
+}
+html body .dash-activity-stats button.active {
+  border-color: var(--c-cyan-30);
+  background: var(--c-gray-95-10);
+  color: var(--c-cyan-20);
+}
+html body .dash-activity > .dash-list b {
+  font-size: 12px;
+}
+html body .dash-activity > .dash-list small {
+  font-size: 11px;
+}
+html body .dash-activity > .dash-list li {
+  gap: 8px;
+  padding: 3px 0;
+}
+html body .dash-activity > .dash-list li > svg {
+  width: 13px;
+  height: 13px;
+}

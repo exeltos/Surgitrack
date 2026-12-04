@@ -52,4 +52,14 @@ describe('the overview: what needs attention', () => {
     fireEvent.click(screen.getByRole('tab', {name: 'Όλες οι κινήσεις'}));
     expect(screen.getByRole('list', {name: 'Τελευταίες κινήσεις'})).toBeInTheDocument();
   });
+
+  it('filters the activity list by the days chosen, in place', () => {
+    render(<HospitalOverviewPage />, {wrapper: Wrapper});
+    const range = (name: RegExp) => screen.getByRole('button', {name});
+    expect(range(/14 ημέρες/)).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(range(/Σήμερα/));
+    expect(range(/Σήμερα/)).toHaveAttribute('aria-pressed', 'true');
+    expect(range(/14 ημέρες/)).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('list', {name: 'Αλλαγές εξοπλισμού'})).toBeInTheDocument();
+  });
 });
