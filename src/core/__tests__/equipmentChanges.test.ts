@@ -25,6 +25,7 @@ describe('equipment changes', () => {
     expect(equipmentChangeOf('Αντικατάσταση στη σύνθεση από T2')).toBe('MOVE');
     expect(equipmentChangeOf('Συμπλήρωση ορίου χρήσεων (10/10) · αυτόματα εκτός χρήσης')).toBe('OUT');
     expect(equipmentChangeOf('Απόσυρση · Φθορά')).toBe('OUT');
+    expect(equipmentChangeOf('Παραλαβή παραγγελίας · νέο εργαλείο στο Απόθεμα')).toBe('NEW');
     expect(equipmentChangeOf('Αποστολή προς αποστείρωση')).toBeUndefined();
     expect(equipmentChangeOf('Παραλαβή στην Αποστείρωση')).toBeUndefined();
     expect(equipmentChangeOf('Διόρθωση χρήσεων · Χρήσεις 2/10 - Υπόλοιπο 8')).toBeUndefined();
@@ -46,5 +47,14 @@ describe('equipment changes', () => {
       ['NEW', ['T3']],
       ['MOVE', ['T1', 'T2']],
     ]);
+  });
+
+  it('leaves out what an undone dispatch caused', () => {
+    const list = [
+      move('D1', '2026-12-03T10:00:00Z', 'Αποστολή προς αποστείρωση'),
+      move('R1', '2026-12-03T10:00:00Z', 'Συμπλήρωση ορίου χρήσεων (10/10) · αυτόματα εκτός χρήσης', {causedBy: 'D1'}),
+      move('U1', '2026-12-03T10:05:00Z', 'Αναίρεση αποστολής', {undoes: 'D1'}),
+    ];
+    expect(equipmentChanges(list, 0)).toEqual([]);
   });
 });

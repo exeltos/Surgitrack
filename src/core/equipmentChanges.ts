@@ -1,5 +1,6 @@
 import type {Movement} from '../types/domain';
 import {movementStamp} from './movementTime';
+import {undoneIds} from './movementUndo';
 
 /**
  * The changes to the equipment itself, out of all the movements: what the overview shows apart from the daily round
@@ -9,7 +10,10 @@ import {movementStamp} from './movementTime';
 export type EquipmentChangeKind = 'NEW' | 'MOVE' | 'OUT';
 
 const RULES: Array<[EquipmentChangeKind, RegExp]> = [
-  ['NEW', /^(Δημιουργία (φυσικού εργαλείου|νέου φυσικού εργαλείου|Set|από )|Επαναφορά από τον Κάδο|Αρχική καταχώριση)/],
+  [
+    'NEW',
+    /^(Δημιουργία (φυσικού εργαλείου|νέου φυσικού εργαλείου|Set|από )|Επαναφορά από τον Κάδο|Αρχική καταχώριση|Παραλαβή παραγγελίας · νέο εργαλείο)/,
+  ],
   [
     'MOVE',
     /^(Μεταφορά εργαλείου (σε Set|στο Απόθεμα)|Προσθήκη εργαλείου στη σύνθεση|Αφαίρεση εργαλείου από Set|Αφαίρεση από σύνθεση|Αντικατάσταση στη σύνθεση από)/,
@@ -34,9 +38,10 @@ export interface EquipmentChange {
 /** The changes to the equipment from `since` on, newest first, the ones made together as one. */
 export const equipmentChanges = (movements: readonly Movement[], since: number): EquipmentChange[] => {
   const groups = new Map<string, EquipmentChange>();
+  const undone = undoneIds(movements);
   const ordered = movements
     .map((m, index) => ({m, index, stamp: movementStamp(m.at)}))
-    .filter(x => x.stamp >= since && !x.m.undoes)
+    .filter(x => x.stamp >= since && !x.m.undoes && !undone.has(x.m.id))
     .sort((a, b) => b.stamp - a.stamp || a.index - b.index);
   for (const {m, stamp} of ordered) {
     const kind = equipmentChangeOf(m.status);

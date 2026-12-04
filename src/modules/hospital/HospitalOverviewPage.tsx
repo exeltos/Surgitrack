@@ -334,6 +334,8 @@ export default function HospitalOverviewPage() {
       if (/^Δημιουργία (Set|από )/.test(c.head)) return L('Νέο Σετ', 'New Set');
       if (c.head.startsWith('Επαναφορά')) return L('Επαναφορά από τον Κάδο', 'Restored from the bin');
       if (c.head.startsWith('Αρχική καταχώριση')) return L('Καταχώριση από Excel', 'Entered from Excel');
+      if (c.head.startsWith('Παραλαβή παραγγελίας'))
+        return L('Νέο εργαλείο από παραγγελία', 'New instrument from an order');
       return L('Νέο εργαλείο', 'New instrument');
     }
     if (c.kind === 'OUT' && c.head.startsWith('Συμπλήρωση'))
