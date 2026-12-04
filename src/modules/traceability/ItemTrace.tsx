@@ -41,7 +41,9 @@ export default function ItemTrace({asset, carrierSet, moves, cycles, rounds, onP
   const sterileUntil = (carrierSet || asset).sterileUntil;
   const daysLeft = daysUntil(sterileUntil);
   const uses = tool ? tool.uses : (asset as SetAsset).uses;
-  const maxUses = tool?.maxUses;
+  const maxUses = tool ? tool.maxUses : (asset as SetAsset).maxUses;
+  // Uses are counted only with a limit or a wear check: any other item says «Χωρίς όριο», not «0».
+  const counted = !!maxUses || !!tool?.wearCheck;
 
   return (
     <>
@@ -119,6 +121,8 @@ export default function ItemTrace({asset, carrierSet, moves, cycles, rounds, onP
                 </b>
                 <small>{tr('Απομένουν {0}', Math.max(0, maxUses - (uses ?? 0)))}</small>
               </>
+            ) : !counted ? (
+              <small>{tr('Χωρίς όριο')}</small>
             ) : uses !== undefined && uses !== null ? (
               <b>{uses}</b>
             ) : (

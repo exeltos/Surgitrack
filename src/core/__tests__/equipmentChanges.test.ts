@@ -1,0 +1,50 @@
+import {describe, expect, it} from 'vitest';
+import {equipmentChangeOf, equipmentChanges} from '../equipmentChanges';
+import type {Movement} from '../../types/domain';
+
+const move = (id: string, at: string, status: string, extra: Partial<Movement> = {}) =>
+  ({
+    id,
+    asset: `${id} · ΛΑΒΙΔΑ`,
+    assetKind: 'TOOL',
+    from: 'Set S1',
+    to: 'Set S2',
+    status,
+    at,
+    by: 'Α',
+    ...extra,
+  }) as Movement;
+
+describe('equipment changes', () => {
+  it('tells a new item, a move between Sets and one out of use from the daily round', () => {
+    expect(equipmentChangeOf('Δημιουργία φυσικού εργαλείου · μεμονωμένο σε χρήση')).toBe('NEW');
+    expect(equipmentChangeOf('Δημιουργία Set · 12 εργαλεία')).toBe('NEW');
+    expect(equipmentChangeOf('Μεταφορά εργαλείου σε Set')).toBe('MOVE');
+    expect(equipmentChangeOf('Προσθήκη εργαλείου στη σύνθεση Set')).toBe('MOVE');
+    expect(equipmentChangeOf('Αφαίρεση εργαλείου από Set')).toBe('MOVE');
+    expect(equipmentChangeOf('Αντικατάσταση στη σύνθεση από T2')).toBe('MOVE');
+    expect(equipmentChangeOf('Συμπλήρωση ορίου χρήσεων (10/10) · αυτόματα εκτός χρήσης')).toBe('OUT');
+    expect(equipmentChangeOf('Απόσυρση · Φθορά')).toBe('OUT');
+    expect(equipmentChangeOf('Αποστολή προς αποστείρωση')).toBeUndefined();
+    expect(equipmentChangeOf('Παραλαβή στην Αποστείρωση')).toBeUndefined();
+    expect(equipmentChangeOf('Διόρθωση χρήσεων · Χρήσεις 2/10 - Υπόλοιπο 8')).toBeUndefined();
+  });
+
+  it('lists them newest first from a day on, the ones made together as one', () => {
+    const since = new Date(2026, 11, 1).getTime();
+    const list = equipmentChanges(
+      [
+        move('T1', '03/12/2026 10:00', 'Προσθήκη εργαλείου στη σύνθεση Set'),
+        move('T2', '03/12/2026 10:00', 'Προσθήκη εργαλείου στη σύνθεση Set'),
+        move('T3', '04/12/2026 09:00', 'Δημιουργία φυσικού εργαλείου · μεμονωμένο σε χρήση', {from: '', to: 'ΜΕΘ'}),
+        move('T4', '04/12/2026 09:30', 'Αποστολή προς αποστείρωση'),
+        move('T5', '20/11/2026 09:00', 'Μεταφορά εργαλείου σε Set'),
+      ],
+      since,
+    );
+    expect(list.map(c => [c.kind, c.moves.map(m => m.id)])).toEqual([
+      ['NEW', ['T3']],
+      ['MOVE', ['T1', 'T2']],
+    ]);
+  });
+});

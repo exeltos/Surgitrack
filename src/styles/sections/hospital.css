@@ -2103,3 +2103,56 @@ html body .department-home .dash-most-used > .dept-cols {
     display: none;
   }
 }
+
+/* «Δραστηριότητα»: the equipment changes first (new, moved between Sets, out of use), or every movement. */
+html body .dash-switch {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 2px;
+  border-bottom: 1px solid var(--c-gray-95);
+}
+html body .dash-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--st-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+html body .dash-switch button.active {
+  border-bottom-color: var(--c-cyan-30);
+  color: var(--c-cyan-20);
+  font-weight: 600;
+}
+html body .dash-switch button span {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--c-gray-95);
+  color: var(--c-cyan-30);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+html body .dash-changes li.change-new > svg {
+  color: var(--c-green-40-2);
+}
+html body .dash-changes li.change-move > svg {
+  color: var(--c-blue-35-2);
+}
+html body .dash-changes li.change-out > svg {
+  color: var(--c-red-40-2);
+}
+@media (min-width: 1100px) and (min-height: 600px) {
+  html body .dash-activity > .dash-list {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

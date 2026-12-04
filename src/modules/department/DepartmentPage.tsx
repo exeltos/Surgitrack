@@ -284,10 +284,18 @@ export default function DepartmentPage() {
                         : '—'}
                     </div>
                     <div className="department-asset-uses">
-                      <small>{tr('Χρήσεις')}</small>
-                      <strong>
-                        {asset.maxUses !== undefined ? `${asset.uses || 0} / ${asset.maxUses}` : asset.uses || 0}
-                      </strong>
+                      {/* Only what is counted: a limit, or a wear check. */}
+                      {asset.maxUses ? (
+                        <>
+                          <small>{tr('Χρήσεις')}</small>
+                          <strong>{`${asset.uses || 0} / ${asset.maxUses}`}</strong>
+                        </>
+                      ) : kind === 'TOOL' && (asset as Tool).wearCheck ? (
+                        <>
+                          <small>{tr('Χρήσεις')}</small>
+                          <strong>{asset.uses || 0}</strong>
+                        </>
+                      ) : null}
                     </div>
                     <ChevronRight size={19} />
                   </Link>

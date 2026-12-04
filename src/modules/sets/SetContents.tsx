@@ -196,7 +196,7 @@ export default function SetContents({
                               <small>{tool.serialNumber ? `S/N ${tool.serialNumber}` : tr('Χωρίς serial')}</small>
                             </div>
                             <div className="set-tool-uses">
-                              <span>{tr('Χρήσεις')}</span>
+                              {(tool.maxUses || tool.wearCheck) && <span>{tr('Χρήσεις')}</span>}
                               <UsesCell tool={tool} />
                             </div>
                             <div className="set-tool-state">
@@ -229,7 +229,7 @@ export default function SetContents({
                     </small>
                   </div>
                   <div className="set-tool-uses">
-                    <span>{tr('Χρήσεις')}</span>
+                    {(tool.maxUses || tool.wearCheck) && <span>{tr('Χρήσεις')}</span>}
                     <UsesCell tool={tool} />
                   </div>
                   <div className="set-tool-state">
@@ -245,8 +245,12 @@ export default function SetContents({
   );
 }
 
-/** The uses of an instrument: «10 / 50» with a limit, «15 χρήσεις» without (counted for a wear check). */
+/**
+ * The uses of an instrument: «10 / 50» with a limit, «15 χρήσεις» with a wear check; nothing for one whose uses are not
+ * counted (most of a Set's instruments).
+ */
 function UsesCell({tool}: {tool: Tool}) {
+  if (!tool.maxUses && !tool.wearCheck) return null;
   return (
     <strong>
       {tool.maxUses ? (
