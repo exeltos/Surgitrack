@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {render, screen, within} from '@testing-library/react';
+import {fireEvent, render, screen, within} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {beforeEach, describe, expect, it} from 'vitest';
 import {AppPreferencesProvider} from '../../../core/AppPreferences';
@@ -42,5 +42,24 @@ describe('the overview: what needs attention', () => {
         .getAllByRole('link')
         .some(row => /κοντά στο όριο χρήσεων/.test(row.textContent || '')),
     ).toBe(true);
+  });
+
+  it('shows the changes to the equipment first, and every movement on request', () => {
+    render(<HospitalOverviewPage />, {wrapper: Wrapper});
+    expect(screen.getByRole('tab', {name: /Αλλαγές εξοπλισμού/})).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('list', {name: 'Αλλαγές εξοπλισμού'})).toBeInTheDocument();
+    expect(screen.queryByRole('list', {name: 'Τελευταίες κινήσεις'})).toBeNull();
+    fireEvent.click(screen.getByRole('tab', {name: 'Όλες οι κινήσεις'}));
+    expect(screen.getByRole('list', {name: 'Τελευταίες κινήσεις'})).toBeInTheDocument();
+  });
+
+  it('filters the activity list by the days chosen, in place', () => {
+    render(<HospitalOverviewPage />, {wrapper: Wrapper});
+    const range = (name: RegExp) => screen.getByRole('button', {name});
+    expect(range(/14 ημέρες/)).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(range(/Σήμερα/));
+    expect(range(/Σήμερα/)).toHaveAttribute('aria-pressed', 'true');
+    expect(range(/14 ημέρες/)).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('list', {name: 'Αλλαγές εξοπλισμού'})).toBeInTheDocument();
   });
 });

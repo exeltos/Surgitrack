@@ -1,6 +1,16 @@
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {Activity, ArrowRight, History, Layers3, PackageCheck, TriangleAlert} from 'lucide-react';
+import {
+  Activity,
+  ArrowLeftRight,
+  ArrowRight,
+  Ban,
+  History,
+  Layers3,
+  PackageCheck,
+  Plus,
+  TriangleAlert,
+} from 'lucide-react';
 import {expiryAlerts, formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
 import PageHeader from '../../components/ui/PageHeader';
 import {useSurgi} from '../../store/SurgiStore';
@@ -16,6 +26,7 @@ import {belowMinimum, minimumRows} from '../../core/stockMinimums';
 import {useHasModule} from '../../data/cloud/modulesContext';
 import {movementStamp} from '../../core/movementTime';
 import {movementText} from '../../core/movementText';
+import {equipmentChanges, type EquipmentChange} from '../../core/equipmentChanges';
 import PromoCards from '../../components/layout/PromoCards';
 import TodayBand from '../../components/layout/TodayBand';
 
@@ -127,9 +138,7 @@ export default function HospitalOverviewPage() {
     () =>
       movements
         .map((m, index) => ({m, index, stamp: movementStamp(m.at)}))
-        .sort((a, b) => b.stamp - a.stamp || a.index - b.index)
-        .slice(0, 8)
-        .map(x => x.m),
+        .sort((a, b) => b.stamp - a.stamp || a.index - b.index),
     [movements],
   );
   // Only the stages this hospital runs (Studio › Sterilization Flow); the sterilizer stage shows what waits
@@ -313,7 +322,37 @@ export default function HospitalOverviewPage() {
     return days;
   }, [movements]);
   const perDayMax = Math.max(1, ...perDay.map(x => x.n));
-  const perDayTotal = perDay.reduce((sum, x) => sum + x.n, 0);
+  // The changes to the equipment in the same 14 days (new, moved between Sets, out of use): shown first, apart from the
+  // daily round.
+  const changes = useMemo(() => equipmentChanges(movements, perDay[0].day.getTime()), [movements, perDay]);
+  const [activityView, setActivityView] = useState<'changes' | 'all'>('changes');
+  // «Σήμερα», «7 ημέρες», «14 ημέρες» filter the list below in place (a row opens the item).
+  const [activityDays, setActivityDays] = useState<1 | 7 | 14>(14);
+  const sinceDays = (days: number) => perDay[perDay.length - days].day.getTime();
+  const changesIn = (days: number) => changes.filter(c => c.stamp >= sinceDays(days));
+  const shownChanges = changesIn(activityDays);
+  const shownMovements = latestMovements.filter(x => x.stamp >= sinceDays(activityDays)).map(x => x.m);
+  const changeLabel = (c: EquipmentChange) => {
+    const first = c.moves[0];
+    if (c.kind === 'NEW') {
+      if (/^Δημιουργία (Set|από )/.test(c.head)) return L('Νέο Σετ', 'New Set');
+      if (c.head.startsWith('Επαναφορά')) return L('Επαναφορά από τον Κάδο', 'Restored from the bin');
+      if (c.head.startsWith('Αρχική καταχώριση')) return L('Καταχώριση από Excel', 'Entered from Excel');
+      if (c.head.startsWith('Παραλαβή παραγγελίας'))
+        return L('Νέο εργαλείο από παραγγελία', 'New instrument from an order');
+      return L('Νέο εργαλείο', 'New instrument');
+    }
+    if (c.kind === 'OUT' && c.head.startsWith('Συμπλήρωση'))
+      return L('Εκτός χρήσης · όριο χρήσεων', 'Out of use · use limit');
+    return plainStatus(movementText(c.kind === 'OUT' ? first.status : c.head));
+  };
+  const changeTitle = (c: EquipmentChange) =>
+    c.moves.length === 1
+      ? c.moves[0].asset
+      : c.moves[0].assetKind === 'SET'
+        ? L(`${c.moves.length} Σετ`, `${c.moves.length} Sets`)
+        : L(`${c.moves.length} εργαλεία`, `${c.moves.length} instruments`);
+  const CHANGE_ICON = {NEW: Plus, MOVE: ArrowLeftRight, OUT: Ban};
   const deptMax = Math.max(1, ...byDepartment.map(d => d.total));
   // Today's work in Sterilization, for «Σήμερα»: the cycles started and the loads released (the cards below show what
   // is where now and what waits).
@@ -513,50 +552,123 @@ export default function HospitalOverviewPage() {
             <Link to="/movements">{L('Όλο το ιστορικό', 'Full history')}</Link>
           </header>
           <div className="dash-activity-stats">
-            {[
-              [L('Σήμερα', 'Today'), perDay[perDay.length - 1].n],
-              [L('7 ημέρες', '7 days'), perDay.slice(-7).reduce((sum, x) => sum + x.n, 0)],
-              [L('14 ημέρες', '14 days'), perDayTotal],
-            ].map(([label, n]) => (
-              <Link key={String(label)} to="/movements">
-                <b>{n}</b>
+            {(
+              [
+                [1, L('Σήμερα', 'Today')],
+                [7, L('7 ημέρες', '7 days')],
+                [14, L('14 ημέρες', '14 days')],
+              ] as const
+            ).map(([days, label]) => (
+              <button
+                key={days}
+                type="button"
+                aria-pressed={activityDays === days}
+                className={activityDays === days ? 'active' : undefined}
+                onClick={() => setActivityDays(days)}
+              >
+                <b>
+                  {activityView === 'changes'
+                    ? changesIn(days).length
+                    : perDay.slice(-days).reduce((sum, x) => sum + x.n, 0)}
+                </b>
                 <small>{label}</small>
-              </Link>
+              </button>
             ))}
           </div>
-          <div
-            className="dash-columns"
-            role="img"
-            aria-label={perDay.map(x => `${dayLabel(x.day)}: ${x.n}`).join(', ')}
-          >
-            {perDay.map(x => (
-              <span key={x.day.getTime()} className="dash-col" title={`${dayLabel(x.day)}: ${x.n}`}>
-                <i style={{height: `${(x.n / perDayMax) * 100}%`}} className={x.n ? '' : 'zero'} />
-              </span>
+          <div className="dash-switch" role="tablist" aria-label={L('Τι δείχνει η λίστα', 'What the list shows')}>
+            {(
+              [
+                ['changes', L('Αλλαγές εξοπλισμού', 'Equipment changes'), shownChanges.length],
+                ['all', L('Όλες οι κινήσεις', 'All movements'), undefined],
+              ] as const
+            ).map(([key, label, n]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={activityView === key}
+                className={activityView === key ? 'active' : undefined}
+                onClick={() => setActivityView(key)}
+              >
+                {label}
+                {n !== undefined && <span>{n}</span>}
+              </button>
             ))}
           </div>
-          <div className="dash-axis">
-            <span>{dayLabel(perDay[0].day)}</span>
-            <span>{dayLabel(perDay[perDay.length - 1].day)}</span>
-          </div>
-          <ul className="dash-list" tabIndex={0} aria-label={L('Τελευταίες κινήσεις', 'Latest movements')}>
-            {latestMovements.slice(0, 12).map(m => (
-              <li key={m.id}>
-                <History size={15} />
-                <Link to={assetPath(m.asset) || '/movements'}>
-                  <b>{m.asset}</b>
-                  <small>
-                    {plainStatus(movementText(m.status))} · {trData(m.from)} → {trData(m.to)} · {m.at}
-                  </small>
-                </Link>
-              </li>
-            ))}
-            {movements.length === 0 && (
-              <li className="ok">
-                <span>{L('Δεν υπάρχουν κινήσεις ακόμα.', 'No movements yet.')}</span>
-              </li>
-            )}
-          </ul>
+          {activityView === 'all' && (
+            <>
+              <div
+                className="dash-columns"
+                role="img"
+                aria-label={perDay.map(x => `${dayLabel(x.day)}: ${x.n}`).join(', ')}
+              >
+                {perDay.map(x => (
+                  <span key={x.day.getTime()} className="dash-col" title={`${dayLabel(x.day)}: ${x.n}`}>
+                    <i style={{height: `${(x.n / perDayMax) * 100}%`}} className={x.n ? '' : 'zero'} />
+                  </span>
+                ))}
+              </div>
+              <div className="dash-axis">
+                <span>{dayLabel(perDay[0].day)}</span>
+                <span>{dayLabel(perDay[perDay.length - 1].day)}</span>
+              </div>
+            </>
+          )}
+          {activityView === 'changes' ? (
+            <ul
+              className="dash-list dash-changes"
+              tabIndex={0}
+              aria-label={L('Αλλαγές εξοπλισμού', 'Equipment changes')}
+            >
+              {shownChanges.slice(0, 10).map(c => {
+                const first = c.moves[0];
+                const Icon = CHANGE_ICON[c.kind];
+                const where = [trData(first.from), trData(first.to)].filter(Boolean);
+                return (
+                  <li key={c.key} className={`change-${c.kind.toLowerCase()}`}>
+                    <Icon size={15} />
+                    <Link
+                      to={(c.moves.length === 1 && assetPath(first.asset)) || '/movements'}
+                      title={c.moves.length > 1 ? c.moves.map(m => m.asset).join('\n') : undefined}
+                    >
+                      <b>{changeTitle(c)}</b>
+                      <small>
+                        {changeLabel(c)}
+                        {where.length === 2 && where[0] !== where[1] ? ` · ${where[0]} → ${where[1]}` : ''} · {first.at}
+                        {first.by ? ` · ${trData(first.by)}` : ''}
+                      </small>
+                    </Link>
+                  </li>
+                );
+              })}
+              {shownChanges.length === 0 && (
+                <li className="ok">
+                  <span>
+                    {L('Καμία αλλαγή εξοπλισμού σε αυτό το διάστημα.', 'No equipment changes in this period.')}
+                  </span>
+                </li>
+              )}
+            </ul>
+          ) : (
+            <ul className="dash-list" tabIndex={0} aria-label={L('Τελευταίες κινήσεις', 'Latest movements')}>
+              {shownMovements.slice(0, 10).map(m => (
+                <li key={m.id}>
+                  <History size={15} />
+                  <Link to={assetPath(m.asset) || '/movements'}>
+                    <b>{m.asset}</b>
+                    <small>
+                      {plainStatus(movementText(m.status))} · {trData(m.from)} → {trData(m.to)} · {m.at}
+                    </small>
+                  </Link>
+                </li>
+              ))}
+              {shownMovements.length === 0 && (
+                <li className="ok">
+                  <span>{L('Καμία κίνηση σε αυτό το διάστημα.', 'No movements in this period.')}</span>
+                </li>
+              )}
+            </ul>
+          )}
         </section>
       </div>
     </div>
