@@ -239,7 +239,8 @@ export default function DepartmentPage() {
                       </strong>
                       <small>
                         <span className="mono">{asset.barcode}</span>
-                        {asset.code && asset.code !== asset.name ? ` · ${asset.code}` : ''} · {trData(asset.specialty)}
+                        {asset.code && asset.code !== asset.name ? ` · ${asset.code}` : ''}
+                        {asset.specialty?.trim() ? ` · ${trData(asset.specialty)}` : ''}
                         {kind === 'SET' ? tr(' · {0}/{1} εργαλεία', memberCount, (asset as SetAsset).expected) : ''}
                       </small>
                     </div>
