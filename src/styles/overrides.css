@@ -4667,6 +4667,51 @@ html
   border-radius: 0 0 8px 8px;
   background: transparent;
 }
+/* A department's Sets / instruments tabs, as the admin sees them: the words and the count on one line, as wide as
+   their words (the card layout they were made for put each word on its own line and stretched the count). */
+html body .department-category-tabs {
+  padding: 0 4px;
+  background: transparent;
+}
+html body .department-category-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  box-shadow: none;
+}
+html body .department-category-tabs > button small {
+  display: none;
+}
+html body .department-category-tabs > button strong {
+  color: inherit;
+  font-size: 14px;
+  font-weight: inherit;
+}
+/* On a phone the two keep their two equal columns, and the words wrap there. */
+@media (min-width: 701px) {
+  html body .department-category-tabs {
+    display: flex;
+  }
+  html body .department-category-tabs > button strong {
+    white-space: nowrap;
+  }
+}
+html body .department-category-tabs > button.active {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html body .department-category-tabs > button > b,
+html body .department-category-tabs > button.active > b {
+  min-width: 0;
+  height: auto;
+  background: transparent;
+  color: var(--st-muted);
+  font-size: 13px;
+}
 /* The tabs of a Set's or an instrument's page: as wide as their words, left, as every other row of tabs (they were
    five equal columns, the chosen one's bar as wide as a fifth of the card). */
 @media (min-width: 701px) {
