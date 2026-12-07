@@ -465,6 +465,12 @@ export const en: Record<string, string> = {
     'Quick physical receipt · declare visible deviation · optional count by policy.',
   'Διαχείριση έλλειψης': 'Shortage handling',
   'Διαχείριση εργαλείου': 'Instrument handling',
+  'Απόσυρση από το Σετ & συνέχεια': 'Withdraw from the Set & continue',
+  'Το εργαλείο βγαίνει από το Σετ, η θέση του καταγράφεται ως αποδεκτή απόκλιση και το Σετ συνεχίζει χωρίς αυτό. Πού πηγαίνει;':
+    'The instrument leaves the Set, its place is recorded as an accepted deviation and the Set continues without it. Where does it go?',
+  'Για επισκευή· η αναφορά μένει ανοικτή': 'For repair; the report stays open',
+  'Κατεστραμμένο, δεν επισκευάζεται· οριστική απόσυρση': 'Damaged beyond repair; withdrawn for good',
+  'Δεν αντικαθίσταται τώρα· το Σετ προχωρά χωρίς αυτό': 'Cannot be replaced now; the Set goes on without it',
   'Διαχείριση σύνθεσης': 'Composition handling',
   'Δεν έχει καταχωρηθεί φωτογραφική τεκμηρίωση.': 'No photo documentation recorded.',
   'Δεν ήταν δυνατή η πρόσβαση στην κάμερα.': 'Could not access the camera.',

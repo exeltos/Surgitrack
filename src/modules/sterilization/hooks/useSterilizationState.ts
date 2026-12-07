@@ -37,6 +37,7 @@ export function useSterilizationState() {
     resolveIssues,
     moveTool,
     replaceToolInSet,
+    retireForWear,
     applyColorPlan,
     can,
   } = useSurgi();
@@ -294,6 +295,7 @@ export function useSterilizationState() {
     loadScanFeedback,
     loadSelected,
     moveTool,
+    retireForWear,
     note,
     prepCheckedIds,
     prepDraft,

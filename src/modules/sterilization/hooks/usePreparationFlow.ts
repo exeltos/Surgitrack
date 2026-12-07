@@ -6,6 +6,7 @@ import type {useSterilizationQueues} from './useSterilizationQueues';
 import type {usePreparationChecks} from './usePreparationChecks';
 import type {useIssueReport} from './useIssueReport';
 import type {useReceiptFlow} from './useReceiptFlow';
+import {SET_SHORTAGE_CODE} from './usePreparationChecks';
 
 export function usePreparationFlow(
   p: ReturnType<typeof useSterilizationState> &
@@ -33,6 +34,7 @@ export function usePreparationFlow(
     prepTools,
     replaceToolInSet,
     resolveAssetDraft,
+    retireForWear,
     setAcceptedMissingCodes,
     setAllowMissing,
     setPrepCheckedIds,
@@ -115,7 +117,7 @@ export function usePreparationFlow(
     setPrepToolAction(null);
   };
   const acceptMissingWithoutAction = (code: string) => {
-    setAcceptedMissingCodes(current => new Set(current).add(code));
+    setAcceptedMissingCodes(current => new Set([...current, code]));
     setPrepManageMissingCode(null);
   };
   const undoAcceptedMissing = (code: string) =>
@@ -208,7 +210,32 @@ export function usePreparationFlow(
     setPrepSelectedToolId(null);
     closePrepToolAction();
   };
+  /**
+   * A damaged instrument that cannot be replaced now: out of the Set in one step, to Service for repair or out of use
+   * for good, and the place it leaves is accepted as a recorded deviation, so the Set goes on without it.
+   */
+  const withdrawFromSet = (toolId: string, destination: 'SERVICE' | 'RETIRED') => {
+    if (!prepDraft || prepDraft.kind !== 'SET') return;
+    const tool = prepTools.find(t => t.id === toolId);
+    if (!tool) return;
+    // The place it leaves shows as its row of the composition template, or else as one fewer than the Set's count;
+    // only that place is accepted, so any other gap of the Set still has to be handled on its own.
+    const code = prepDraft.asset.compositionTemplate?.some(req => req.code === tool.code)
+      ? tool.code
+      : SET_SHORTAGE_CODE;
+    if (destination === 'SERVICE') moveTool(tool.id, 'SERVICE');
+    else retireForWear(tool.id, `Κατεστραμμένο · αποσύρθηκε κατά τη σύνθεση του Σετ ${prepDraft.asset.barcode}`);
+    setAcceptedMissingCodes(current => new Set(current).add(code));
+    setPrepCheckedIds(current => {
+      const next = new Set(current);
+      next.delete(tool.id);
+      return next;
+    });
+    setPrepSelectedToolId(null);
+    closePrepManage();
+  };
   return {
+    withdrawFromSet,
     acceptMissingWithoutAction,
     applyPrepToolAction,
     closePrepManage,
