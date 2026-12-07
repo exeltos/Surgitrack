@@ -3260,3 +3260,40 @@ html body .sterilization-workspace .ster-load-group .ster-group-action {
     grid-column: 2 / span 3;
   }
 }
+
+/* Composition list: the warning sign of a row that needs handling sits where the other rows' checkboxes do, centred
+   in the same column, and the coloured edge of a missing row no longer pushes its content 3px to the right. */
+.prep-tools-scroll .prep-tool-row > .prep-missing-placeholder {
+  justify-self: center;
+}
+.prep-tools-scroll .prep-missing-row {
+  border-left: 0;
+  box-shadow: inset 3px 0 0 var(--c-amber-70);
+}
+.prep-tools-scroll .prep-missing-row.accepted {
+  box-shadow: inset 3px 0 0 #8aa99a;
+}
+
+/* Withdraw from the Set & continue: a short question, then the two places the instrument can go. */
+.prep-manage-card .prep-withdraw {
+  display: grid;
+  gap: 8px;
+}
+.prep-manage-card .prep-withdraw > p {
+  margin: 0;
+  color: var(--c-gray-40, #5b6472);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.prep-manage-card .prep-withdraw .prep-manage-grid > button:first-child > svg {
+  background: var(--c-gray-90-3);
+  color: var(--c-cyan-35);
+}
+.prep-manage-card .prep-manage-grid > button.prep-withdraw-retire > svg {
+  background: var(--c-red-85-2);
+  color: var(--c-red-40);
+}
+.prep-manage-card .prep-manage-grid > button.prep-withdraw-retire:hover {
+  border-color: var(--c-red-40);
+  box-shadow: 0 4px 12px rgba(180, 35, 24, 0.12);
+}
