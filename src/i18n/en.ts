@@ -1475,6 +1475,8 @@ export const en: Record<string, string> = {
   '→ Κεντρική Αποστείρωση': '→ Central Sterile Services',
   'Αλλαγές στη σύνθεση του Σετ (αντικατάσταση, Service, Απόθεμα) κάνει ο Προϊστάμενος Αποστείρωσης.':
     'Set changes (replacement, service, stock) are made by the Sterilization supervisor.',
+  'Αντικατάσταση και μεταφορά σε Απόθεμα ή άλλο Σετ κάνει ο Προϊστάμενος Αποστείρωσης.':
+    'Replacement and moves to Stock or another Set are done by the Sterilization supervisor.',
   'Από ημερομηνία': 'From date',
   'Έως ημερομηνία': 'To date',
   'Η διαχείριση είναι κλειδωμένη όσο βρίσκεται σε ενεργή διαδικασία αποστείρωσης.':

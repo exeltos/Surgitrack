@@ -5,6 +5,7 @@ import type {SterilizationPageState} from '../useSterilizationPage';
 
 export default function PrepToolManageModal({s}: {s: SterilizationPageState}) {
   const {
+    can,
     canCompose,
     closePrepManage,
     issues,
@@ -16,7 +17,11 @@ export default function PrepToolManageModal({s}: {s: SterilizationPageState}) {
     withdrawFromSet,
   } = s;
   // «Out of the Set and go on»: asked where the instrument goes, for repair or out of use for good.
+  // Open to everyone who prepares Sets, not only the supervisor: a damaged instrument must not hold the Set up.
+  // Service goes with stock.manage, as the database allows that move (the same as a replacement's one to Service).
   const [withdrawing, setWithdrawing] = useState(false);
+  const canWithdraw = canCompose || can('sterilization.prepare');
+  const canWithdrawToService = canCompose || can('stock.manage');
   const close = () => {
     setWithdrawing(false);
     closePrepManage();
@@ -78,19 +83,21 @@ export default function PrepToolManageModal({s}: {s: SterilizationPageState}) {
                   )}
                 </p>
                 <div className="prep-manage-grid">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWithdrawing(false);
-                      withdrawFromSet(prepManageTool.id, 'SERVICE');
-                    }}
-                  >
-                    <Wrench size={16} />
-                    <span>
-                      <b>Service</b>
-                      <small>{tr('Για επισκευή· η αναφορά μένει ανοικτή')}</small>
-                    </span>
-                  </button>
+                  {canWithdrawToService && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setWithdrawing(false);
+                        withdrawFromSet(prepManageTool.id, 'SERVICE');
+                      }}
+                    >
+                      <Wrench size={16} />
+                      <span>
+                        <b>Service</b>
+                        <small>{tr('Για επισκευή· η αναφορά μένει ανοικτή')}</small>
+                      </span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="prep-withdraw-retire"
@@ -109,7 +116,7 @@ export default function PrepToolManageModal({s}: {s: SterilizationPageState}) {
               </div>
             ) : (
               <div className="prep-manage-grid">
-                {prepDraft.kind === 'SET' && canCompose && openIssues.length > 0 && (
+                {prepDraft.kind === 'SET' && canWithdraw && openIssues.length > 0 && (
                   <button type="button" className="prep-withdraw-option" onClick={() => setWithdrawing(true)}>
                     <LogOut size={16} />
                     <span>
@@ -206,9 +213,9 @@ export default function PrepToolManageModal({s}: {s: SterilizationPageState}) {
                 )}
               </div>
             )}
-            {!canCompose && prepDraft.kind === 'SET' && (
+            {!canCompose && !withdrawing && prepDraft.kind === 'SET' && (
               <p className="prep-supervisor-note">
-                {tr('Αλλαγές στη σύνθεση του Σετ (αντικατάσταση, Service, Απόθεμα) κάνει ο Προϊστάμενος Αποστείρωσης.')}
+                {tr('Αντικατάσταση και μεταφορά σε Απόθεμα ή άλλο Σετ κάνει ο Προϊστάμενος Αποστείρωσης.')}
               </p>
             )}
             <div className="modal-actions">
