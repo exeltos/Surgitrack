@@ -128,11 +128,13 @@ export default function IssuesPage() {
       `${i.asset} ${i.type} ${i.department} ${i.note}`.toLowerCase().includes(q.toLowerCase()),
   );
   // Long lists render in steps as they scroll into view (a large hospital has hundreds of issues).
-  const order = useTableSort(filtered, {
-    asset: i => i.asset,
-    note: i => i.note,
-    created: i => parseDisplayDate(i.created)?.getTime(),
-    status: i => i.status,
+  // One row per instrument or Set: its reports are grouped over the whole filtered list before sorting and paging.
+  const threads = issueThreads(filtered);
+  const order = useTableSort(threads, {
+    asset: t => t.head.asset,
+    note: t => t.head.note,
+    created: t => parseDisplayDate(t.head.created)?.getTime(),
+    status: t => ([t.head, ...t.earlier].some(x => x.status === 'OPEN') ? 'OPEN' : t.head.status),
   });
   const rows = useProgressiveList(
     order.rows,
@@ -321,10 +323,27 @@ export default function IssuesPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {issueThreads(rows.visible).map(({head: i, earlier}) => {
+                      {rows.visible.map(({head: i, earlier}) => {
                         // The thread is open while any of its reports is; it has waited since its oldest open one.
                         const open = [i, ...earlier].filter(x => x.status === 'OPEN');
                         const lead = open[open.length - 1] ?? i;
+                        const photos = [i, ...earlier].flatMap(x => x.photos || []);
+                        // The earlier reports, newest first; also under the instrument when the note column is hidden.
+                        const thread = earlier.length > 0 && (
+                          <ol className="issue-thread">
+                            {earlier.map(e => (
+                              <li key={e.id} className={e.status === 'OPEN' ? 'open' : ''}>
+                                <span className="issue-thread-when">
+                                  {e.created}
+                                  {e.reportedBy ? ` · ${e.reportedBy}` : ''}
+                                </span>
+                                <span className="issue-thread-text">
+                                  {e.type && <b>{trData(e.type)}</b>} {e.note}
+                                </span>
+                              </li>
+                            ))}
+                          </ol>
+                        );
                         return (
                           <tr key={i.id} className={earlier.length ? 'issue-thread-row' : undefined}>
                             <td>
@@ -342,24 +361,11 @@ export default function IssuesPage() {
                                 {i.department && <span>{trData(i.department)}</span>}
                               </small>
                               {i.note && <small className="issue-note-inline">{i.note}</small>}
+                              {thread && <div className="issue-thread-inline">{thread}</div>}
                             </td>
                             <td className="issue-note" title={i.note}>
                               <span>{i.note}</span>
-                              {earlier.length > 0 && (
-                                <ol className="issue-thread">
-                                  {earlier.map(e => (
-                                    <li key={e.id} className={e.status === 'OPEN' ? 'open' : ''}>
-                                      <span className="issue-thread-when">
-                                        {e.created}
-                                        {e.reportedBy ? ` · ${e.reportedBy}` : ''}
-                                      </span>
-                                      <span className="issue-thread-text">
-                                        {e.type && <b>{trData(e.type)}</b>} {e.note}
-                                      </span>
-                                    </li>
-                                  ))}
-                                </ol>
-                              )}
+                              {thread}
                             </td>
                             <td>
                               {i.created}
@@ -367,12 +373,12 @@ export default function IssuesPage() {
                             </td>
                             {withPhotos && (
                               <td>
-                                {i.photos?.length ? (
+                                {photos.length ? (
                                   <div className="issue-table-photos">
-                                    {i.photos.slice(0, 3).map(photo => (
+                                    {photos.slice(0, 3).map(photo => (
                                       <img key={photo.id} src={photo.dataUrl} alt={photo.name} />
                                     ))}
-                                    {i.photos.length > 3 && <span>+{i.photos.length - 3}</span>}
+                                    {photos.length > 3 && <span>+{photos.length - 3}</span>}
                                   </div>
                                 ) : (
                                   <span className="issue-no-photo">
