@@ -465,6 +465,8 @@ export const en: Record<string, string> = {
     'Quick physical receipt · declare visible deviation · optional count by policy.',
   'Διαχείριση έλλειψης': 'Shortage handling',
   'Διαχείριση εργαλείου': 'Instrument handling',
+  'Το Σετ συνεχίζει': 'The Set goes on',
+  'Αλλαγή σύνθεσης': 'Composition change',
   'Απόσυρση από το Σετ & συνέχεια': 'Withdraw from the Set & continue',
   'Το εργαλείο βγαίνει από το Σετ, η θέση του καταγράφεται ως αποδεκτή απόκλιση και το Σετ συνεχίζει χωρίς αυτό. Πού πηγαίνει;':
     'The instrument leaves the Set, its place is recorded as an accepted deviation and the Set continues without it. Where does it go?',

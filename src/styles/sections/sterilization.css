@@ -3297,3 +3297,35 @@ html body .sterilization-workspace .ster-load-group .ster-group-action {
   border-color: var(--c-red-40);
   box-shadow: 0 4px 12px rgba(180, 35, 24, 0.12);
 }
+
+/* Instrument handling: what lets the Set go on, then the composition changes, then a new report, each as its own
+   group with a short title, two cards to a row. */
+.prep-manage-card .prep-manage-group {
+  display: grid;
+  gap: 6px;
+}
+.prep-manage-card .prep-manage-group + .prep-manage-group,
+.prep-manage-card .prep-manage-group + .prep-manage-report {
+  margin-top: 12px;
+}
+.prep-manage-card .prep-manage-group-title {
+  color: var(--c-gray-40, #5b6472);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.prep-manage-card .prep-manage-group .prep-no-action-option {
+  grid-column: auto !important;
+}
+.prep-manage-card .prep-manage-report > button {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  border-style: dashed;
+  box-shadow: none;
+}
+.prep-manage-card .prep-manage-group + .prep-manage-group .prep-manage-grid > button:first-child > svg,
+.prep-manage-card .prep-manage-report > button:first-child > svg {
+  background: var(--c-gray-90-3);
+  color: var(--c-cyan-35);
+}
