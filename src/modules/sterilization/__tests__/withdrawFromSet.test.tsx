@@ -49,6 +49,28 @@ describe('a damaged instrument withdrawn during composition', () => {
     expect(result.current.prepMissingAccepted).toBe(others.length === 0);
   });
 
+  it('does not accept along with it a gap its row already had', () => {
+    const {result} = renderHook(() => useSterilizationPage(), {wrapper});
+    const set = result.current.sets.find(s =>
+      s.compositionTemplate?.some(
+        req => result.current.tools.filter(t => t.setId === s.id && t.code === req.code).length >= 2,
+      ),
+    )!;
+    act(() => result.current.openPreparation('SET', set));
+    const first = result.current.prepTools.find(
+      t => result.current.prepTools.filter(x => x.code === t.code).length >= 2,
+    )!;
+    const second = result.current.prepTools.find(t => t.code === first.code && t.id !== first.id)!;
+    // One of the row already left the Set, its gap not accepted.
+    act(() => result.current.moveTool(first.id, 'SERVICE'));
+    const gap = result.current.prepMissingRequirements.find(req => req.code === first.code)!;
+    act(() => result.current.withdrawFromSet(second.id, 'SERVICE'));
+    const after = result.current.prepMissingRequirements.find(req => req.code === first.code)!;
+    expect(after.missing).toBe(gap.missing + 1);
+    expect(result.current.acceptedMissingCodes.has(first.code)).toBe(false);
+    expect(result.current.prepMissingAccepted).toBe(false);
+  });
+
   it('is put out of use for good when it cannot be repaired', () => {
     const {result, tool} = openSet();
     act(() => result.current.withdrawFromSet(tool.id, 'RETIRED'));

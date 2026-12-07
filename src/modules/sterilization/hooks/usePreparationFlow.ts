@@ -218,14 +218,17 @@ export function usePreparationFlow(
     if (!prepDraft || prepDraft.kind !== 'SET') return;
     const tool = prepTools.find(t => t.id === toolId);
     if (!tool) return;
-    // The place it leaves shows as its row of the composition template, or else as one fewer than the Set's count;
-    // only that place is accepted, so any other gap of the Set still has to be handled on its own.
+    // The place it leaves shows as its row of the composition template, or else as one fewer than the Set's count.
+    // Acceptance goes by that row as a whole, so it is accepted only when the withdrawal is all that row will be
+    // missing: a gap the row already had, not yet accepted, stays to be handled on its own (with this one in it).
     const code = prepDraft.asset.compositionTemplate?.some(req => req.code === tool.code)
       ? tool.code
       : SET_SHORTAGE_CODE;
+    const gapBefore = p.prepMissingRequirements.some(req => req.code === code);
+    const acceptNow = !gapBefore || p.acceptedMissingCodes.has(code);
     if (destination === 'SERVICE') moveTool(tool.id, 'SERVICE');
     else retireForWear(tool.id, `Κατεστραμμένο · αποσύρθηκε κατά τη σύνθεση του Σετ ${prepDraft.asset.barcode}`);
-    setAcceptedMissingCodes(current => new Set(current).add(code));
+    if (acceptNow) setAcceptedMissingCodes(current => new Set(current).add(code));
     setPrepCheckedIds(current => {
       const next = new Set(current);
       next.delete(tool.id);
