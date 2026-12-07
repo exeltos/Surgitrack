@@ -447,22 +447,26 @@ export default function IssuesPage() {
                                               },
                                             ]
                                           : []),
+                                        // Each report of the thread keeps its own correction and deletion (dated when several).
                                         ...(canDelete
-                                          ? [
-                                              {
-                                                key: 'edit',
-                                                icon: <Pencil size={15} />,
-                                                label: tr('Διόρθωση σημείωσης'),
-                                                onSelect: () => askEditIssueNote(i, ask, editIssueNote),
-                                              },
-                                              {
-                                                key: 'delete',
-                                                icon: <Trash2 size={15} />,
-                                                label: tr('Διαγραφή αναφοράς'),
-                                                danger: true,
-                                                onSelect: () => askDeleteIssue(i, ask, deleteIssue),
-                                              },
-                                            ]
+                                          ? [i, ...earlier].flatMap(r => {
+                                              const when = earlier.length ? ` · ${r.created}` : '';
+                                              return [
+                                                {
+                                                  key: `edit-${r.id}`,
+                                                  icon: <Pencil size={15} />,
+                                                  label: tr('Διόρθωση σημείωσης') + when,
+                                                  onSelect: () => askEditIssueNote(r, ask, editIssueNote),
+                                                },
+                                                {
+                                                  key: `delete-${r.id}`,
+                                                  icon: <Trash2 size={15} />,
+                                                  label: tr('Διαγραφή αναφοράς') + when,
+                                                  danger: true,
+                                                  onSelect: () => askDeleteIssue(r, ask, deleteIssue),
+                                                },
+                                              ];
+                                            })
                                           : []),
                                       ]}
                                     />
