@@ -34,6 +34,7 @@ import {useProgressiveList} from '../../core/useProgressiveList';
 import {SortTh} from '../../components/ui/SortHeader';
 import {useTableSort} from '../../components/ui/useTableSort';
 import {daysSince, parseDisplayDate} from '../../core/displayDate';
+import {issueThreads, threadCount} from '../../core/issueThreads';
 import {useHasModule} from '../../data/cloud/modulesContext';
 
 /** An open issue older than this many days is "waiting long" (its own card and filter). */
@@ -158,6 +159,7 @@ export default function IssuesPage() {
       (!type || i.type === type) &&
       `${i.asset} ${i.type} ${i.department} ${i.note}`.toLowerCase().includes(q.toLowerCase()),
   );
+  /** The list shows one row per instrument or Set, so the counts are of instruments and Sets, not of reports. */
   const card = (nextStatus: string, nextAge = '') => ({
     onClick: () => {
       setStatus(nextStatus);
@@ -174,7 +176,8 @@ export default function IssuesPage() {
           className={tab === 'REPORTS' ? 'active' : ''}
           onClick={() => setParams({})}
         >
-          <ClipboardList size={16} /> {tr('Προβλήματα')} <b>{scopedIssues.filter(i => i.status === 'OPEN').length}</b>
+          <ClipboardList size={16} /> {tr('Προβλήματα')}{' '}
+          <b>{threadCount(scopedIssues.filter(i => i.status === 'OPEN'))}</b>
         </button>
         {withReplacements && (
           <button
@@ -223,25 +226,25 @@ export default function IssuesPage() {
               {tabs}
               <QuickFilters
                 items={[
-                  {key: 'all', label: tr('Όλες'), count: counted.length, ...card('')},
+                  {key: 'all', label: tr('Όλες'), count: threadCount(counted), ...card('')},
                   {
                     key: 'open',
                     label: tr('Ανοικτές'),
-                    count: counted.filter(i => i.status === 'OPEN').length,
+                    count: threadCount(counted.filter(i => i.status === 'OPEN')),
                     tone: 'warn',
                     ...card('OPEN'),
                   },
                   {
                     key: 'old',
                     label: tr('Πάνω από {0} ημέρες', OLD_ISSUE_DAYS),
-                    count: counted.filter(isOld).length,
+                    count: threadCount(counted.filter(isOld)),
                     tone: 'bad',
                     ...card('OPEN', 'OLD'),
                   },
                   {
                     key: 'resolved',
                     label: tr('Επιλυμένες'),
-                    count: counted.filter(i => i.status === 'RESOLVED').length,
+                    count: threadCount(counted.filter(i => i.status === 'RESOLVED')),
                     ...card('RESOLVED'),
                   },
                 ]}
@@ -318,130 +321,152 @@ export default function IssuesPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.visible.map(i => (
-                        <tr key={i.id}>
-                          <td>
-                            {subject(i).to ? (
-                              <Link className="issue-asset" to={subject(i).to!}>
-                                {i.asset}
-                              </Link>
-                            ) : (
-                              <strong className="issue-asset">{i.asset}</strong>
-                            )}
-                            <small className="row-sub">
-                              {i.type && (
-                                <span className={`issue-type-chip ${issueTone(i.type)}`}>{trData(i.type)}</span>
-                              )}
-                              {i.department && <span>{trData(i.department)}</span>}
-                            </small>
-                            {i.note && <small className="issue-note-inline">{i.note}</small>}
-                          </td>
-                          <td className="issue-note" title={i.note}>
-                            <span>{i.note}</span>
-                          </td>
-                          <td>
-                            {i.created}
-                            {i.reportedBy && <small className="row-sub">{i.reportedBy}</small>}
-                          </td>
-                          {withPhotos && (
+                      {issueThreads(rows.visible).map(({head: i, earlier}) => {
+                        // The thread is open while any of its reports is; it has waited since its oldest open one.
+                        const open = [i, ...earlier].filter(x => x.status === 'OPEN');
+                        const lead = open[open.length - 1] ?? i;
+                        return (
+                          <tr key={i.id} className={earlier.length ? 'issue-thread-row' : undefined}>
                             <td>
-                              {i.photos?.length ? (
-                                <div className="issue-table-photos">
-                                  {i.photos.slice(0, 3).map(photo => (
-                                    <img key={photo.id} src={photo.dataUrl} alt={photo.name} />
-                                  ))}
-                                  {i.photos.length > 3 && <span>+{i.photos.length - 3}</span>}
-                                </div>
+                              {subject(i).to ? (
+                                <Link className="issue-asset" to={subject(i).to!}>
+                                  {i.asset}
+                                </Link>
                               ) : (
-                                <span className="issue-no-photo">
-                                  <Images size={14} />—
-                                </span>
+                                <strong className="issue-asset">{i.asset}</strong>
+                              )}
+                              <small className="row-sub">
+                                {i.type && (
+                                  <span className={`issue-type-chip ${issueTone(i.type)}`}>{trData(i.type)}</span>
+                                )}
+                                {i.department && <span>{trData(i.department)}</span>}
+                              </small>
+                              {i.note && <small className="issue-note-inline">{i.note}</small>}
+                            </td>
+                            <td className="issue-note" title={i.note}>
+                              <span>{i.note}</span>
+                              {earlier.length > 0 && (
+                                <ol className="issue-thread">
+                                  {earlier.map(e => (
+                                    <li key={e.id} className={e.status === 'OPEN' ? 'open' : ''}>
+                                      <span className="issue-thread-when">
+                                        {e.created}
+                                        {e.reportedBy ? ` · ${e.reportedBy}` : ''}
+                                      </span>
+                                      <span className="issue-thread-text">
+                                        {e.type && <b>{trData(e.type)}</b>} {e.note}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ol>
                               )}
                             </td>
-                          )}
-                          <td>
-                            {/* An open issue says how long it has waited (orange after a week); a resolved one says so. */}
-                            {i.status === 'OPEN' ? (
-                              <span className={`issue-age${isOld(i) ? ' old' : ''}`}>
-                                {tr('Ανοικτή')} · {issueAge(i.created)}
-                              </span>
-                            ) : (
-                              <>
-                                <span className="badge">{issueWithdrawn(i) ? tr('Αποσύρθηκε') : tr('Επιλυμένη')}</span>
-                                {/* Who made the final assessment (reports closed before it was kept have none). */}
-                                {i.resolvedBy && <small className="row-sub">{i.resolvedBy}</small>}
-                              </>
-                            )}
-                          </td>
-                          {(withReplacements || withOrders || canDelete) && (
-                            <td className="issue-actions">
-                              <div className="issue-actions-row">
-                                {withReplacements && i.status === 'OPEN' && (
-                                  <button
-                                    type="button"
-                                    className="issue-action wide slot-resolve"
-                                    title={tr('Επίλυση')}
-                                    aria-label={tr('Επίλυση')}
-                                    onClick={() => setResolving(i)}
-                                  >
-                                    <CheckCircle2 size={14} />
-                                    {tr('Επίλυση')}
-                                  </button>
-                                )}
-                                {/* The other actions of the row in one ⋯ menu, so the row keeps one button in view. */}
-                                <span className="slot-more">
-                                  <ActionMenu
-                                    compact
-                                    align="right"
-                                    icon={<MoreHorizontal size={16} />}
-                                    label={tr('Περισσότερα')}
-                                    items={[
-                                      ...(subject(i).to
-                                        ? [
-                                            {
-                                              key: 'open',
-                                              icon: <ExternalLink size={15} />,
-                                              label: tr('Άνοιγμα καρτέλας'),
-                                              onSelect: () => navigate(subject(i).to!),
-                                            },
-                                          ]
-                                        : []),
-                                      ...(withOrders && subject(i).tool
-                                        ? [
-                                            {
-                                              key: 'order',
-                                              icon: <ShoppingCart size={15} />,
-                                              label: tr('Παραγγελία αγοράς'),
-                                              onSelect: () =>
-                                                setOrdering([orderLineFromTool(subject(i).tool!, trData(i.type))]),
-                                            },
-                                          ]
-                                        : []),
-                                      ...(canDelete
-                                        ? [
-                                            {
-                                              key: 'edit',
-                                              icon: <Pencil size={15} />,
-                                              label: tr('Διόρθωση σημείωσης'),
-                                              onSelect: () => askEditIssueNote(i, ask, editIssueNote),
-                                            },
-                                            {
-                                              key: 'delete',
-                                              icon: <Trash2 size={15} />,
-                                              label: tr('Διαγραφή αναφοράς'),
-                                              danger: true,
-                                              onSelect: () => askDeleteIssue(i, ask, deleteIssue),
-                                            },
-                                          ]
-                                        : []),
-                                    ]}
-                                  />
-                                </span>
-                              </div>
+                            <td>
+                              {i.created}
+                              {i.reportedBy && <small className="row-sub">{i.reportedBy}</small>}
                             </td>
-                          )}
-                        </tr>
-                      ))}
+                            {withPhotos && (
+                              <td>
+                                {i.photos?.length ? (
+                                  <div className="issue-table-photos">
+                                    {i.photos.slice(0, 3).map(photo => (
+                                      <img key={photo.id} src={photo.dataUrl} alt={photo.name} />
+                                    ))}
+                                    {i.photos.length > 3 && <span>+{i.photos.length - 3}</span>}
+                                  </div>
+                                ) : (
+                                  <span className="issue-no-photo">
+                                    <Images size={14} />—
+                                  </span>
+                                )}
+                              </td>
+                            )}
+                            <td>
+                              {/* An open issue says how long it has waited (orange after a week); a resolved one says so. */}
+                              {lead.status === 'OPEN' ? (
+                                <span className={`issue-age${isOld(lead) ? ' old' : ''}`}>
+                                  {tr('Ανοικτή')} · {issueAge(lead.created)}
+                                </span>
+                              ) : (
+                                <>
+                                  <span className="badge">
+                                    {issueWithdrawn(i) ? tr('Αποσύρθηκε') : tr('Επιλυμένη')}
+                                  </span>
+                                  {/* Who made the final assessment (reports closed before it was kept have none). */}
+                                  {i.resolvedBy && <small className="row-sub">{i.resolvedBy}</small>}
+                                </>
+                              )}
+                            </td>
+                            {(withReplacements || withOrders || canDelete) && (
+                              <td className="issue-actions">
+                                <div className="issue-actions-row">
+                                  {withReplacements && open.length > 0 && (
+                                    <button
+                                      type="button"
+                                      className="issue-action wide slot-resolve"
+                                      title={tr('Επίλυση')}
+                                      aria-label={tr('Επίλυση')}
+                                      onClick={() => setResolving(open[0])}
+                                    >
+                                      <CheckCircle2 size={14} />
+                                      {tr('Επίλυση')}
+                                    </button>
+                                  )}
+                                  {/* The other actions of the row in one ⋯ menu, so the row keeps one button in view. */}
+                                  <span className="slot-more">
+                                    <ActionMenu
+                                      compact
+                                      align="right"
+                                      icon={<MoreHorizontal size={16} />}
+                                      label={tr('Περισσότερα')}
+                                      items={[
+                                        ...(subject(i).to
+                                          ? [
+                                              {
+                                                key: 'open',
+                                                icon: <ExternalLink size={15} />,
+                                                label: tr('Άνοιγμα καρτέλας'),
+                                                onSelect: () => navigate(subject(i).to!),
+                                              },
+                                            ]
+                                          : []),
+                                        ...(withOrders && subject(i).tool
+                                          ? [
+                                              {
+                                                key: 'order',
+                                                icon: <ShoppingCart size={15} />,
+                                                label: tr('Παραγγελία αγοράς'),
+                                                onSelect: () =>
+                                                  setOrdering([orderLineFromTool(subject(i).tool!, trData(i.type))]),
+                                              },
+                                            ]
+                                          : []),
+                                        ...(canDelete
+                                          ? [
+                                              {
+                                                key: 'edit',
+                                                icon: <Pencil size={15} />,
+                                                label: tr('Διόρθωση σημείωσης'),
+                                                onSelect: () => askEditIssueNote(i, ask, editIssueNote),
+                                              },
+                                              {
+                                                key: 'delete',
+                                                icon: <Trash2 size={15} />,
+                                                label: tr('Διαγραφή αναφοράς'),
+                                                danger: true,
+                                                onSelect: () => askDeleteIssue(i, ask, deleteIssue),
+                                              },
+                                            ]
+                                          : []),
+                                      ]}
+                                    />
+                                  </span>
+                                </div>
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
                       {rows.hasMore && (
                         <MoreRows
                           colSpan={4 + (withPhotos ? 1 : 0) + (withReplacements || withOrders || canDelete ? 1 : 0)}
@@ -476,7 +501,15 @@ export default function IssuesPage() {
       )}
       {confirm}
       {resolving && (
-        <ResolveIssueDialog issue={resolving} tool={subject(resolving).tool} onClose={() => setResolving(null)} />
+        <ResolveIssueDialog
+          issue={resolving}
+          tool={subject(resolving).tool}
+          also={scopedIssues.filter(
+            x =>
+              x.id !== resolving.id && x.status === 'OPEN' && x.asset.split(' ')[0] === resolving.asset.split(' ')[0],
+          )}
+          onClose={() => setResolving(null)}
+        />
       )}
     </div>
   );

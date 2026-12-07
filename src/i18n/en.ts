@@ -466,6 +466,7 @@ export const en: Record<string, string> = {
   'Διαχείριση έλλειψης': 'Shortage handling',
   'Διαχείριση εργαλείου': 'Instrument handling',
   'Το Σετ συνεχίζει': 'The Set goes on',
+  'Κλείνουν μαζί και οι υπόλοιπες ανοικτές αναφορές του ({0}).': 'Its other open reports close with it ({0}).',
   'Αλλαγή σύνθεσης': 'Composition change',
   'Απόσυρση από το Σετ & συνέχεια': 'Withdraw from the Set & continue',
   'Το εργαλείο βγαίνει από το Σετ, η θέση του καταγράφεται ως αποδεκτή απόκλιση και το Σετ συνεχίζει χωρίς αυτό. Πού πηγαίνει;':

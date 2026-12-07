@@ -15,11 +15,14 @@ type Outcome = 'IN_USE' | 'RETIRE';
 export default function ResolveIssueDialog({
   issue,
   tool,
+  also = [],
   onClose,
 }: {
   issue: Issue;
   /** The instrument the report is about, when it is one. */
   tool?: Tool;
+  /** The other open reports of the same instrument or Set: one problem, closed together. */
+  also?: Issue[];
   onClose: () => void;
 }) {
   const {resolveIssues, retireForWear} = useSurgi();
@@ -30,7 +33,7 @@ export default function ResolveIssueDialog({
     if (outcome === 'RETIRE' && tool && retirable) retireForWear(tool.id, note.trim());
     else
       resolveIssues(
-        [issue.id],
+        [issue.id, ...also.map(other => other.id)],
         [
           tool?.wearCheck ? tr('Έλεγχος στις {0} χρήσεις', tool.uses || 0) : '',
           note.trim() || tr('Ελέγχθηκε · παραμένει σε χρήση'),
@@ -55,6 +58,11 @@ export default function ResolveIssueDialog({
             <p>
               {trData(issue.type)} · {issue.asset}
             </p>
+            {also.length > 0 && (
+              <p className="resolve-issue-also">
+                {tr('Κλείνουν μαζί και οι υπόλοιπες ανοικτές αναφορές του ({0}).', also.length)}
+              </p>
+            )}
           </div>
         </header>
         {tool && (
