@@ -23,7 +23,8 @@ html body .issues-fixed th.col-photos {
 html body .issues-fixed th.col-created {
   width: 128px;
 }
-html body .issues-fixed .issue-note-inline {
+html body .issues-fixed .issue-note-inline,
+html body .issues-fixed .issue-thread-inline {
   display: none;
 }
 @media (max-width: 1280px) {
@@ -31,6 +32,10 @@ html body .issues-fixed .issue-note-inline {
   html body .issues-fixed th:nth-child(2),
   html body .issues-fixed td.issue-note {
     display: none;
+  }
+  /* The earlier reports of the instrument follow its note there too. */
+  html body .issues-fixed .issue-thread-inline {
+    display: block;
   }
   html body .issues-fixed .issue-note-inline {
     display: -webkit-box;
@@ -54,6 +59,9 @@ html body .issues-fixed .issue-note-inline {
   html body .issues-layout:not(.solo) .issues-fixed th:nth-child(2),
   html body .issues-layout:not(.solo) .issues-fixed td.issue-note {
     display: none;
+  }
+  html body .issues-layout:not(.solo) .issues-fixed .issue-thread-inline {
+    display: block;
   }
   html body .issues-layout:not(.solo) .issues-fixed .issue-note-inline {
     display: -webkit-box;

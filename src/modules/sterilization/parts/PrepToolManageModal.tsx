@@ -115,103 +115,115 @@ export default function PrepToolManageModal({s}: {s: SterilizationPageState}) {
                 </div>
               </div>
             ) : (
-              <div className="prep-manage-grid">
-                {prepDraft.kind === 'SET' && canWithdraw && openIssues.length > 0 && (
-                  <button type="button" className="prep-withdraw-option" onClick={() => setWithdrawing(true)}>
-                    <LogOut size={16} />
-                    <span>
-                      <b>{tr('Απόσυρση από το Σετ & συνέχεια')}</b>
-                      <small>{tr('Δεν αντικαθίσταται τώρα· το Σετ προχωρά χωρίς αυτό')}</small>
-                    </span>
-                  </button>
-                )}
+              <>
                 {openIssues.length > 0 && (
+                  <div className="prep-manage-group">
+                    <span className="prep-manage-group-title">{tr('Το Σετ συνεχίζει')}</span>
+                    <div className="prep-manage-grid">
+                      {prepDraft.kind === 'SET' && canWithdraw && openIssues.length > 0 && (
+                        <button type="button" className="prep-withdraw-option" onClick={() => setWithdrawing(true)}>
+                          <LogOut size={16} />
+                          <span>
+                            <b>{tr('Απόσυρση από το Σετ & συνέχεια')}</b>
+                            <small>{tr('Δεν αντικαθίσταται τώρα· το Σετ προχωρά χωρίς αυτό')}</small>
+                          </span>
+                        </button>
+                      )}
+                      {openIssues.length > 0 && (
+                        <button
+                          type="button"
+                          className="prep-no-action-option"
+                          onClick={() => {
+                            setPrepKeptIssueIds(current => new Set([...current, ...openIssues.map(i => i.id)]));
+                            close();
+                          }}
+                        >
+                          <CheckCircle2 size={16} />
+                          <span>
+                            <b>{tr('Παραμονή ως έχει')}</b>
+                            <small>{tr('Η αναφορά μένει ανοικτή· το εργαλείο ελέγχεται και το Σετ συνεχίζει')}</small>
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {prepDraft.kind === 'SET' && canCompose && (
+                  <div className="prep-manage-group">
+                    <span className="prep-manage-group-title">{tr('Αλλαγή σύνθεσης')}</span>
+                    <div className="prep-manage-grid">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          openPrepToolAction('REPLACE');
+                        }}
+                      >
+                        <ArrowRight size={16} />
+                        <span>
+                          <b>{tr('Αντικατάσταση')}</b>
+                          <small>{tr('Αντικατάσταση με άλλο φυσικό εργαλείο')}</small>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          openPrepToolAction('SERVICE');
+                        }}
+                      >
+                        <Wrench size={16} />
+                        <span>
+                          <b>Service</b>
+                          <small>{tr('Απομάκρυνση για επισκευή / έλεγχο')}</small>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          openPrepToolAction('STOCK');
+                        }}
+                      >
+                        <PackageOpen size={16} />
+                        <span>
+                          <b>{tr('Απόθεμα')}</b>
+                          <small>{tr('Επιστροφή στο κεντρικό Απόθεμα')}</small>
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          close();
+                          openPrepToolAction('SET');
+                        }}
+                      >
+                        <Layers3 size={16} />
+                        <span>
+                          <b>{tr('Άλλο Σετ')}</b>
+                          <small>{tr('Μεταφορά σε διαφορετικό Σετ')}</small>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <div className="prep-manage-grid prep-manage-report">
                   <button
                     type="button"
-                    className="prep-no-action-option"
                     onClick={() => {
-                      setPrepKeptIssueIds(current => new Set([...current, ...openIssues.map(i => i.id)]));
+                      const id = prepManageTool.id;
                       close();
+                      openIssueReport('TOOL', id, 'Αποστείρωση · σύνθεση & προετοιμασία');
                     }}
                   >
-                    <CheckCircle2 size={16} />
+                    <TriangleAlert size={16} />
                     <span>
-                      <b>{tr('Παραμονή ως έχει')}</b>
-                      <small>{tr('Η αναφορά μένει ανοικτή· το εργαλείο ελέγχεται και το Σετ συνεχίζει')}</small>
+                      <b>{tr('Αναφορά')}</b>
+                      <small>{tr('Βλάβη, φθορά ή άλλη απόκλιση')}</small>
                     </span>
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    const id = prepManageTool.id;
-                    close();
-                    openIssueReport('TOOL', id, 'Αποστείρωση · σύνθεση & προετοιμασία');
-                  }}
-                >
-                  <TriangleAlert size={16} />
-                  <span>
-                    <b>{tr('Αναφορά')}</b>
-                    <small>{tr('Βλάβη, φθορά ή άλλη απόκλιση')}</small>
-                  </span>
-                </button>
-                {prepDraft.kind === 'SET' && canCompose && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        close();
-                        openPrepToolAction('REPLACE');
-                      }}
-                    >
-                      <ArrowRight size={16} />
-                      <span>
-                        <b>{tr('Αντικατάσταση')}</b>
-                        <small>{tr('Αντικατάσταση με άλλο φυσικό εργαλείο')}</small>
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        close();
-                        openPrepToolAction('SERVICE');
-                      }}
-                    >
-                      <Wrench size={16} />
-                      <span>
-                        <b>Service</b>
-                        <small>{tr('Απομάκρυνση για επισκευή / έλεγχο')}</small>
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        close();
-                        openPrepToolAction('STOCK');
-                      }}
-                    >
-                      <PackageOpen size={16} />
-                      <span>
-                        <b>{tr('Απόθεμα')}</b>
-                        <small>{tr('Επιστροφή στο κεντρικό Απόθεμα')}</small>
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        close();
-                        openPrepToolAction('SET');
-                      }}
-                    >
-                      <Layers3 size={16} />
-                      <span>
-                        <b>{tr('Άλλο Σετ')}</b>
-                        <small>{tr('Μεταφορά σε διαφορετικό Σετ')}</small>
-                      </span>
-                    </button>
-                  </>
-                )}
-              </div>
+                </div>
+              </>
             )}
             {!canCompose && !withdrawing && prepDraft.kind === 'SET' && (
               <p className="prep-supervisor-note">

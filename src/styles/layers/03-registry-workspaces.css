@@ -2262,3 +2262,37 @@ body {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* The earlier reports of the same instrument or Set, under the newest one's note: a short thread, newest first. */
+.issues-registry-table .issue-thread {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--c-gray-90-4);
+  list-style: none;
+}
+.issues-registry-table .issue-thread li {
+  display: grid;
+  gap: 1px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.issues-registry-table .issue-thread li.open {
+  border-left: 0;
+}
+.issues-registry-table .issue-thread-when {
+  color: var(--c-gray-40, #5b6472);
+  font-size: 11px;
+}
+.issues-registry-table .issue-thread-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.resolve-issue-dialog .resolve-issue-also {
+  margin-top: 4px;
+  color: var(--c-gray-40, #5b6472);
+  font-size: 13px;
+}

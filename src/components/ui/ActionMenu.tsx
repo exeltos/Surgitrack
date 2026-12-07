@@ -56,11 +56,17 @@ export default function ActionMenu({
     Object.assign(menu.style, {position: 'fixed', top: '0px', left: '0px', right: 'auto'});
     const {left: originX, top: originY, width, height} = menu.getBoundingClientRect();
     const gap = 6;
-    const below = button.bottom + gap + height <= window.innerHeight - 8 || button.top - gap - height < 8;
+    // Below the button when it fits there or there is more room there; a list taller than the room scrolls inside.
+    const roomBelow = window.innerHeight - 8 - (button.bottom + gap);
+    const roomAbove = button.top - gap - 8;
+    const below = height <= roomBelow || roomBelow >= roomAbove;
+    const shown = Math.min(height, Math.max(below ? roomBelow : roomAbove, 120));
     const wanted = align === 'right' ? button.right - width : button.left;
     setPlace({
       position: 'fixed',
-      top: (below ? button.bottom + gap : button.top - gap - height) - originY,
+      top: (below ? button.bottom + gap : button.top - gap - shown) - originY,
+      maxHeight: shown,
+      overflowY: shown < height ? 'auto' : undefined,
       left: Math.max(8, Math.min(wanted, window.innerWidth - width - 8)) - originX,
       right: 'auto',
     });
