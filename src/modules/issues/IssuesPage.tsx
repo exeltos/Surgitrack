@@ -514,6 +514,7 @@ export default function IssuesPage() {
         <ResolveIssueDialog
           issue={resolving}
           tool={subject(resolving).tool}
+          set={subject(resolving).set}
           also={scopedIssues.filter(
             x =>
               x.id !== resolving.id && x.status === 'OPEN' && x.asset.split(' ')[0] === resolving.asset.split(' ')[0],
