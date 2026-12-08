@@ -1683,6 +1683,13 @@ export const en: Record<string, string> = {
   'Έλεγχος στις {0} χρήσεις': 'Checked at {0} uses',
   'Τι αποφασίστηκε μετά τον έλεγχο;': 'What was decided after the check?',
   'Το εργαλείο συνεχίζει να χρησιμοποιείται.': 'The instrument stays in use.',
+  'Το Σετ συνεχίζει να χρησιμοποιείται.': 'The Set stays in use.',
+  'Μόνο ο Προϊστάμενος Αποστείρωσης ή ο Διαχειριστής.': 'Only the Sterilization supervisor or the administrator.',
+  'Όχι όσο το Σετ είναι δηλωμένο ως χαμένο.': 'Not while the Set is declared lost.',
+  'Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει). Τα {0} εργαλεία του πάνε στο Απόθεμα.':
+    'The Set leaves use and goes to the Recycle bin (it can come back). Its {0} instruments go to the Stock.',
+  'Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει).':
+    'The Set leaves use and goes to the Recycle bin (it can come back).',
   'Βγαίνει από τη χρήση{0}, με τις χρήσεις του ({1}). Μένει στο ιστορικό.':
     'It is taken out of use{0}, with its uses ({1}). It stays in the history.',
   ' και από το Σετ του': ' and out of its Set',
@@ -2642,4 +2649,22 @@ export const en: Record<string, string> = {
   'Συνολική διάρκεια προγράμματος {0} (λεπτά)': 'Whole length of program {0} (minutes)',
   'Ο κλίβανος «{0}» έχει ακόμα τον κύκλο {1}: πρώτα «Τέλος κύκλου» ή «Αποτυχία κύκλου».':
     'Sterilizer «{0}» is still running cycle {1}: first «End of cycle» or «Cycle failed».',
+  'ΜΑΖΙΚΗ ΣΥΝΘΕΣΗ ΜΕΜΟΝΩΜΕΝΩΝ': 'BATCH COMPOSITION OF SINGLE INSTRUMENTS',
+  'Μαζική σύνθεση μεμονωμένων': 'Batch composition of single instruments',
+  '{0} μεμονωμένα εργαλεία': '{0} single instruments',
+  'Ένας έλεγχος για όλα': 'One check for all',
+  'κάθε εργαλείο καταγράφεται χωριστά στο ιστορικό του και πάει προς κλιβανισμό.':
+    'each instrument is recorded separately in its history and goes on to sterilization.',
+  'Ισχύουν για όλα τα επιλεγμένα εργαλεία.': 'They apply to all selected instruments.',
+  'Επιβεβαίωση εργαλείων': 'Instruments confirmed',
+  'Τα εργαλεία και τα απαιτούμενα μέρη τους έχουν ελεγχθεί.':
+    'The instruments and their required parts have been checked.',
+  'Προαιρετική παρατήρηση· γράφεται σε κάθε εργαλείο.': 'Optional note; recorded on each instrument.',
+  'Εκτύπωση barcode για κάθε εργαλείο': 'Print a barcode for each instrument',
+  '{0} ετικέτες, μία για κάθε εργαλείο, σε μία εκτύπωση. Ξετσεκάρετε αν δεν θέλετε εκτύπωση.':
+    '{0} labels, one per instrument, in one print. Untick if you do not want to print.',
+  'Μόνο από ένα τμήμα κάθε φορά': 'Only one department at a time',
+  Κανένα: 'None',
+  'Ανοικτή αναφορά · γίνεται χωριστά': 'Open report · handled separately',
+  'Επιλεγμένα: {0} εργαλεία': 'Selected: {0} instruments',
 };

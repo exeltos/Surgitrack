@@ -205,7 +205,14 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
             </>
           )}
           {queue === 'PREP' && (
-            <span className="ster-hint">{tr('Έλεγχος λειτουργικότητας, σύνθεση και διαχείριση αποκλίσεων.')}</span>
+            <>
+              <span className="ster-hint">{tr('Έλεγχος λειτουργικότητας, σύνθεση και διαχείριση αποκλίσεων.')}</span>
+              {s.batchPrepTools.length >= 2 && (
+                <button className="primary compact" onClick={s.openBatchPrep}>
+                  <Layers3 size={15} /> {tr('Μαζική σύνθεση μεμονωμένων')} · {s.batchPrepTools.length}
+                </button>
+              )}
+            </>
           )}
           {queue === 'PACKAGING' && (
             <span className="ster-hint">

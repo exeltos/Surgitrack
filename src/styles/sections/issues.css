@@ -8,6 +8,12 @@ html body .issues-fixed .row-sub {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Who reported or resolved: the whole name, on a second line when it is long, never cut. */
+html body .issues-fixed .row-sub.issue-person {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
 html body .issues-fixed a.issue-asset {
   color: inherit;
   font-weight: 600;
@@ -21,7 +27,7 @@ html body .issues-fixed th.col-photos {
   width: 100px;
 }
 html body .issues-fixed th.col-created {
-  width: 128px;
+  width: 176px;
 }
 html body .issues-fixed .issue-note-inline,
 html body .issues-fixed .issue-thread-inline {
@@ -50,7 +56,7 @@ html body .issues-fixed .issue-thread-inline {
 }
 @media (max-width: 900px) {
   html body .issues-fixed th.col-created {
-    width: 104px;
+    width: 132px;
   }
 }
 /* Beside the column of problems by reason, the list has less room than the window up to a wide screen: the note

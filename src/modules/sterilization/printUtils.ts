@@ -325,17 +325,19 @@ export function barcodeLabelHtml(
  * Prints a sticker label as a PDF whose page is the sticker (no browser margins, headers or scaling), falling back
  * to a window of its own when the PDF cannot be made. The one way every barcode label is printed.
  */
-export function printLabelPdf(title: string, html: string, widthMm: number, heightMm: number) {
+export function printLabelPdf(title: string, html: string | string[], widthMm: number, heightMm: number) {
+  // Without the PDF, a window can show one label: the first (several labels need the PDF).
+  const single = Array.isArray(html) ? html[0] : html;
   // The window opens now (a popup opened after the wait would be blocked) and shows the PDF when it is made.
   const win = window.open('', '_blank');
-  if (!win) return printDocumentInWindow(title, html);
+  if (!win) return printDocumentInWindow(title, single);
   void labelToPdf(html, widthMm, heightMm)
     .then(blob => {
       win.location.href = URL.createObjectURL(blob);
     })
     .catch(() => {
       win.close();
-      printDocumentInWindow(title, html);
+      printDocumentInWindow(title, single);
     });
   return true;
 }
@@ -345,6 +347,22 @@ export function printBarcodeLabel(asset: PrintAsset, kind: AssetKind, toolCount?
   const look = {...DEFAULT_LABEL_SETTINGS, ...(settings || {})};
   const {w, h} = labelPaper(look);
   return printLabelPdf(`Barcode ${asset.barcode}`, barcodeLabelHtml(asset, kind, toolCount, look, 1), w, h);
+}
+
+/** Several labels (one per instrument, prepared together) in one print: a sticker per page of one PDF. */
+export function printBarcodeLabels(
+  items: Array<{asset: PrintAsset; kind: AssetKind; toolCount?: number}>,
+  settings?: LabelSettings,
+) {
+  if (!items.length) return false;
+  const look = {...DEFAULT_LABEL_SETTINGS, ...(settings || {})};
+  const {w, h} = labelPaper(look);
+  return printLabelPdf(
+    `Barcode × ${items.length}`,
+    items.map(item => barcodeLabelHtml(item.asset, item.kind, item.toolCount, look, 1)),
+    w,
+    h,
+  );
 }
 
 /** Extra look for the composition sheet: the label header (logo / text) and the Set's color marker. */

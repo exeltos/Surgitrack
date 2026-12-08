@@ -8,6 +8,7 @@ import {useCycleFlow} from './hooks/useCycleFlow';
 import {useLoadFlow} from './hooks/useLoadFlow';
 import {useDeliveryFlow} from './hooks/useDeliveryFlow';
 import {useScanFlow} from './hooks/useScanFlow';
+import {useBatchPreparation} from './hooks/useBatchPreparation';
 
 /**
  * Everything the Sterilization screen needs, built flow by flow. Each hook gets what the ones before it
@@ -24,7 +25,8 @@ export function useSterilizationPage() {
   const s7 = {...s6, ...useLoadFlow(s6)};
   const s8 = {...s7, ...useDeliveryFlow(s7)};
   const s9 = {...s8, ...useScanFlow(s8)};
-  return s9;
+  const s10 = {...s9, ...useBatchPreparation(s9)};
+  return s10;
 }
 
 export type SterilizationPageState = ReturnType<typeof useSterilizationPage>;
