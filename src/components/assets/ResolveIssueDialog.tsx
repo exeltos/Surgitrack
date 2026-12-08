@@ -42,7 +42,7 @@ export default function ResolveIssueDialog({
     if (outcome === 'RETIRE' && tool && retirable) retireForWear(tool.id, note.trim());
     else if (outcome === 'RETIRE' && set && retirable) {
       // Closed as withdrawn («Αποσύρθηκε»), then the Set leaves use for the recycle bin.
-      resolveIssues(ids, [tr('Αποσύρθηκε (Σετ)'), note.trim()].filter(Boolean).join(' · '));
+      resolveIssues(ids, ['Αποσύρθηκε (Σετ)', note.trim()].filter(Boolean).join(' · '));
       deleteSet(set.id, false);
     } else
       resolveIssues(

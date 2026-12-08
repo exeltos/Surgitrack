@@ -1683,6 +1683,12 @@ export const en: Record<string, string> = {
   'Έλεγχος στις {0} χρήσεις': 'Checked at {0} uses',
   'Τι αποφασίστηκε μετά τον έλεγχο;': 'What was decided after the check?',
   'Το εργαλείο συνεχίζει να χρησιμοποιείται.': 'The instrument stays in use.',
+  'Το Σετ συνεχίζει να χρησιμοποιείται.': 'The Set stays in use.',
+  'Μόνο ο Προϊστάμενος Αποστείρωσης ή ο Διαχειριστής.': 'Only the Sterilization supervisor or the administrator.',
+  'Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει). Τα {0} εργαλεία του πάνε στο Απόθεμα.':
+    'The Set leaves use and goes to the Recycle bin (it can come back). Its {0} instruments go to the Stock.',
+  'Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει).':
+    'The Set leaves use and goes to the Recycle bin (it can come back).',
   'Βγαίνει από τη χρήση{0}, με τις χρήσεις του ({1}). Μένει στο ιστορικό.':
     'It is taken out of use{0}, with its uses ({1}). It stays in the history.',
   ' και από το Σετ του': ' and out of its Set',
