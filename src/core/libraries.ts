@@ -96,7 +96,7 @@ export const washers: LibraryItem[] = [
 export const demoUsers = [
   {
     id: 'u-admin',
-    name: 'Αριστείδης Φιλοκώστας',
+    name: 'Σπύρος Μαυρίδης',
     email: 'admin@surgitrack.demo',
     role: 'ADMIN',
     department: 'Κεντρική Αποστείρωση',

@@ -24,7 +24,7 @@ const doneToday = (id: string, kind: EquipmentTestKind, minutes: number, by: str
 };
 const ster = 'Μαρία Παπαδοπούλου';
 const supervisor = 'Σοφία Μαυρίδου';
-const admin = 'Αριστείδης Φιλοκώστας';
+const admin = 'Σπύρος Μαυρίδης';
 
 /**
  * The Demo's sterilizers and washers, as a hospital runs them: two steam sterilizers with today's Bowie-Dick (the
