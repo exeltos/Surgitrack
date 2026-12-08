@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {CheckCircle2, ClipboardCheck, TriangleAlert, Box, Stethoscope} from 'lucide-react';
 import {tr} from '../../../i18n';
 import type {SterilizationPageState} from '../useSterilizationPage';
@@ -26,7 +27,7 @@ export default function ReceiptViewModal({s}: {s: SterilizationPageState}) {
                   {receiptView.id.toUpperCase()}
                 </span>
                 <h2>
-                  {receiptView.barcode} · {receiptView.assetName}
+                  {receiptView.barcode} · {displayAssetName(receiptView.assetName)}
                 </h2>
                 <p>
                   {receiptView.fromDepartment} → {receiptView.toDepartment}

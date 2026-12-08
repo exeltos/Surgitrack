@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo, useState, type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
 import {ChevronRight, Clock, Flame, ShieldCheck, Users} from 'lucide-react';
@@ -500,7 +501,7 @@ export default function IndicatorsPage() {
                 <ol className={`ind-rows${showTools ? '' : ' ind-rows-two'}`} aria-labelledby={`ind-${key}`}>
                   {list.map(k => (
                     <li key={k.name}>
-                      <b>{k.name}</b>
+                      <b>{displayAssetName(k.name)}</b>
                       <Bar value={k.uses} max={list[0]?.uses || 1} />
                       <strong>
                         {k.uses} <small>{k.uses === 1 ? L('χρήση', 'use') : L('χρήσεις', 'uses')}</small>

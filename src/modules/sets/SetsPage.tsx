@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useBrowseList} from '../../core/browseList';
 import {STERILE_STATES, expiryStatus, formatExpiry, expiryFilterOptions, matchesExpiry} from '../../core/sterileExpiry';
 import {ListEmpty} from '../../components/ui/EmptyState';
@@ -102,10 +103,10 @@ export default function SetsPage() {
     void downloadXlsxZip(title, [
       {name: `00 ${tr('Σύνοψη')}`, table: setsExportTable(pickedSets, memberCount, title)},
       ...pickedSets.map(s => ({
-        name: `${s.barcode} ${s.name}`,
+        name: `${s.barcode} ${displayAssetName(s.name)}`,
         table: toolsExportTable(
           tools.filter(t => t.setId === s.id && t.state !== 'RETIRED'),
-          `${s.barcode} · ${s.name}`,
+          `${s.barcode} · ${displayAssetName(s.name)}`,
         ),
       })),
     ]);
@@ -343,7 +344,7 @@ export default function SetsPage() {
                           {/* The colour tapes sit on the name's line, so every row keeps the same height. */}
                           <span className="set-name-line">
                             <Link className="row-title-link" to={`/sets/${s.id}`}>
-                              {s.name}
+                              {displayAssetName(s.name)}
                             </Link>
                             <ColorMarker tapes={s.colorTapes} size="sm" />
                           </span>

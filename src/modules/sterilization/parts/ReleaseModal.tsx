@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import SentBy from './SentBy';
 import StatusBadge from '../../../components/ui/StatusBadge';
 import {CheckCircle2, TriangleAlert, Box, Stethoscope, ShieldCheck, Clock3} from 'lucide-react';
@@ -33,7 +34,7 @@ export default function ReleaseModal({s}: {s: SterilizationPageState}) {
               <div className="workflow-modal-title">
                 <span className="eyebrow">{tr('Έλεγχος ποιότητας · Αποδέσμευση')}</span>
                 <h2>
-                  {releaseDraft.asset.barcode} · {releaseDraft.asset.name}
+                  {releaseDraft.asset.barcode} · {displayAssetName(releaseDraft.asset.name)}
                 </h2>
                 <p>
                   {tr('Τεκμηριωμένος τελικός έλεγχος πριν χαρακτηριστεί έτοιμο για παράδοση.')}

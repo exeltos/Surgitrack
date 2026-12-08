@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {isNoCode} from '../../core/toolCode';
 import {useLibraries} from '../../core/LibraryStore';
 import {useEffect, useState} from 'react';
@@ -176,7 +177,7 @@ export default function AssetWorkbenchSidebar({
           <AssetTypeIcon kind={kind} maxUses={asset.maxUses} wearCheck={tool?.wearCheck} framed size={19} />
           <div>
             <span className="eyebrow">{kind === 'SET' ? tr('Καρτέλα Σετ') : tr('Καρτέλα εργαλείου')}</span>
-            <h1>{asset.name}</h1>
+            <h1>{displayAssetName(asset.name)}</h1>
             {/* The code is shown under the name only when it says something else. */}
             {asset.code &&
               asset.code.trim().toLowerCase() !== asset.name.trim().toLowerCase() &&

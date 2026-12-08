@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {
   CheckCircle2,
   ClipboardList,
@@ -357,10 +358,10 @@ export default function IssuesPage() {
                             <td>
                               {subject(i).to ? (
                                 <Link className="issue-asset" to={subject(i).to!}>
-                                  {i.asset}
+                                  {displayAssetName(i.asset)}
                                 </Link>
                               ) : (
-                                <strong className="issue-asset">{i.asset}</strong>
+                                <strong className="issue-asset">{displayAssetName(i.asset)}</strong>
                               )}
                               <small className="row-sub">
                                 {i.type && (

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {codeLabel} from '../../core/toolCode';
 import {SortTh} from '../../components/ui/SortHeader';
 import {useTableSort} from '../../components/ui/useTableSort';
@@ -154,7 +155,7 @@ export default function StockMinimums() {
               {order.rows.map(r => (
                 <tr key={r.key}>
                   <td>
-                    <strong>{r.name}</strong>
+                    <strong>{displayAssetName(r.name)}</strong>
                     <small className="stock-min-sub">
                       {codeLabel(r.code)}
                       {r.manufacturer ? ` · ${r.manufacturer}` : ''}

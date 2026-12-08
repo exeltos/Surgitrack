@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useEffect, useMemo, useState} from 'react';
 import {useSurgi} from '../../store/SurgiStore';
 import {expiryAlerts, sterileExpiryList} from '../../core/sterileExpiry';
@@ -60,7 +61,7 @@ export function useShellNotifications({
     const text =
       lang === 'el'
         ? `${first.barcode} · ${first.name} είναι έτοιμο για παραλαβή${extra > 0 ? ` (+${extra} ακόμη)` : ''}.`
-        : `${first.barcode} · ${first.name} is ready for pickup${extra > 0 ? ` (+${extra} more)` : ''}.`;
+        : `${first.barcode} · ${displayAssetName(first.name)} is ready for pickup${extra > 0 ? ` (+${extra} more)` : ''}.`;
     setDepartmentReadyToast({id: first.id, text});
 
     newlyReady.forEach(asset => seen.add(asset.id));

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import SortHeader from '../../components/ui/SortHeader';
 import {useTableSort} from '../../components/ui/useTableSort';
 import {useMemo, useState} from 'react';
@@ -147,7 +148,7 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
         return [
           m.at,
           asset.barcode,
-          asset.name !== asset.barcode ? asset.name : '',
+          asset.name !== asset.barcode ? displayAssetName(asset.name) : '',
           m.assetKind === 'SET' ? tr('Σετ') : tr('Εργαλείο'),
           trData(m.from),
           trData(m.to),
@@ -424,7 +425,7 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
                   <span className="mono">{assetParts(selected.asset).barcode}</span> ·{' '}
                   {selected.assetKind === 'SET' ? tr('Σετ') : tr('Εργαλείο')}
                 </small>
-                <h2>{assetParts(selected.asset).name || selected.asset}</h2>
+                <h2>{displayAssetName(assetParts(selected.asset).name || selected.asset)}</h2>
               </div>
               <button onClick={() => setSelected(null)} aria-label={tr('Κλείσιμο')}>
                 <X />

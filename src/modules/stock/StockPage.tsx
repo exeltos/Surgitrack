@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {ListEmpty} from '../../components/ui/EmptyState';
 import {useHasModule} from '../../data/cloud/modulesContext';
 import {useBrowseList} from '../../core/browseList';
@@ -263,7 +264,7 @@ export default function StockPage() {
                           <AssetTypeIcon kind="TOOL" maxUses={t.maxUses} wearCheck={t.wearCheck} framed size={15} />
                           <span>
                             <Link className="row-title-link" to={`/tools/${t.id}`}>
-                              {t.name}
+                              {displayAssetName(t.name)}
                             </Link>
                             <ColorMarker tapes={effectiveToolMarker(t)} size="sm" />
                             <small className="row-sub">

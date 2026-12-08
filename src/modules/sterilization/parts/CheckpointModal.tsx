@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import SentBy from './SentBy';
 import StatusBadge from '../../../components/ui/StatusBadge';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
@@ -43,7 +44,7 @@ export default function CheckpointModal({s}: {s: SterilizationPageState}) {
                   {tr('Έλεγχος ποιότητας')} · {(en ? checkpointStage.labelEn : checkpointStage.labelEl).toUpperCase()}
                 </span>
                 <h2>
-                  {checkpointDraft.draft.asset.barcode} · {checkpointDraft.draft.asset.name}
+                  {checkpointDraft.draft.asset.barcode} · {displayAssetName(checkpointDraft.draft.asset.name)}
                 </h2>
                 <p>
                   {en ? checkpointStage.descriptionEn : checkpointStage.descriptionEl}

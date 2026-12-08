@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo, useState} from 'react';
 import {Box, Check, Layers3, PackageOpen, Stethoscope} from 'lucide-react';
 import {useSurgi} from '../../store/SurgiStore';
@@ -69,7 +70,7 @@ export default function AddToolsToSetModal({setId, onClose}: {setId: string; onC
               <span className="eyebrow">{tr('Σύνθεση Σετ')}</span>
               <h2>{tr('Προσθήκη εργαλείων')}</h2>
               <p>
-                <b>{target?.name || tr('Σετ')}</b> {tr('· Κωδικός:') + ' '}
+                <b>{displayAssetName(target?.name) || tr('Σετ')}</b> {tr('· Κωδικός:') + ' '}
                 {target?.code || '—'} · Barcode: <span className="mono">{target?.barcode || '—'}</span>
               </p>
             </div>
@@ -154,14 +155,14 @@ export default function AddToolsToSetModal({setId, onClose}: {setId: string; onC
                       <small>{t.code}</small>
                     </span>
                     <span>
-                      <b>{t.name}</b>
+                      <b>{displayAssetName(t.name)}</b>
                       <small>
                         {t.manufacturer} · {trData(t.specialty) || tr('Χωρίς ειδικότητα')}
                       </small>
                     </span>
                     <span className="source-pill">
                       {source === 'SET_MEMBER'
-                        ? tr('{0} · {1}', set?.barcode || 'Σετ', set?.name || '')
+                        ? tr('{0} · {1}', set?.barcode || 'Σετ', displayAssetName(set?.name) || '')
                         : source === 'STANDALONE'
                           ? t.department || '—'
                           : 'Απόθεμα'}

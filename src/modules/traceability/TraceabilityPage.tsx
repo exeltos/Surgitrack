@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import PageHeader from '../../components/ui/PageHeader';
 import {useEffect, useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
@@ -127,7 +128,7 @@ export default function TraceabilityPage() {
     if (row && 'scrollIntoView' in row) row.scrollIntoView({block: 'nearest'});
   }, [openId]);
   const traceTable = (): ExportTable => ({
-    title: tr('Ιχνηλάτηση · {0}', asset ? `${asset.barcode} ${asset.name}` : q.trim()),
+    title: tr('Ιχνηλάτηση · {0}', asset ? `${asset.barcode} ${displayAssetName(asset.name)}` : q.trim()),
     subtitle: tr('{0} κινήσεις', moves.length),
     headers: [
       tr('Ημερομηνία / ώρα'),
@@ -142,7 +143,7 @@ export default function TraceabilityPage() {
       .sort((a, b) => time(b.at) - time(a.at))
       .map(m => [
         m.at,
-        m.asset,
+        displayAssetName(m.asset),
         movementText(m.status),
         trData(m.from),
         trData(m.to),
@@ -279,7 +280,7 @@ export default function TraceabilityPage() {
                     <li key={x.id}>
                       <button type="button" onClick={() => commit(x.barcode)}>
                         <b className="mono trace-code">{x.barcode}</b>
-                        <span>{x.name}</span>
+                        <span>{displayAssetName(x.name)}</span>
                         <span>
                           {trData(x.department) || tr('Απόθεμα')} · {statusLabel(x.state)}
                         </span>
@@ -314,7 +315,7 @@ export default function TraceabilityPage() {
                             )}
                             {item.barcode}
                           </b>
-                          <span>{item.name}</span>
+                          <span>{displayAssetName(item.name)}</span>
                           <span title={movementText(status)}>{withoutLoadId(movementText(status))}</span>
                           <span>{at}</span>
                         </button>

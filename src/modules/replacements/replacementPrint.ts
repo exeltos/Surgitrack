@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {codeLabel} from '../../core/toolCode';
 import type {PurchaseOrder} from '../../types/domain';
 import type {ReplacementItem} from '../../core/replacements';
@@ -51,14 +52,14 @@ export function replacementListHtml(items: readonly ReplacementItem[], subtitle:
     .map(
       (item, index) => `<tr>
 <td class="num">${index + 1}</td>
-<td class="name">${esc(item.tool.name)}<span class="small"><span class="mono">${esc(item.tool.barcode)}</span>${[
+<td class="name">${esc(displayAssetName(item.tool.name))}<span class="small"><span class="mono">${esc(item.tool.barcode)}</span>${[
         item.tool.code,
         item.tool.manufacturer,
       ]
         .filter(Boolean)
         .map(v => ` · ${esc(v)}`)
         .join('')}${item.tool.serialNumber ? ` · S/N ${esc(item.tool.serialNumber)}` : ''}</span></td>
-<td>${item.set ? `${esc(item.set.name)}<span class="small"><span class="mono">${esc(item.set.barcode)}</span> · ${esc(trData(item.department || '—'))}</span>` : esc(trData(item.department || '—'))}</td>
+<td>${item.set ? `${esc(displayAssetName(item.set.name))}<span class="small"><span class="mono">${esc(item.set.barcode)}</span> · ${esc(trData(item.department || '—'))}</span>` : esc(trData(item.department || '—'))}</td>
 <td><span class="reason r-${item.reason}">${esc(tr(REASON_LABEL[item.reason]))}</span>${item.issueTypes.length ? `<span class="small">${esc(item.issueTypes.map(trData).join(' · '))}</span>` : ''}${item.issueNote ? `<span class="small clip">${esc(item.issueNote)}</span>` : ''}</td>
 <td>${esc(item.since || '—')}</td>
 <td>${item.stock.length ? `<span class="yes">${esc(tr('Ναι · {0}', item.stock.length))}</span>` : `<span class="no">${esc(tr('Όχι'))}</span>`}</td>
@@ -100,7 +101,7 @@ export function purchaseOrderHtml(order: PurchaseOrder, hospital?: string) {
       (line, index) => `<tr>
 <td class="num">${index + 1}</td>
 <td class="mono">${esc(codeLabel(line.code))}</td>
-<td class="name">${esc(line.name)}</td>
+<td class="name">${esc(displayAssetName(line.name))}</td>
 <td>${esc(line.manufacturer || '—')}</td>
 <td class="qty">${line.received ? `${line.received}/${line.quantity}` : line.quantity}</td>
 <td>${esc(line.reason ? tr(line.reason) : '—')}</td>

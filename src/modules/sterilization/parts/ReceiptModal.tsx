@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {codeLabel} from '../../../core/toolCode';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
 import {CheckCircle2, TriangleAlert, UserRoundCheck, X, IdCard} from 'lucide-react';
@@ -56,7 +57,7 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
               />
               <div>
                 <h2>
-                  {receiptDraft.asset.barcode} · {receiptDraft.asset.name}
+                  {receiptDraft.asset.barcode} · {displayAssetName(receiptDraft.asset.name)}
                 </h2>
                 {/* Where it comes from, when and who receives it: one line instead of a card of four boxes. */}
                 <p className="receipt-meta">
@@ -285,7 +286,7 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                               <span className="mono receipt-tool-barcode">{t.barcode}</span>
                               <span className="receipt-tool-code">{codeLabel(t.code)}</span>
                               <div className="receipt-tool-name">
-                                <strong>{t.name}</strong>
+                                <strong>{displayAssetName(t.name)}</strong>
                                 {t.serialNumber && <small>S/N {t.serialNumber}</small>}
                                 {t.maxUses && (
                                   <small>
@@ -355,7 +356,7 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                             <span className="mono receipt-tool-barcode">{t.barcode}</span>
                             <span className="receipt-tool-code">{codeLabel(t.code)}</span>
                             <div className="receipt-tool-name">
-                              <strong>{t.name}</strong>
+                              <strong>{displayAssetName(t.name)}</strong>
                               {t.serialNumber && <small>S/N {t.serialNumber}</small>}
                               {t.maxUses && (
                                 <small>

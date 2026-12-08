@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {shortCycleNumber} from '../../../core/cycleNumber';
 import {useHasModule} from '../../../data/cloud/modulesContext';
 import {statusLabel} from '../../../components/ui/statusLabel';
@@ -464,7 +465,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                         </Link>
                       </div>
                       <Link to={detail} className="ster-asset-name">
-                        {x.name}
+                        {displayAssetName(x.name)}
                       </Link>
                     </div>
                   </div>

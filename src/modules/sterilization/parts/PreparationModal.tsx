@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import SentBy from './SentBy';
 import type {UIEvent} from 'react';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
@@ -148,7 +149,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
               <div>
                 <span>{tr('ΣΥΝΘΕΣΗ & ΠΡΟΕΤΟΙΜΑΣΙΑ')}</span>
                 <h2>
-                  {prepDraft.asset.barcode} · {prepDraft.asset.name}
+                  {prepDraft.asset.barcode} · {displayAssetName(prepDraft.asset.name)}
                 </h2>
                 <p>
                   {prepDraft.asset.department && (
@@ -454,7 +455,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                               </div>
                               <div className="prep-tool-main">
                                 <span className="mono">—</span>
-                                <strong>{req.name}</strong>
+                                <strong>{displayAssetName(req.name)}</strong>
                                 <small>
                                   {req.code === SET_SHORTAGE_CODE
                                     ? tr('Το Σετ έχει {0} από {1} εργαλεία', prepTools.length, req.quantity)
@@ -528,7 +529,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                             )}
                             <div className="prep-tool-main">
                               <span className="mono">{t.barcode}</span>
-                              <strong>{t.name}</strong>
+                              <strong>{displayAssetName(t.name)}</strong>
                               <small>
                                 {t.manufacturer} · {t.code}
                                 {t.serialNumber ? ` · S/N ${t.serialNumber}` : ''}
@@ -602,7 +603,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                       </label>
                       <div className="prep-tool-main">
                         <span className="mono">{prepDraft.asset.barcode}</span>
-                        <strong>{prepDraft.asset.name}</strong>
+                        <strong>{displayAssetName(prepDraft.asset.name)}</strong>
                         <small>
                           {prepDraft.asset.manufacturer} · {prepDraft.asset.code}
                         </small>

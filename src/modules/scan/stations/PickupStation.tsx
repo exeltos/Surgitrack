@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useState} from 'react';
 import {TriangleAlert} from 'lucide-react';
 import type {BarcodeFeedback} from '../../../components/barcode/BarcodeCapture';
@@ -36,7 +37,7 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
       setFeedback({type: 'ERROR', message: tr('{0} δεν βρέθηκε στο μητρώο.', barcode)});
       return;
     }
-    const label = `${item.asset.barcode} · ${item.asset.name}`;
+    const label = `${item.asset.barcode} · ${displayAssetName(item.asset.name)}`;
     const refuse = (message: string) => setFeedback({type: 'ERROR', message});
     if (departmentOf(item, sets) !== currentUser.department) return refuse(tr('{0}: ανήκει σε άλλο τμήμα.', label));
     if (item.kind === 'TOOL' && item.asset.setId) return refuse(tr('{0}: ανήκει σε Σετ · σαρώστε το Σετ.', label));

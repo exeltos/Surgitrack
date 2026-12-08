@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {ArrowRight, Check, CheckCircle2, Clock3, Flame, Layers3, Printer, TriangleAlert, UserCheck} from 'lucide-react';
 import {tr, trData} from '../../../i18n';
 import {formatDateTime} from '../../../core/displayDate';
@@ -204,7 +205,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
                       </label>
                       <div className="prep-tool-main">
                         <span className="mono">{tool.barcode}</span>
-                        <strong>{tool.name}</strong>
+                        <strong>{displayAssetName(tool.name)}</strong>
                         <small>
                           {blocked
                             ? tr('Ανοικτή αναφορά · γίνεται χωριστά')
@@ -258,7 +259,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
           <div className="tool-issue-card prep-manage-card prep-batch-detail" onMouseDown={e => e.stopPropagation()}>
             <span className="eyebrow">{tr('Λεπτομέρειες εργαλείου')}</span>
             <h3>
-              {batchPrepDetail.barcode} · {batchPrepDetail.name}
+              {batchPrepDetail.barcode} · {displayAssetName(batchPrepDetail.name)}
             </h3>
             <div className="prep-manage-summary">
               <span>

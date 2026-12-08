@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {codeLabel} from '../../core/toolCode';
 import {useState} from 'react';
 import {ClipboardList, PackageCheck, Plus, Printer} from 'lucide-react';
@@ -66,7 +67,7 @@ export default function OrdersPanel({
                   <tr key={`${line.code}-${line.name}`}>
                     <td className="mono">{codeLabel(line.code)}</td>
                     <td>
-                      <strong>{line.name}</strong>
+                      <strong>{displayAssetName(line.name)}</strong>
                       <small>{line.manufacturer || ''}</small>
                     </td>
                     <td className="qty">{line.received ? `${line.received}/${line.quantity}` : line.quantity}</td>

@@ -184,7 +184,13 @@ export default function ReportsPage() {
     return {
       ...built,
       rows: built.rows.filter(row => {
-        if (needle && !built.columns.some(c => cellText(c.key, row[c.key]).toLowerCase().includes(needle)))
+        // A name matches as stored too (the Demo's English shows it translated).
+        if (
+          needle &&
+          !built.columns.some(c =>
+            [cellText(c.key, row[c.key]), String(row[c.key] ?? '')].some(text => text.toLowerCase().includes(needle)),
+          )
+        )
           return false;
         if (!dateKey || (!dateFrom && !dateTo)) return true;
         const at = parseDisplayDate(String(row[dateKey] ?? ''));

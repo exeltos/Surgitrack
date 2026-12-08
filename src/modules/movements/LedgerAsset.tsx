@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import AssetTypeIcon from '../../components/assets/AssetTypeIcon';
 import type {AssetKind} from '../../types/domain';
 
@@ -7,7 +8,7 @@ export default function LedgerAsset({kind, barcode, name}: {kind: AssetKind; bar
     <span className="ledger-asset with-icon">
       <AssetTypeIcon kind={kind} framed size={14} />
       <span>
-        <b>{name && name !== barcode ? name : barcode}</b>
+        <b>{name && name !== barcode ? displayAssetName(name) : barcode}</b>
         {name && name !== barcode && <small className="mono registry-row-barcode">{barcode}</small>}
       </span>
     </span>

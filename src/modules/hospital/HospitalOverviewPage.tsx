@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {
@@ -232,7 +233,7 @@ export default function HospitalOverviewPage() {
       ),
       note: lowStock
         .slice(0, 3)
-        .map(r => r.name)
+        .map(r => displayAssetName(r.name))
         .join(' · '),
       to: '/stock?view=minimums',
     });
@@ -343,7 +344,7 @@ export default function HospitalOverviewPage() {
   };
   const changeTitle = (c: EquipmentChange) =>
     c.moves.length === 1
-      ? c.moves[0].asset
+      ? displayAssetName(c.moves[0].asset)
       : c.moves[0].assetKind === 'SET'
         ? L(`${c.moves.length} Σετ`, `${c.moves.length} Sets`)
         : L(`${c.moves.length} εργαλεία`, `${c.moves.length} instruments`);
@@ -624,7 +625,7 @@ export default function HospitalOverviewPage() {
                     <Icon size={15} />
                     <Link
                       to={(c.moves.length === 1 && assetPath(first.asset)) || '/movements'}
-                      title={c.moves.length > 1 ? c.moves.map(m => m.asset).join('\n') : undefined}
+                      title={c.moves.length > 1 ? c.moves.map(m => displayAssetName(m.asset)).join('\n') : undefined}
                     >
                       <b>{changeTitle(c)}</b>
                       <small>
@@ -650,7 +651,7 @@ export default function HospitalOverviewPage() {
                 <li key={m.id}>
                   <History size={15} />
                   <Link to={assetPath(m.asset) || '/movements'}>
-                    <b>{m.asset}</b>
+                    <b>{displayAssetName(m.asset)}</b>
                     <small>
                       {plainStatus(movementText(m.status))} · {trData(m.from)} → {trData(m.to)} · {m.at}
                     </small>

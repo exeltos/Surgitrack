@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
 import BarcodeCapture from '../../../components/barcode/BarcodeCapture';
 import {CheckCircle2, Flame, Hourglass, TriangleAlert, PackageOpen} from 'lucide-react';
@@ -303,7 +304,7 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
                         />
                         <span>
                           <b>{item.barcode}</b>
-                          <strong>{item.name}</strong>
+                          <strong>{displayAssetName(item.name)}</strong>
                           <small>{trData(item.department) || tr('Χωρίς τμήμα')}</small>
                         </span>
                       </label>

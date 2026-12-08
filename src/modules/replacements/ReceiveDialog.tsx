@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {codeLabel} from '../../core/toolCode';
 import {useState} from 'react';
 import {PackageCheck} from 'lucide-react';
@@ -46,7 +47,7 @@ export default function ReceiveDialog({
                 <tr key={`${line.code}-${line.name}`}>
                   <td className="mono">{codeLabel(line.code)}</td>
                   <td>
-                    <strong>{line.name}</strong>
+                    <strong>{displayAssetName(line.name)}</strong>
                     <small>{line.manufacturer || ''}</small>
                   </td>
                   <td>{line.quantity}</td>

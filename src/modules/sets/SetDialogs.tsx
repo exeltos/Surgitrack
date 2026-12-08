@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import {Copy, Trash2} from 'lucide-react';
 import AppButton from '../../components/ui/AppButton';
@@ -145,7 +146,7 @@ export function SetReportModal({
                     }
                   />
                   <span>
-                    <strong>{tool.name}</strong>
+                    <strong>{displayAssetName(tool.name)}</strong>
                     <small>
                       {tool.barcode} · {tool.code}
                     </small>

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
 import {TriangleAlert, Camera, ImagePlus, Trash2} from 'lucide-react';
 import {tr} from '../../../i18n';
@@ -30,8 +31,8 @@ export default function IssueReportModal({s}: {s: SterilizationPageState}) {
             </span>
             <h3>
               {issueTarget.kind === 'SET'
-                ? `${sets.find(x => x.id === issueTarget.id)?.barcode || ''} · ${sets.find(x => x.id === issueTarget.id)?.name || ''}`
-                : `${tools.find(t => t.id === issueTarget.id)?.barcode || ''} · ${tools.find(t => t.id === issueTarget.id)?.name || ''}`}
+                ? `${sets.find(x => x.id === issueTarget.id)?.barcode || ''} · ${displayAssetName(sets.find(x => x.id === issueTarget.id)?.name) || ''}`
+                : `${tools.find(t => t.id === issueTarget.id)?.barcode || ''} · ${displayAssetName(tools.find(t => t.id === issueTarget.id)?.name) || ''}`}
             </h3>
             <div className="issue-context">
               <AssetTypeIcon

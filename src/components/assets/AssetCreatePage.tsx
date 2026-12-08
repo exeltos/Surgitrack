@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo, useState} from 'react';
 import {useLeave, useUnsavedChanges} from '../../app/UnsavedChanges';
 import {useNavigate, useSearchParams} from 'react-router-dom';
@@ -398,7 +399,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                         t.mode === 'STOCK'
                           ? tr('Απόθεμα')
                           : t.mode === 'SET_MEMBER'
-                            ? `${parent?.barcode || tr('Σετ')} · ${parent?.name || ''}`
+                            ? `${parent?.barcode || tr('Σετ')} · ${displayAssetName(parent?.name) || ''}`
                             : trData(t.department) || '—';
                       const active = chosen.has(t.id);
                       return (
@@ -414,7 +415,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                             <small>{t.code}</small>
                           </span>
                           <span>
-                            <b>{t.name}</b>
+                            <b>{displayAssetName(t.name)}</b>
                             <small>{[t.manufacturer, trData(t.specialty)].filter(Boolean).join(' · ') || '—'}</small>
                           </span>
                           <span className="source-pill">{sourceLabel}</span>

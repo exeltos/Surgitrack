@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {shortCycleNumber} from '../../core/cycleNumber';
 import type {ProcessLoadRecord} from '../../types/domain';
 import {tr, trc, trData} from '../../i18n';
@@ -109,7 +110,7 @@ export function cycleReportBody({load, hospital, release, label: labelSettings}:
   const items = load.items
     .map(
       (item, index) =>
-        `<tr><td class="num">${index + 1}</td><td class="mono">${escapeHtml(item.barcode)}</td><td class="name">${escapeHtml(item.assetName)}</td><td>${escapeHtml(item.assetKind === 'SET' ? tr('Σετ') : tr('Εργαλείο'))}</td><td>${escapeHtml(trData(item.department) || '—')}</td></tr>`,
+        `<tr><td class="num">${index + 1}</td><td class="mono">${escapeHtml(item.barcode)}</td><td class="name">${escapeHtml(displayAssetName(item.assetName))}</td><td>${escapeHtml(item.assetKind === 'SET' ? tr('Σετ') : tr('Εργαλείο'))}</td><td>${escapeHtml(trData(item.department) || '—')}</td></tr>`,
     )
     .join('');
   return `<style>

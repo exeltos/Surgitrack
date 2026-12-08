@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {CheckCircle2, Box, Stethoscope, UserRoundCheck, IdCard, UserCheck} from 'lucide-react';
 import DeliveryMismatch from './DeliveryMismatch';
 import {tr, trData} from '../../../i18n';
@@ -36,7 +37,7 @@ export default function DeliveryModal({s}: {s: SterilizationPageState}) {
               </div>
               <div className="workflow-modal-title">
                 <h2>
-                  {deliveryDraft.asset.barcode} · {deliveryDraft.asset.name}
+                  {deliveryDraft.asset.barcode} · {displayAssetName(deliveryDraft.asset.name)}
                 </h2>
                 <p>
                   {tr('Κεντρική Αποστείρωση →') + ' '}

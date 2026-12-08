@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {shortCycleNumber} from '../../core/cycleNumber';
 import {useState} from 'react';
 import {CircleAlert, CircleCheck, Printer} from 'lucide-react';
@@ -59,7 +60,7 @@ export default function PatientTrace({
       : tr('Όλα αποστειρώθηκαν σε κύκλο με επιτυχία'),
     headers: [tr('Σετ / Εργαλείο'), tr('Κύκλος αποστείρωσης'), tr('Αποτέλεσμα'), tr('Χρήση'), tr('Χρήστης')],
     rows: used.map(u => [
-      u.label,
+      displayAssetName(u.label),
       u.cycle ? `${u.cycle.sterilizer} · #${shortCycleNumber(u.cycle.cycleNumber)} · ${u.cycle.at}` : '—',
       u.cycle ? tr(u.cycle.label) : tr('Δεν βρέθηκε κύκλος'),
       u.at,
@@ -128,7 +129,7 @@ export default function PatientTrace({
                       <button type="button" className="trace-link mono" onClick={() => onItem(u.code)}>
                         {u.code}
                       </button>
-                      <small>{u.item?.name || u.label.split(' · ').slice(1).join(' · ')}</small>
+                      <small>{displayAssetName(u.item?.name || u.label.split(' · ').slice(1).join(' · '))}</small>
                     </td>
                     <td>
                       {u.cycle ? (

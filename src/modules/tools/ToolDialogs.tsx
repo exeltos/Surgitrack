@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import AppButton from '../../components/ui/AppButton';
 import ReportTypeField from '../../components/assets/ReportTypeField';
@@ -30,7 +31,7 @@ export function ToolReportModal({
           <div>
             <h2>{tr('Νέα αναφορά')}</h2>
             <p>
-              {tool.barcode} · {tool.name}
+              {tool.barcode} · {displayAssetName(tool.name)}
             </p>
           </div>
         </header>

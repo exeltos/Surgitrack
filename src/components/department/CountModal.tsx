@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import {CheckCheck, ClipboardCheck, Printer, ScanBarcode} from 'lucide-react';
 import AppButton from '../ui/AppButton';
@@ -67,7 +68,7 @@ export default function CountModal({
     if (!tool) setScanMessage(tr('Το {0} δεν ανήκει σε αυτό το Σετ.', code));
     else {
       setTicked(current => new Set(current).add(tool.id));
-      setScanMessage(tr('{0} · καταμετρήθηκε', `${tool.barcode} ${tool.name}`));
+      setScanMessage(tr('{0} · καταμετρήθηκε', `${tool.barcode} ${displayAssetName(tool.name)}`));
     }
     setScan('');
   };
@@ -147,7 +148,7 @@ export default function CountModal({
         <header>
           <div>
             <span className="eyebrow">{tr('Έντυπο καταμέτρησης εργαλείων')}</span>
-            <h2>{asset.name}</h2>
+            <h2>{displayAssetName(asset.name)}</h2>
             <p className="mono">{asset.barcode}</p>
           </div>
         </header>
@@ -232,7 +233,7 @@ export default function CountModal({
                     <tr key={t.id} className={ticked.has(t.id) ? 'on' : ''} onClick={() => toggle(t.id)}>
                       <td className="num">{index + 1}</td>
                       <td className="mono">{t.barcode}</td>
-                      <td className="name">{t.name}</td>
+                      <td className="name">{displayAssetName(t.name)}</td>
                       <td>{t.code}</td>
                       <td className="chk">
                         <span className="count-form-sent">✓</span>

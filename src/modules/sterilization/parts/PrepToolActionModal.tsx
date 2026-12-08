@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {CheckCircle2, TriangleAlert} from 'lucide-react';
 import {tr} from '../../../i18n';
 import type {SterilizationPageState} from '../useSterilizationPage';
@@ -37,8 +38,8 @@ export default function PrepToolActionModal({s}: {s: SterilizationPageState}) {
             <span className="eyebrow">{tr('Διαχείριση σύνθεσης')}</span>
             <h3>
               {prepSelectedTool
-                ? `${prepSelectedTool.barcode} · ${prepSelectedTool.name}`
-                : tr('Κάλυψη έλλειψης · {0}', prepReplacementRequirement?.name || '')}
+                ? `${prepSelectedTool.barcode} · ${displayAssetName(prepSelectedTool.name)}`
+                : tr('Κάλυψη έλλειψης · {0}', displayAssetName(prepReplacementRequirement?.name) || '')}
             </h3>
             <p className="prep-action-intro">
               {prepToolAction === 'REPLACE'
@@ -64,7 +65,7 @@ export default function PrepToolActionModal({s}: {s: SterilizationPageState}) {
                       <div>
                         <strong>{tr('Εργαλείο που αφαιρείται')}</strong>
                         <small>
-                          {prepSelectedTool.barcode} · {prepSelectedTool.name}
+                          {prepSelectedTool.barcode} · {displayAssetName(prepSelectedTool.name)}
                         </small>
                       </div>
                     </div>
@@ -106,7 +107,7 @@ export default function PrepToolActionModal({s}: {s: SterilizationPageState}) {
                             <option value="">{tr('Επιλογή Σετ…')}</option>
                             {prepOtherSets.map(s => (
                               <option key={s.id} value={s.id}>
-                                {s.barcode} · {s.name}
+                                {s.barcode} · {displayAssetName(s.name)}
                               </option>
                             ))}
                           </select>
@@ -173,7 +174,7 @@ export default function PrepToolActionModal({s}: {s: SterilizationPageState}) {
                       <option value="">{tr('Επιλογή Σετ…')}</option>
                       {prepReplacementSourceSets.map(set => (
                         <option key={set.id} value={set.id}>
-                          {set.barcode} · {set.name} ·{' '}
+                          {set.barcode} · {displayAssetName(set.name)} ·{' '}
                           {tools.filter(t => t.mode === 'SET_MEMBER' && t.setId === set.id).length} {tr('εργαλεία')}
                         </option>
                       ))}
@@ -194,12 +195,12 @@ export default function PrepToolActionModal({s}: {s: SterilizationPageState}) {
                         prepReplacementSource === 'STOCK'
                           ? 'Απόθεμα'
                           : prepReplacementSource === 'SET'
-                            ? `Set ${sourceSet?.barcode || '—'} · ${sourceSet?.name || ''}`
+                            ? `Set ${sourceSet?.barcode || '—'} · ${displayAssetName(sourceSet?.name) || ''}`
                             : `${t.department || 'Τμήμα'} · μεμονωμένο`;
                       return (
                         <option key={t.id} value={t.id}>
                           {t.code === prepReplacementTargetCode ? '★ ' : ''}
-                          {t.barcode} · {t.name} · {source}
+                          {t.barcode} · {displayAssetName(t.name)} · {source}
                         </option>
                       );
                     })}
@@ -240,7 +241,7 @@ export default function PrepToolActionModal({s}: {s: SterilizationPageState}) {
                   <option value="">{tr('Επιλογή Σετ…')}</option>
                   {prepOtherSets.map(s => (
                     <option key={s.id} value={s.id}>
-                      {s.barcode} · {s.name}
+                      {s.barcode} · {displayAssetName(s.name)}
                     </option>
                   ))}
                 </select>

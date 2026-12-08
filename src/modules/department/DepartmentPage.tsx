@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import AssetFilterBar from '../../components/assets/AssetFilterBar';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import ExpiryBadge from '../../components/ui/ExpiryBadge';
@@ -231,7 +232,7 @@ export default function DepartmentPage() {
                 tr('Χρήσεις'),
               ],
               rows: visibleItems.map(({asset}) => [
-                asset.name,
+                displayAssetName(asset.name),
                 asset.barcode,
                 asset.code || '',
                 trData(asset.specialty),
@@ -295,7 +296,7 @@ export default function DepartmentPage() {
                     />
                     <div className="department-asset-identity">
                       <strong>
-                        {asset.name}{' '}
+                        {displayAssetName(asset.name)}{' '}
                         <ColorMarker
                           size="sm"
                           tapes={

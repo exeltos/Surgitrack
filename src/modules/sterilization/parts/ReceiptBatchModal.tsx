@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {Fragment, useEffect, useState} from 'react';
 import BatchDepartmentPicker from './BatchDepartmentPicker';
 import {departmentsOf} from '../batchDepartments';
@@ -133,7 +134,7 @@ export default function ReceiptBatchModal({s}: {s: SterilizationPageState}) {
                             <div>
                               <span>
                                 <b className="mono">{item.barcode}</b>
-                                <strong>{item.name}</strong>
+                                <strong>{displayAssetName(item.name)}</strong>
                               </span>
                               <small>
                                 {trData(item.department) || tr('Χωρίς τμήμα')} ·{' '}

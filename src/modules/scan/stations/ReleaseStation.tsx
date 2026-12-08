@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useEffect, useRef, useState} from 'react';
 import {CheckCircle2, ChevronRight, Flame, ShieldCheck, TriangleAlert} from 'lucide-react';
 import type {BarcodeFeedback} from '../../../components/barcode/BarcodeCapture';
@@ -174,7 +175,7 @@ export default function ReleaseStation({onStations}: {onStations: () => void}) {
             <li key={`${item.assetKind}:${item.assetId}`}>
               <span>
                 <b>
-                  <span className="mono">{item.barcode}</span> · {item.assetName}
+                  <span className="mono">{item.barcode}</span> · {displayAssetName(item.assetName)}
                 </b>
                 <small>{trData(item.department)}</small>
               </span>

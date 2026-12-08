@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import {Flame, Search, TriangleAlert} from 'lucide-react';
 import InfoList, {Missing, SplitEmpty} from './InfoList';
@@ -333,7 +334,7 @@ function LoadView({
                     <button type="button" className="trace-link mono" onClick={() => onItem(item.barcode)}>
                       {item.barcode}
                     </button>
-                    <small>{item.assetName}</small>
+                    <small>{displayAssetName(item.assetName)}</small>
                   </td>
                   {notReleased && (
                     <td>

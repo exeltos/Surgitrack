@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useEffect, useState} from 'react';
 import {useHasModule} from '../../../data/cloud/modulesContext';
 import {useTestDeviceSync} from '../../devices/useTestDeviceSync';
@@ -159,7 +160,7 @@ export default function ReleaseLoadModal({s}: {s: SterilizationPageState}) {
                     return (
                       <div key={key} className={isFailed ? 'failed' : ''}>
                         <span className="mono">{item.barcode}</span>
-                        <b>{item.assetName}</b>
+                        <b>{displayAssetName(item.assetName)}</b>
                         <small>{trData(item.department)}</small>
                         <button
                           type="button"

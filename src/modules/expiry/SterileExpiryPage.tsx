@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {statusLabel} from '../../components/ui/statusLabel';
 import {SortTh} from '../../components/ui/SortHeader';
 import {useTableSort} from '../../components/ui/useTableSort';
@@ -162,7 +163,7 @@ export default function SterileExpiryPage() {
                         <AssetTypeIcon kind={item.kind} framed size={15} />
                         <span>
                           <Link className="row-title-link" to={to}>
-                            {item.name}
+                            {displayAssetName(item.name)}
                           </Link>
                           <small className="row-sub">
                             <span className="mono registry-row-barcode">{item.barcode}</span>

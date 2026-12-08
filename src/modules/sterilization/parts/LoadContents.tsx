@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {Link} from 'react-router-dom';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
 import {useSurgi} from '../../../store/SurgiStore';
@@ -68,7 +69,7 @@ export default function LoadContents({load, cycleLine = true}: {load: ProcessLoa
                 >
                   {item.barcode}
                 </Link>
-                <b>{item.assetName}</b>
+                <b>{displayAssetName(item.assetName)}</b>
                 <small>{trData(item.department)}</small>
               </div>
               {inside.length > 0 && (
@@ -77,7 +78,7 @@ export default function LoadContents({load, cycleLine = true}: {load: ProcessLoa
                   <ul>
                     {inside.map(tool => (
                       <li key={tool.id}>
-                        <span className="mono">{tool.barcode}</span> {tool.name}
+                        <span className="mono">{tool.barcode}</span> {displayAssetName(tool.name)}
                       </li>
                     ))}
                   </ul>

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {isPlatformOwner} from '../../core/platformOnly';
 import {ListEmpty} from '../../components/ui/EmptyState';
 import {useBrowseList} from '../../core/browseList';
@@ -314,7 +315,7 @@ export default function ToolsPage() {
                         <AssetTypeIcon kind="TOOL" maxUses={t.maxUses} wearCheck={t.wearCheck} framed size={15} />
                         <span>
                           <Link className="row-title-link" to={`/tools/${t.id}`}>
-                            {t.name}
+                            {displayAssetName(t.name)}
                           </Link>
                           <ColorMarker tapes={effectiveToolMarker(t, set)} size="sm" />
                           <small className="row-sub">
@@ -336,7 +337,7 @@ export default function ToolsPage() {
                       {t.mode === 'SET_MEMBER' && set ? (
                         <>
                           <Link className="row-title-link tools-place-set" to={`/sets/${set.id}`}>
-                            {set.name}
+                            {displayAssetName(set.name)}
                           </Link>
                           <small className="row-sub mono">{set.barcode}</small>
                         </>

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {ListEmpty} from '../../components/ui/EmptyState';
 import {useBrowseList} from '../../core/browseList';
 import {Fragment, useMemo, useState} from 'react';
@@ -129,7 +130,7 @@ export default function StandaloneToolsPage() {
           <AssetTypeIcon kind="TOOL" maxUses={t.maxUses} wearCheck={t.wearCheck} framed size={15} />
           <span>
             <Link className="row-title-link" to={`/tools/${t.id}`}>
-              {t.name}
+              {displayAssetName(t.name)}
             </Link>
             <ColorMarker tapes={effectiveToolMarker(t)} size="sm" />
             <small className="row-sub">
@@ -376,7 +377,7 @@ export default function StandaloneToolsPage() {
                               <AssetTypeIcon kind="TOOL" maxUses={t.maxUses} wearCheck={t.wearCheck} framed size={15} />
                               <span>
                                 <button type="button" className="row-title-link" onClick={() => toggleGroup(key)}>
-                                  {t.name}
+                                  {displayAssetName(t.name)}
                                 </button>
                                 <small className="row-sub">
                                   {[

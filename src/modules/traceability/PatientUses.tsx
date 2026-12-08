@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import {Route} from 'lucide-react';
 import {useUndoneMovements} from '../../components/assets/useUndoneMovements';
@@ -84,7 +85,7 @@ export default function PatientUses({
     rows: filtered.map(m => [
       m.at,
       m.patientCode || '',
-      m.asset,
+      displayAssetName(m.asset),
       movementText(m.status),
       trData(m.from),
       trData(m.to),

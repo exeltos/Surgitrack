@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo} from 'react';
 import {Link} from 'react-router-dom';
 import {ChevronDown, ChevronRight, Layers3, List, Plus} from 'lucide-react';
@@ -160,7 +161,7 @@ export default function SetContents({
                       <small>{first.code}</small>
                     </div>
                     <div className="set-tool-name">
-                      <strong>{first.name}</strong>
+                      <strong>{displayAssetName(first.name)}</strong>
                       <small>
                         {first.manufacturer} · {open ? tr('Απόκρυψη φυσικών barcodes') : tr('Προβολή φυσικών barcodes')}
                       </small>
@@ -192,7 +193,7 @@ export default function SetContents({
                               <small>{tool.code}</small>
                             </div>
                             <div className="set-tool-name">
-                              <strong title={tool.name}>{tool.name}</strong>
+                              <strong title={displayAssetName(tool.name)}>{displayAssetName(tool.name)}</strong>
                               <small>
                                 {tool.serialNumber ? `S/N ${tool.serialNumber}` : tr('Χωρίς σειριακό αριθμό')}
                               </small>
@@ -224,7 +225,7 @@ export default function SetContents({
                     <small>{tool.code}</small>
                   </div>
                   <div className="set-tool-name">
-                    <strong title={tool.name}>{tool.name}</strong>
+                    <strong title={displayAssetName(tool.name)}>{displayAssetName(tool.name)}</strong>
                     <small>
                       {tool.manufacturer}
                       {tool.serialNumber ? ` · S/N ${tool.serialNumber}` : ''}

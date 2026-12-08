@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo, useState, type ReactNode} from 'react';
 import {ArrowRightLeft, Building2, CircleCheck, Layers3, PackageOpen, SearchX, Unlink, Wrench} from 'lucide-react';
 import AppButton from '../ui/AppButton';
@@ -220,7 +221,7 @@ export default function AssetManageModal({
           <div>
             <span className="eyebrow">{kind === 'TOOL' ? tr('Διαχείριση εργαλείου') : tr('ΔΙΑΧΕΙΡΙΣΗ ΣΕΤ')}</span>
             <h2>
-              <span className="mono">{asset.barcode}</span> · {asset.name}
+              <span className="mono">{asset.barcode}</span> · {displayAssetName(asset.name)}
             </h2>
           </div>
         </header>
@@ -286,7 +287,7 @@ export default function AssetManageModal({
                   onClick={() => setTargetSetId(s.id)}
                 >
                   <b className="mono">{s.barcode}</b>
-                  <span>{s.name}</span>
+                  <span>{displayAssetName(s.name)}</span>
                   <small>{s.department || 'Απόθεμα'}</small>
                 </button>
               ))}

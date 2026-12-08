@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useState} from 'react';
 import {TriangleAlert, ArrowRight, Layers3, Wrench, PackageOpen, CheckCircle2, Ban, LogOut} from 'lucide-react';
 import {tr, trData} from '../../../i18n';
@@ -36,7 +37,7 @@ export default function PrepToolManageModal({s}: {s: SterilizationPageState}) {
           <div className="tool-issue-card prep-manage-card" onMouseDown={e => e.stopPropagation()}>
             <span className="eyebrow">{tr('Διαχείριση εργαλείου')}</span>
             <h3>
-              {prepManageTool.barcode} · {prepManageTool.name}
+              {prepManageTool.barcode} · {displayAssetName(prepManageTool.name)}
             </h3>
             <div className="prep-manage-summary">
               <span>

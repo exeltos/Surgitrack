@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import type {ReactNode} from 'react';
 import {shortCycleNumber} from '../../core/cycleNumber';
 import {Link} from 'react-router-dom';
@@ -51,9 +52,9 @@ export default function ItemTrace({asset, carrierSet, moves, cycles, rounds, onP
         <div>
           <small>
             <span className="mono">{asset.barcode}</span> · {isSet ? tr('Σετ') : tr('Εργαλείο')}
-            {carrierSet && ` · ${tr('στο Σετ {0}', `${carrierSet.barcode} ${carrierSet.name}`)}`}
+            {carrierSet && ` · ${tr('στο Σετ {0}', `${carrierSet.barcode} ${displayAssetName(carrierSet.name)}`)}`}
           </small>
-          <h2>{asset.name}</h2>
+          <h2>{displayAssetName(asset.name)}</h2>
         </div>
         <div className="trace-head-actions">
           {actions}

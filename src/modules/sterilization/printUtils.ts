@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import type {AssetKind, SetAsset, Tool} from '../../types/domain';
 import {escapeHtml} from '../../core/escapeHtml';
 import {getI18nLang, tr, trData} from '../../i18n';
@@ -242,7 +243,7 @@ const labelHeaderHtml = (settings: LabelSettings) => {
 const labelCell = (asset: PrintAsset, details: string, settings: LabelSettings, className: string) =>
   labelCellHtml(asset, escapeHtml(details), settings, className);
 const labelCellHtml = (asset: PrintAsset, details: string, settings: LabelSettings, className: string, count = '') =>
-  `<section class="label ${className}"><div class="head"><div class="name">${escapeHtml(asset.name)}</div>${labelHeaderHtml(settings)}</div>${className === 'main' && asset.department ? `<div class="dept">${escapeHtml(trData(asset.department))}</div>` : ''}<div class="bc">${code128Svg(asset.barcode, 48)}</div><div class="foot${details.includes('sym-date') ? ' dated' : ''}"><span class="code">${escapeHtml(asset.barcode)}</span>${settings.showDetails && count ? `<span class="count">${escapeHtml(count)}</span>` : ''}${settings.showDetails ? `<span class="detail">${details}</span>` : ''}</div></section>`;
+  `<section class="label ${className}"><div class="head"><div class="name">${escapeHtml(displayAssetName(asset.name))}</div>${labelHeaderHtml(settings)}</div>${className === 'main' && asset.department ? `<div class="dept">${escapeHtml(trData(asset.department))}</div>` : ''}<div class="bc">${code128Svg(asset.barcode, 48)}</div><div class="foot${details.includes('sym-date') ? ' dated' : ''}"><span class="code">${escapeHtml(asset.barcode)}</span>${settings.showDetails && count ? `<span class="count">${escapeHtml(count)}</span>` : ''}${settings.showDetails ? `<span class="detail">${details}</span>` : ''}</div></section>`;
 
 /**
  * The barcode label's print CSS and body (the part after <title>). `screenZoom` enlarges it on
@@ -442,7 +443,7 @@ function compositionBody(
           : '',
       ].join('');
       const cls = [row.missing ? 'missing' : '', row.problems.length ? 'issue' : ''].join(' ').trim();
-      return `<tr class="${cls}"><td class="num">${index + 1}</td><td class="name">${escapeHtml(row.name)}${flags}</td><td>${escapeHtml(row.code)}</td><td>${escapeHtml(row.manufacturer)}</td><td class="qty exp">${row.expected ?? '—'}</td><td class="qty">${row.present}</td><td class="chk"><span></span></td></tr>`;
+      return `<tr class="${cls}"><td class="num">${index + 1}</td><td class="name">${escapeHtml(displayAssetName(row.name))}${flags}</td><td>${escapeHtml(row.code)}</td><td>${escapeHtml(row.manufacturer)}</td><td class="qty exp">${row.expected ?? '—'}</td><td class="qty">${row.present}</td><td class="chk"><span></span></td></tr>`;
     })
     .join('');
   const alert =
@@ -520,7 +521,7 @@ function compositionBody(
   @media screen{html{background:#e9eef1}body{max-width:210mm;margin:0 auto;padding:12mm 11mm;background:#fff;min-height:297mm}}
   @media print{tr{break-inside:avoid}}
   </style></head><body><div class="sheet">
-  <div class="top"><div><div class="brand-row">${header}</div><div class="doc">${tr('Φύλλο σύνθεσης & προετοιμασίας')}</div><h1>${escapeHtml(set.name)}</h1>${marker ? `<div class="marker">${marker}</div>` : ''}</div><div class="barcode">${barcode}<div class="barcode-code">${escapeHtml(set.barcode)}</div></div></div>
+  <div class="top"><div><div class="brand-row">${header}</div><div class="doc">${tr('Φύλλο σύνθεσης & προετοιμασίας')}</div><h1>${escapeHtml(displayAssetName(set.name))}</h1>${marker ? `<div class="marker">${marker}</div>` : ''}</div><div class="barcode">${barcode}<div class="barcode-code">${escapeHtml(set.barcode)}</div></div></div>
   <div class="meta">${meta}</div>${alert}
   <table><thead><tr><th class="num">#</th><th>${tr('Ονομασία')}</th><th>${tr('Κωδικός')}</th><th>${tr('Εταιρεία')}</th><th class="qty">${tr('Αναμ.')}</th><th class="qty">${tr('Παρόντα')}</th><th class="chk">${tr('Έλεγχος')}</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td></td><td>${tr('Σύνολο')}</td><td></td><td></td><td class="qty exp">${templated ? lines.reduce((sum, line) => sum + (line.expected || 0), 0) : '—'}</td><td class="qty">${tools.length}</td><td></td></tr></tfoot></table>
   ${alert ? `<div class="notes">${escapeHtml(tr('Με κόκκινο: γραμμές με ελλείψεις. Με πορτοκαλί: εργαλεία με ανοιχτή εκκρεμότητα (βλάβη, φθορά κ.ά.).'))}</div>` : ''}
