@@ -1452,21 +1452,18 @@ html body .studio-ratings-kpis {
   html body .studio-manager-nav button {
     min-width: 0;
   }
+  /* The example table: each column as wide as its longest word, so words break between them, never inside. */
   html body .asset-import-guide table {
-    table-layout: fixed;
+    table-layout: auto;
     width: 100%;
   }
   html body .asset-import-guide th,
   html body .asset-import-guide td {
-    padding-left: 6px;
-    padding-right: 6px;
+    padding-left: 5px;
+    padding-right: 5px;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     font-size: 12px;
-  }
-  html body .asset-import-guide th:last-child,
-  html body .asset-import-guide td:last-child {
-    width: 44px;
   }
   html body .studio-error-row {
     grid-template-columns: minmax(0, 1fr) auto;

@@ -360,8 +360,8 @@ export default function EquipmentDetails({
                           <b>{L(kind.el, kind.en)}</b>
                           <small>{L(kind.hint.el, kind.hint.en)}</small>
                         </td>
-                        <td>{standing.last?.at || '—'}</td>
-                        <td>
+                        <td data-label={L('Τελευταία', 'Last')}>{standing.last?.at || '—'}</td>
+                        <td data-label={L('Αποτέλεσμα', 'Result')}>
                           {standing.last ? (
                             <span className={`device-result ${standing.last.result === 'PASS' ? 'pass' : 'fail'}`}>
                               {standing.last.result === 'PASS' ? L('Επιτυχία', 'Pass') : L('Αποτυχία', 'Fail')}
@@ -371,12 +371,12 @@ export default function EquipmentDetails({
                           )}
                           {standing.last?.note && <small>{standing.last.note}</small>}
                         </td>
-                        <td>
+                        <td data-label={L('Από', 'By')}>
                           {standing.last?.id.startsWith('dev-')
                             ? L('Συσκευή: ', 'Device: ') + standing.last.by
                             : standing.last?.by || '—'}
                         </td>
-                        <td>
+                        <td data-label={L('Κατάσταση', 'Status')}>
                           {/* The same pill as the result beside it. */}
                           {standing.failed ? (
                             <span className="device-result fail">{L('Επανάληψη', 'Repeat')}</span>

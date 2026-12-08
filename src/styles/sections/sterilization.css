@@ -3542,3 +3542,48 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
     justify-content: center;
   }
 }
+/* Sterilizers on a phone: the two columns of a card share its width (the «Τώρα» column kept a computer's 220px and ran
+   past the card's edge); the cycle line and the state wrap inside it. */
+@media (max-width: 760px) {
+  html body .sterilizer-rows tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  html body .sterilizer-rows .row-cycle {
+    min-width: 0;
+  }
+  html body .sterilizer-rows .row-phase {
+    white-space: normal;
+  }
+  html body .sterilizer-rows td:first-child .row-name {
+    white-space: normal;
+  }
+}
+/* Receipt and the other workflow dialogs on a phone: the lines under the title wrap inside the dialog (where it comes
+   from, the time and who sent it were cut at the right edge). */
+@media (max-width: 760px) {
+  html body .receipt-card-modal > .receipt-card-head > div {
+    min-width: 0;
+  }
+  html body .receipt-card-head .sent-by {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+/* Release on a phone: each item of the load is its code and whole name on one line, the department and «Αποτυχία»
+   under them; names break between words, not inside them («ΝΕΥΡΟΧΕΙΡΟΥΡ / ΓΙΚΟ»). */
+@media (max-width: 760px) {
+  html body .load-release-modal .load-manifest > div {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+  html body .load-release-modal .load-manifest > div b {
+    grid-column: 2 / -1;
+    overflow-wrap: break-word;
+  }
+  html body .load-release-modal .load-manifest > div small {
+    grid-column: 1 / 3;
+  }
+  html body .load-release-modal .load-manifest > div > .release-item-fail {
+    grid-column: 3;
+  }
+}

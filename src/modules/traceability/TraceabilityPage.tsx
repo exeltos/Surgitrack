@@ -118,6 +118,11 @@ export default function TraceabilityPage() {
     // A newly opened card starts at its head, not where the one before was scrolled to.
     const card = document.querySelector('.trace-split-card');
     if (card) card.scrollTop = 0;
+    // On a phone the card sits above the list (traceability.css): show the card, not the row far down the list.
+    if (window.matchMedia?.('(max-width: 760px)').matches) {
+      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({block: 'start'});
+      return;
+    }
     const row = document.querySelector('.trace-split-list .selected');
     if (row && 'scrollIntoView' in row) row.scrollIntoView({block: 'nearest'});
   }, [openId]);

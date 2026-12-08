@@ -716,15 +716,18 @@ html body .dash-more {
   html body .people-row > .hospital-member-status {
     grid-column: 1 / span 2;
   }
+  /* The department, then the role under it, each across the card (side by side, a long role wrapped into a second
+     column beside the department). */
   html body .people-row > .people-value {
     display: block;
+    grid-column: 1 / span 2;
     grid-row: 2;
     font-size: 12px;
     color: var(--c-blue-35);
     white-space: normal;
   }
-  html body .people-row > .people-value + .people-value::before {
-    content: '\00a0·\00a0';
+  html body .people-row > .people-value + .people-value {
+    grid-row: 3;
   }
   html body .people-row > .people-open {
     grid-column: 3;
@@ -798,9 +801,10 @@ html body .dash-more {
     flex: 1 1 100%;
     width: 100%;
   }
-  /* Users: a signup request is shorter, role and department side by side, so the list shows below it. */
+  /* Users: a signup request is short; role and department one under the other, each picker wide enough for its
+     whole name («Χρήστης Τμήματος» was cut side by side). */
   html body .hospital-people .hospital-request {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 10px;
   }

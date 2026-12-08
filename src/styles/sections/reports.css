@@ -35,36 +35,45 @@
   }
   html body .reports-table,
   html body .reports-table tbody,
-  html body .reports-table tr,
-  html body .reports-table td {
+  html body .reports-table tr {
     display: block;
     width: 100%;
   }
-  html body .reports-table tr {
+  /* Each record a short card: its name (and code) across the top, then the other values side by side with their
+     small labels, wrapping as needed (a label column made every record six lines tall). */
+  html body .reports-table tbody tr:not(.report-group-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--line, var(--c-gray-90-3));
   }
-  html body .reports-table td {
-    display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 8px;
-    padding: 2px 0;
+  html body .reports-table tbody td {
+    display: block;
+    max-width: 100%;
+    padding: 0;
     border: 0;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   html body .reports-table td::before {
-    content: attr(data-label);
+    content: attr(data-label) ' ';
     color: var(--c-blue-50);
     font-size: 11px;
     font-weight: 600;
     font-family: var(--app-font);
   }
-  html body .reports-table td:not([data-label])::before {
+  html body .reports-table td:not([data-label])::before,
+  html body .reports-table td.report-cell-name::before {
     content: none;
   }
-  html body .reports-table td:not([data-label]) {
-    display: block;
+  html body .reports-table td.report-cell-name {
+    flex: 1 1 100%;
+  }
+  /* A group's band wraps its counts under its name instead of cutting them. */
+  html body .reports-table tr.report-group-row th {
+    white-space: normal;
   }
 }
 /* Patient traceability: a link to Traceability, with an arrow out. */
