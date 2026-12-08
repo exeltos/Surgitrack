@@ -2667,4 +2667,9 @@ export const en: Record<string, string> = {
   Κανένα: 'None',
   'Ανοικτή αναφορά · γίνεται χωριστά': 'Open report · handled separately',
   'Επιλεγμένα: {0} εργαλεία': 'Selected: {0} instruments',
+  'Λεπτομέρειες εργαλείου': 'Instrument details',
+  'Χωρίς ανοικτή αναφορά': 'No open report',
+  'Βρήκες πρόβλημα κατά τον έλεγχο;': 'Found a problem while checking?',
+  'Η αναφορά καταγράφεται με φωτογραφίες. Το εργαλείο βγαίνει από τη μαζική σύνθεση και γίνεται χωριστά· τα άλλα συνεχίζουν.':
+    'The report is recorded with photos. The instrument leaves the batch composition and is handled separately; the others go on.',
 };
