@@ -3423,7 +3423,6 @@ html body .sterilization-workspace .ster-load-group .ster-group-action {
   margin-top: 2px;
 }
 .prep-batch-modal .prep-batch-summary {
-  margin-right: auto;
   color: var(--muted, #4a5d66);
 }
 
@@ -3475,4 +3474,60 @@ html body .sterilization-workspace .ster-load-group .ster-group-action {
   color: #9a4b00;
   border: 1px solid #f1c48a;
   font-weight: 700;
+}
+
+/* Mass composition: the side column fits a laptop screen without scrolling (tighter checks, shelf life and note). */
+html body .prep-batch-modal .prep-control-panel {
+  gap: 10px;
+}
+html body .prep-batch-modal .prep-control-panel .prep-card-section {
+  padding: 12px 14px;
+  gap: 10px;
+}
+html body .prep-batch-modal .prep-process-checks {
+  gap: 6px;
+}
+html body .prep-batch-modal .prep-process-checks label {
+  padding: 7px 12px;
+  min-height: 0;
+}
+html body .prep-batch-modal .prep-process-checks label small {
+  font-size: 12px;
+  line-height: 1.3;
+}
+html body .prep-batch-modal .shelf-life-picker {
+  padding: 10px 12px;
+  gap: 8px;
+}
+html body .prep-batch-modal .shelf-life-options button {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 8px;
+}
+html body .prep-batch-modal .prep-note-field textarea {
+  min-height: 40px;
+  height: 40px;
+}
+html body .prep-batch-modal .prep-batch-print {
+  padding: 6px 12px;
+  grid-template-columns: 20px auto;
+  align-items: center;
+}
+html body .prep-batch-modal .prep-batch-print small {
+  margin-top: 0;
+}
+html body .prep-batch-modal .prep-control-panel .prep-quality-section {
+  padding-top: 12px;
+}
+html body .prep-batch-modal .prep-batch-print b {
+  font-size: 14.5px;
+}
+html body .prep-batch-modal .prep-batch-print small {
+  font-size: 12.5px;
+}
+html body .prep-batch-modal .prep-actions .prep-batch-print {
+  margin-right: auto;
+}
+html body .prep-batch-modal .prep-process-checks {
+  margin: 0 0 4px;
 }
