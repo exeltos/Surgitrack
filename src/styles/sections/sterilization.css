@@ -3531,3 +3531,63 @@ html body .prep-batch-modal .prep-actions .prep-batch-print {
 html body .prep-batch-modal .prep-process-checks {
   margin: 0 0 4px;
 }
+
+/* Composition: the side column fits the screen without scrolling (same look, tighter spacing; the prints keep only
+   their two buttons). */
+html body .prep-workspace-modal .prep-control-panel {
+  gap: 8px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-section-head {
+  padding: 8px 12px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-check-summary {
+  padding: 8px 12px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-check-summary strong {
+  font-size: 16px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-block-warning,
+html body .prep-workspace-modal .prep-control-panel .prep-accepted-warning {
+  padding: 6px 10px;
+  margin-bottom: 8px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-process-checks {
+  margin: 4px 0 6px;
+  gap: 6px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-process-checks label {
+  padding: 6px 12px;
+  min-height: 0;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-process-checks label small {
+  font-size: 12px;
+  line-height: 1.3;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-note-field {
+  padding-bottom: 10px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-note-field textarea {
+  min-height: 40px;
+  height: 40px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-side-prints .prep-section-head {
+  display: none;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-side-prints .prep-print-actions {
+  padding: 10px 12px;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-meta-line {
+  flex-wrap: nowrap;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+/* The count of instruments is in the summary right below. */
+html body .prep-workspace-modal .prep-control-panel .prep-meta-line > span:nth-child(3) {
+  display: none;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-quality-section > .prep-section-head span {
+  display: none;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-print-actions button {
+  min-height: 34px;
+}
