@@ -3382,7 +3382,7 @@ html body .sterilization-workspace .ster-load-group .ster-group-action {
   font-size: 12px;
 }
 .prep-batch-modal .prep-tool-row {
-  grid-template-columns: 42px minmax(0, 1.8fr) minmax(150px, 1fr);
+  grid-template-columns: 42px minmax(0, 1.8fr) minmax(150px, 1fr) auto;
 }
 .prep-batch-modal .prep-tool-row.prep-batch-locked {
   opacity: 0.6;
@@ -3423,6 +3423,111 @@ html body .sterilization-workspace .ster-load-group .ster-group-action {
   margin-top: 2px;
 }
 .prep-batch-modal .prep-batch-summary {
-  margin-right: auto;
   color: var(--muted, #4a5d66);
+}
+
+/* Mass composition: one instrument's details over the list, with a report for a problem found while checking. */
+.prep-batch-detail .prep-batch-detail-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+.prep-batch-detail .prep-batch-detail-facts > div {
+  background: #f6f9fa;
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: grid;
+}
+.prep-batch-detail .prep-batch-detail-facts small {
+  color: #4a5d66;
+}
+.prep-batch-detail .prep-batch-detail-ok {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f2faf6;
+  border: 1px solid #bfe0d0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #1f6b4a;
+}
+.prep-batch-detail .prep-batch-detail-hint {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eef3f5;
+}
+.prep-batch-detail .prep-batch-detail-hint span {
+  color: #4a5d66;
+  font-size: 13.5px;
+}
+.prep-batch-detail .modal-actions {
+  margin-top: 16px;
+}
+.prep-batch-detail button.prep-batch-report {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff3e2;
+  color: #9a4b00;
+  border: 1px solid #f1c48a;
+  font-weight: 700;
+}
+
+/* Mass composition: the side column fits a laptop screen without scrolling (tighter checks, shelf life and note). */
+html body .prep-batch-modal .prep-control-panel {
+  gap: 10px;
+}
+html body .prep-batch-modal .prep-control-panel .prep-card-section {
+  padding: 12px 14px;
+  gap: 10px;
+}
+html body .prep-batch-modal .prep-process-checks {
+  gap: 6px;
+}
+html body .prep-batch-modal .prep-process-checks label {
+  padding: 7px 12px;
+  min-height: 0;
+}
+html body .prep-batch-modal .prep-process-checks label small {
+  font-size: 12px;
+  line-height: 1.3;
+}
+html body .prep-batch-modal .shelf-life-picker {
+  padding: 10px 12px;
+  gap: 8px;
+}
+html body .prep-batch-modal .shelf-life-options button {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 8px;
+}
+html body .prep-batch-modal .prep-note-field textarea {
+  min-height: 40px;
+  height: 40px;
+}
+html body .prep-batch-modal .prep-batch-print {
+  padding: 6px 12px;
+  grid-template-columns: 20px auto;
+  align-items: center;
+}
+html body .prep-batch-modal .prep-batch-print small {
+  margin-top: 0;
+}
+html body .prep-batch-modal .prep-control-panel .prep-quality-section {
+  padding-top: 12px;
+}
+html body .prep-batch-modal .prep-batch-print b {
+  font-size: 14.5px;
+}
+html body .prep-batch-modal .prep-batch-print small {
+  font-size: 12.5px;
+}
+html body .prep-batch-modal .prep-actions .prep-batch-print {
+  margin-right: auto;
+}
+html body .prep-batch-modal .prep-process-checks {
+  margin: 0 0 4px;
 }

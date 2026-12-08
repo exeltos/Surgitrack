@@ -5,6 +5,7 @@ import {departmentsOf} from '../batchDepartments';
 import {printBarcodeLabels} from '../printUtils';
 import type {useSterilizationState} from './useSterilizationState';
 import type {useSterilizationQueues} from './useSterilizationQueues';
+import type {useIssueReport} from './useIssueReport';
 
 const noChecks = {cleanDry: false, functionIntegrity: false, assembly: false, packaging: false, labelIndicator: false};
 
@@ -14,7 +15,9 @@ const noChecks = {cleanDry: false, functionIntegrity: false, assembly: false, pa
  * wanted, all in one print. An instrument with an open report is left out: it is handled on its own.
  */
 export function useBatchPreparation(
-  p: ReturnType<typeof useSterilizationState> & ReturnType<typeof useSterilizationQueues>,
+  p: ReturnType<typeof useSterilizationState> &
+    ReturnType<typeof useSterilizationQueues> &
+    Pick<ReturnType<typeof useIssueReport>, 'openIssueReport'>,
 ) {
   const {defaultShelfLife, issues, preparation, recordPreparation, stageEnabled, systemSettings} = p;
   const [batchPrepOpen, setBatchPrepOpen] = useState(false);
@@ -24,6 +27,8 @@ export function useBatchPreparation(
   const [batchPrepShelfLife, setBatchPrepShelfLife] = useState<number>(defaultShelfLife);
   const [batchPrepNote, setBatchPrepNote] = useState('');
   const [batchPrepPrint, setBatchPrepPrint] = useState(true);
+  /** The instrument whose details are open over the list (to report a problem found while checking). */
+  const [batchPrepDetailId, setBatchPrepDetailId] = useState<string | null>(null);
 
   /** The single instruments waiting for composition. */
   const batchPrepTools = preparation.filter((row): row is Tool & {kind: 'TOOL'} => row.kind === 'TOOL');
@@ -59,9 +64,19 @@ export function useBatchPreparation(
     setBatchPrepShelfLife(defaultShelfLife);
     setBatchPrepNote('');
     setBatchPrepPrint(true);
+    setBatchPrepDetailId(null);
     setBatchPrepOpen(true);
   };
-  const closeBatchPrep = () => setBatchPrepOpen(false);
+  const closeBatchPrep = () => {
+    setBatchPrepDetailId(null);
+    setBatchPrepOpen(false);
+  };
+  const batchPrepDetail = batchPrepDetailId ? batchPrepRows.find(t => t.id === batchPrepDetailId) : undefined;
+  /** A problem found while checking: the report form opens; once filed, the instrument is locked and left out. */
+  const reportBatchPrepProblem = (id: string) => {
+    setBatchPrepDetailId(null);
+    p.openIssueReport('TOOL', id, 'Αποστείρωση · μαζική σύνθεση');
+  };
   const toggleBatchPrepTool = (id: string) =>
     setBatchPrepSelected(current => {
       const next = new Set(current);
@@ -120,6 +135,9 @@ export function useBatchPreparation(
     batchPrepPrint,
     batchPrepTools,
     batchPrepBlocked,
+    batchPrepDetail,
+    setBatchPrepDetailId,
+    reportBatchPrepProblem,
     openBatchPrep,
     closeBatchPrep,
     pickBatchPrepDepartment,

@@ -2661,10 +2661,14 @@ export const en: Record<string, string> = {
     'The instruments and their required parts have been checked.',
   'Προαιρετική παρατήρηση· γράφεται σε κάθε εργαλείο.': 'Optional note; recorded on each instrument.',
   'Εκτύπωση barcode για κάθε εργαλείο': 'Print a barcode for each instrument',
-  '{0} ετικέτες, μία για κάθε εργαλείο, σε μία εκτύπωση. Ξετσεκάρετε αν δεν θέλετε εκτύπωση.':
-    '{0} labels, one per instrument, in one print. Untick if you do not want to print.',
   'Μόνο από ένα τμήμα κάθε φορά': 'Only one department at a time',
   Κανένα: 'None',
   'Ανοικτή αναφορά · γίνεται χωριστά': 'Open report · handled separately',
+  '{0} ετικέτες σε μία εκτύπωση': '{0} labels in one print',
   'Επιλεγμένα: {0} εργαλεία': 'Selected: {0} instruments',
+  'Λεπτομέρειες εργαλείου': 'Instrument details',
+  'Χωρίς ανοικτή αναφορά': 'No open report',
+  'Βρήκες πρόβλημα κατά τον έλεγχο;': 'Found a problem while checking?',
+  'Η αναφορά καταγράφεται με φωτογραφίες. Το εργαλείο βγαίνει από τη μαζική σύνθεση και γίνεται χωριστά· τα άλλα συνεχίζουν.':
+    'The report is recorded with photos. The instrument leaves the batch composition and is handled separately; the others go on.',
 };

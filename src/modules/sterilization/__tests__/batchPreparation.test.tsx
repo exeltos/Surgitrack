@@ -92,4 +92,20 @@ describe('batch composition of single instruments', () => {
     expect(printBarcodeLabels).not.toHaveBeenCalled();
     expect(result.current.page.preparation.some(row => row.id === ids[0])).toBe(true);
   });
+
+  it('reports a problem from the details: the instrument is locked and left out, the others stay chosen', () => {
+    const {result, department, ids} = setup();
+    act(() => result.current.page.openBatchPrep());
+    act(() => result.current.page.pickBatchPrepDepartment(department));
+    act(() => result.current.page.setBatchPrepDetailId(ids[0]));
+    expect(result.current.page.batchPrepDetail?.id).toBe(ids[0]);
+    act(() => result.current.page.reportBatchPrepProblem(ids[0]));
+    expect(result.current.page.batchPrepDetail).toBeUndefined();
+    expect(result.current.page.issueTarget).toEqual({kind: 'TOOL', id: ids[0]});
+    act(() => result.current.page.setIssueNote('Δεν κόβει'));
+    act(() => result.current.page.saveIssueReport());
+    expect(result.current.page.batchPrepOpen).toBe(true);
+    expect(result.current.page.batchPrepChosen.some(t => t.id === ids[0])).toBe(false);
+    expect(result.current.page.batchPrepChosen.some(t => t.id === ids[1])).toBe(true);
+  });
 });
