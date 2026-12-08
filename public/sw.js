@@ -10,7 +10,7 @@
  *  - /assets/* (named by content, so a file never changes), the help pictures and the icons: from the device
  *    first, fetched once.
  *  - The first visit: the page tells the worker what it loaded (message 'warm') and those files are kept too.
- *  - Anything else (the PDF manuals, ...) is left to the browser.
+ *  - Anything else is left to the browser.
  * Changing CACHE_VERSION drops what earlier versions of this file stored.
  */
 const CACHE_VERSION = 'v1';

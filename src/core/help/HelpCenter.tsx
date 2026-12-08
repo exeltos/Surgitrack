@@ -9,9 +9,10 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  FileDown,
   FileSpreadsheet,
   Flame,
+  FlaskConical,
+  Gauge,
   History,
   Hospital,
   IdCard,
@@ -20,17 +21,22 @@ import {
   LayoutDashboard,
   LifeBuoy,
   Mail,
+  QrCode,
   Repeat,
+  RotateCcw,
   Rocket,
   ScanSearch,
   Scissors,
   Search,
   Settings2,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   SpellCheck,
   Trash2,
+  TrendingUp,
   TriangleAlert,
+  UserCog,
   Warehouse,
   Wrench,
   X,
@@ -43,10 +49,9 @@ import {APP_VERSION, SUPPORT_CONTACT} from '../../config/appMeta';
 import {getRuntimeDataMode} from '../../config/dataMode';
 import {loadPlatformContact, type PlatformContact} from '../../data/cloud/platformContact';
 import {glossary, helpManual, type ManualSection} from './helpManual';
+import {isPlatformOwner} from '../platformOnly';
 import ScreenPreview from './ScreenPreview';
-import OwnerManuals from './OwnerManuals';
 import {ReleaseHistory} from '../../components/layout/WhatsNew';
-import {getRealIdentity} from '../../data/cloud/identity';
 
 const ui = {
   el: {
@@ -146,16 +151,23 @@ const ui = {
   },
 };
 
-type Mode = 'manual' | 'news' | 'glossary' | 'about' | 'support' | 'pdf';
+type Mode = 'manual' | 'news' | 'glossary' | 'about' | 'support';
 
 /** The manual's sections in the groups of the app's own menu, each with the icon of its menu entry. */
 const SECTION_GROUP: Record<string, NavigationGroup | 'START'> = {
   '/start': 'START',
   '/start-admin': 'START',
+  '/roles': 'START',
+  '/handover': 'START',
+  '/scan-app': 'START',
   '/asset-card': 'START',
   '/overview': 'WORK',
+  '/department/home': 'WORK',
   '/department': 'WORK',
+  '/department/tools': 'WORK',
   '/sterilization': 'WORK',
+  '/equipment-tests': 'WORK',
+  '/recall': 'WORK',
   '/sterilizers': 'WORK',
   '/issues': 'WORK',
   '/replacements': 'WORK',
@@ -164,8 +176,10 @@ const SECTION_GROUP: Record<string, NavigationGroup | 'START'> = {
   '/tools': 'EQUIPMENT',
   '/standalone-tools': 'EQUIPMENT',
   '/stock': 'EQUIPMENT',
+  '/usage': 'EQUIPMENT',
   '/tools/names': 'EQUIPMENT',
   '/traceability': 'INSIGHT',
+  '/indicators': 'INSIGHT',
   '/reports': 'INSIGHT',
   '/movements': 'INSIGHT',
   '/hospital': 'ADMIN',
@@ -173,15 +187,23 @@ const SECTION_GROUP: Record<string, NavigationGroup | 'START'> = {
   '/studio': 'ADMIN',
   '/import': 'ADMIN',
   '/bin': 'ADMIN',
+  '/platform': 'ADMIN',
 };
 const GROUP_ORDER: Array<NavigationGroup | 'START'> = ['START', 'WORK', 'EQUIPMENT', 'INSIGHT', 'ADMIN'];
 const SECTION_ICON: Record<string, LucideIcon> = {
   '/start': Rocket,
   '/start-admin': Building2,
+  '/roles': UserCog,
+  '/handover': QrCode,
+  '/scan-app': Smartphone,
   '/asset-card': IdCard,
   '/overview': LayoutDashboard,
+  '/department/home': LayoutDashboard,
   '/department': Layers3,
+  '/department/tools': Scissors,
   '/sterilization': Sparkles,
+  '/equipment-tests': FlaskConical,
+  '/recall': RotateCcw,
   '/sterilizers': Flame,
   '/issues': TriangleAlert,
   '/replacements': Repeat,
@@ -190,8 +212,10 @@ const SECTION_ICON: Record<string, LucideIcon> = {
   '/tools': Wrench,
   '/standalone-tools': Scissors,
   '/stock': Warehouse,
+  '/usage': Gauge,
   '/tools/names': SpellCheck,
   '/traceability': ScanSearch,
+  '/indicators': TrendingUp,
   '/reports': BarChart3,
   '/movements': History,
   '/hospital': Building2,
@@ -199,6 +223,7 @@ const SECTION_ICON: Record<string, LucideIcon> = {
   '/studio': Settings2,
   '/import': FileSpreadsheet,
   '/bin': Trash2,
+  '/platform': Hospital,
 };
 const groupOf = (to: string) => SECTION_GROUP[to] || 'ADMIN';
 const sortByGroup = (sections: ManualSection[]) =>
@@ -225,6 +250,7 @@ export default function HelpCenter({onClose, screens}: {onClose: () => void; scr
       sortByGroup(helpManual).filter(
         s =>
           (!s.permission || can(s.permission)) &&
+          (!s.ownerOnly || isPlatformOwner()) &&
           (s.detailOf
             ? screens.some(x => RECORD_LISTS.includes(x))
             : s.openedFrom
@@ -238,15 +264,14 @@ export default function HelpCenter({onClose, screens}: {onClose: () => void; scr
     visible.find(s => s.detailOf?.some(prefix => path.startsWith(prefix))) ||
     visible.find(s => path === s.to || path.startsWith(`${s.to}/`)) ||
     (path.startsWith('/standalone') ? visible.find(s => s.to === '/standalone-tools') : undefined);
-  // Replacements is a tab of Issues: its own section opens from that tab.
+  // Replacements and orders are tabs of Issues: their own section opens from those tabs.
+  const issuesTab = pathname === '/issues' ? new URLSearchParams(search).get('tab') : null;
   const screenSection =
-    (pathname === '/issues' && new URLSearchParams(search).get('tab') === 'replacements'
+    (issuesTab === 'replacements' || issuesTab === 'orders'
       ? visible.find(s => s.to === '/replacements')
       : undefined) || sectionFor(pathname);
   const [selected, setSelected] = useState(() => (screenSection || visible[0])?.to || '');
   const [mode, setMode] = useState<Mode>('manual');
-  // The PDF manuals are for the platform owner's own account only (not when viewing as a role, not in Demo).
-  const owner = !!getRealIdentity()?.platform && getRuntimeDataMode() !== 'DEMO';
   const [query, setQuery] = useState('');
   // Who to contact: the platform's contact (Studio → Settings), else the default.
   const [contact, setContact] = useState<PlatformContact>(SUPPORT_CONTACT);
@@ -261,7 +286,7 @@ export default function HelpCenter({onClose, screens}: {onClose: () => void; scr
       .toLowerCase()
       .includes(q),
   );
-  const terms = glossary.filter(g => `${g.term} ${g.el} ${g.en}`.toLowerCase().includes(q));
+  const terms = glossary.filter(g => `${g.term.el} ${g.term.en} ${g.el} ${g.en}`.toLowerCase().includes(q));
   const current = visible.find(s => s.to === selected) || visible[0];
   const related = (current?.related || [])
     .map(to => visible.find(s => s.to === to))
@@ -367,7 +392,6 @@ export default function HelpCenter({onClose, screens}: {onClose: () => void; scr
               <option value="mode:news">{tx.whatsNew}</option>
               <option value="mode:glossary">{tx.glossary}</option>
               <option value="mode:support">{tx.support}</option>
-              {owner && <option value="mode:pdf">{L === 'el' ? 'Εγχειρίδια PDF' : 'PDF manuals'}</option>}
               <option value="mode:about">{tx.about}</option>
             </select>
             <div className="manual-side-label">{tx.sections}</div>
@@ -414,12 +438,6 @@ export default function HelpCenter({onClose, screens}: {onClose: () => void; scr
                 <LifeBuoy size={15} />
                 <span>{tx.support}</span>
               </button>
-              {owner && (
-                <button className={mode === 'pdf' ? 'active' : ''} onClick={() => setMode('pdf')}>
-                  <FileDown size={15} />
-                  <span>{L === 'el' ? 'Εγχειρίδια PDF' : 'PDF manuals'}</span>
-                </button>
-              )}
               <button className={mode === 'about' ? 'active' : ''} onClick={() => setMode('about')}>
                 <Info size={15} />
                 <span>{tx.about}</span>
@@ -554,8 +572,8 @@ export default function HelpCenter({onClose, screens}: {onClose: () => void; scr
               <p>{tx.glossaryBody}</p>
               <div className="manual-glossary">
                 {terms.map(g => (
-                  <div key={g.term}>
-                    <b>{g.term}</b>
+                  <div key={g.term.el}>
+                    <b>{g.term[L]}</b>
                     <span>{g[L]}</span>
                   </div>
                 ))}
@@ -612,8 +630,6 @@ export default function HelpCenter({onClose, screens}: {onClose: () => void; scr
               <ReleaseHistory lang={L} can={can} />
             </main>
           )}
-
-          {mode === 'pdf' && owner && <OwnerManuals lang={L} />}
 
           {mode === 'about' && (
             <main className="manual-special">

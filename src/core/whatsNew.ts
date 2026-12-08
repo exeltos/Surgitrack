@@ -38,8 +38,8 @@ export const releases: Release[] = [
         en: 'On tablets and phones lists, cards and forms fit without cut-off text.',
       },
       {
-        el: 'Το Κέντρο βοήθειας ξαναγράφτηκε ώστε να περιγράφει ακριβώς τις οθόνες, με νέες εικόνες και εγχειρίδια PDF.',
-        en: 'The help centre was rewritten to match the screens exactly, with new pictures and PDF manuals.',
+        el: 'Το Κέντρο βοήθειας ξαναγράφτηκε ώστε να περιγράφει ακριβώς τις οθόνες, με νέες εικόνες.',
+        en: 'The help centre was rewritten to match the screens exactly, with new pictures.',
       },
     ],
   },
