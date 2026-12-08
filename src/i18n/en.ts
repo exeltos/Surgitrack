@@ -1685,6 +1685,7 @@ export const en: Record<string, string> = {
   'Το εργαλείο συνεχίζει να χρησιμοποιείται.': 'The instrument stays in use.',
   'Το Σετ συνεχίζει να χρησιμοποιείται.': 'The Set stays in use.',
   'Μόνο ο Προϊστάμενος Αποστείρωσης ή ο Διαχειριστής.': 'Only the Sterilization supervisor or the administrator.',
+  'Όχι όσο το Σετ είναι δηλωμένο ως χαμένο.': 'Not while the Set is declared lost.',
   'Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει). Τα {0} εργαλεία του πάνε στο Απόθεμα.':
     'The Set leaves use and goes to the Recycle bin (it can come back). Its {0} instruments go to the Stock.',
   'Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει).':

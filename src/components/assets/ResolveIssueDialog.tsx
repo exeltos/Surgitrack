@@ -33,7 +33,9 @@ export default function ResolveIssueDialog({
   const {resolveIssues, retireForWear, deleteSet, can, tools} = useSurgi();
   // Taking a Set out of use is for who may remove Sets (the Sterilization supervisor, the administrator).
   const setAllowed = !!set && can('asset.delete');
-  const retirable = tool ? canRetireNow(tool) : !!set && setAllowed && canRetireNow(set);
+  // A lost Set stays as it is until it is found: withdrawing it would put its missing instruments in the Stock.
+  const setLost = set?.state === 'LOST';
+  const retirable = tool ? canRetireNow(tool) : !!set && setAllowed && !setLost && canRetireNow(set);
   const members = set ? tools.filter(t => t.setId === set.id && t.state !== 'RETIRED').length : 0;
   const ids = [issue.id, ...also.map(other => other.id)];
   const [outcome, setOutcome] = useState<Outcome>('IN_USE');
@@ -104,14 +106,16 @@ export default function ResolveIssueDialog({
                   {set
                     ? !setAllowed
                       ? tr('Μόνο ο Προϊστάμενος Αποστείρωσης ή ο Διαχειριστής.')
-                      : !retirable
-                        ? tr('Όχι όσο είναι σε πλύσιμο, συσκευασία, κλίβανο, αναμονή αποδέσμευσης ή καθ’ οδόν.')
-                        : members
-                          ? tr(
-                              'Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει). Τα {0} εργαλεία του πάνε στο Απόθεμα.',
-                              members,
-                            )
-                          : tr('Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει).')
+                      : setLost
+                        ? tr('Όχι όσο το Σετ είναι δηλωμένο ως χαμένο.')
+                        : !retirable
+                          ? tr('Όχι όσο είναι σε πλύσιμο, συσκευασία, κλίβανο, αναμονή αποδέσμευσης ή καθ’ οδόν.')
+                          : members
+                            ? tr(
+                                'Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει). Τα {0} εργαλεία του πάνε στο Απόθεμα.',
+                                members,
+                              )
+                            : tr('Το Σετ βγαίνει από τη χρήση και πάει στον Κάδο (μπορεί να επανέλθει).')
                     : retirable
                       ? tr(
                           'Βγαίνει από τη χρήση{0}, με τις χρήσεις του ({1}). Μένει στο ιστορικό.',

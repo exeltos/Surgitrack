@@ -46,3 +46,23 @@ describe('resolving a Set report', () => {
     expect(closed.note).toContain('Επίλυση: Αποσύρθηκε (Σετ)');
   });
 });
+
+describe('a lost Set', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    sessionStorage.setItem('surgitrack-demo-role', 'ADMIN');
+  });
+
+  it('cannot be withdrawn from its report: its missing instruments must not reach the Stock', () => {
+    render(<Harness />, {wrapper});
+    const set = store.sets.find(s => canRetireNow(s) && store.tools.some(t => t.setId === s.id))!;
+    act(() => store.reportSetIssue(set.id, [], 'Βλάβη', 'Καμμένο μοτέρ', []));
+    act(() => store.markLost('SET', set.id, 'Δεν επέστρεψε'));
+    const lost = store.sets.find(s => s.id === set.id)!;
+    expect(lost.state).toBe('LOST');
+    const issue = store.issues.find(i => i.asset.startsWith(`${set.barcode} `) && i.status === 'OPEN')!;
+    render(<ResolveIssueDialog issue={issue} set={lost} onClose={() => undefined} />, {wrapper});
+    expect(screen.getAllByText('Όχι όσο το Σετ είναι δηλωμένο ως χαμένο.').length).toBeGreaterThan(0);
+  });
+});
