@@ -19,7 +19,7 @@ const STAGES: Array<{key: string; label: string; kinds: MovementKind[]}> = [
   {key: 'receive', label: 'Παραλαβή', kinds: ['RECEIVE']},
   {key: 'wash', label: 'Καθαρισμός', kinds: ['WASH']},
   {key: 'prep', label: 'Σύνθεση', kinds: ['PREP']},
-  {key: 'cycle', label: 'Κλίβανος', kinds: ['CYCLE']},
+  {key: 'cycle', label: 'Φόρτωση', kinds: ['CYCLE']},
   {key: 'release', label: 'Αποδέσμευση', kinds: ['RELEASE']},
   {key: 'delivery', label: 'Παράδοση', kinds: ['DELIVERY']},
   {key: 'patient', label: 'Ασθενής', kinds: []},

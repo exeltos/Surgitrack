@@ -47,7 +47,7 @@ export default function EmailLinkPage({token, type}: {token: string; type: 'invi
             <p className="email-link-error">
               {L(
                 'Ο σύνδεσμος έχει λήξει ή έχει ήδη χρησιμοποιηθεί. Ζητήστε νέα πρόσκληση από τον διαχειριστή σας, ή χρησιμοποιήστε «Ξέχασα τον κωδικό» στη σελίδα σύνδεσης.',
-                'The link has expired or was already used. Ask your administrator for a new invitation, or use «Forgot password» on the sign-in page.',
+                'The link has expired or was already used. Ask your administrator for a new invitation, or use “Forgot password” on the sign-in page.',
               )}
             </p>
             <a className="email-link-button" href={home}>
@@ -60,9 +60,9 @@ export default function EmailLinkPage({token, type}: {token: string; type: 'invi
               {invite
                 ? L(
                     'Έχετε πρόσκληση να χρησιμοποιήσετε το SurgiTrack. Πατήστε «Συνέχεια» για να ορίσετε τον κωδικό σας.',
-                    'You are invited to use SurgiTrack. Press «Continue» to set your password.',
+                    'You are invited to use SurgiTrack. Press “Continue” to set your password.',
                   )
-                : L('Πατήστε «Συνέχεια» για να ορίσετε νέο κωδικό.', 'Press «Continue» to set a new password.')}
+                : L('Πατήστε «Συνέχεια» για να ορίσετε νέο κωδικό.', 'Press “Continue” to set a new password.')}
             </p>
             <button className="email-link-button" disabled={busy} onClick={() => void proceed()}>
               {busy ? L('Μία στιγμή…', 'One moment…') : L('Συνέχεια', 'Continue')}

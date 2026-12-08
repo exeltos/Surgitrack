@@ -142,7 +142,7 @@ export default function ColorMarkerPicker({
                 type="search"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder={tr('Αναζήτηση χρώματος...')}
+                placeholder={tr('Αναζήτηση χρώματος…')}
               />
             </label>
             <div className="color-palette">

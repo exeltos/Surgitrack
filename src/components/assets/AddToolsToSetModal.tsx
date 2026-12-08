@@ -112,7 +112,7 @@ export default function AddToolsToSetModal({setId, onClose}: {setId: string; onC
               compact
               query={q}
               onQueryChange={setQ}
-              placeholder={tr('Εργαλείο, κωδικός ή barcode σε {0}...', label)}
+              placeholder={tr('Εργαλείο, κωδικός ή barcode σε {0}…', label)}
               filters={[
                 {
                   key: 'department',

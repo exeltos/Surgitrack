@@ -81,7 +81,7 @@ export default function PlatformTab({s}: {s: StudioPageState}) {
     );
   return (
     <section className="studio-manager-panel studio-platform-panel">
-      <h2 className="visually-hidden">{L('Demo αξιολόγησης', 'Evaluation Demos')}</h2>
+      <h2 className="visually-hidden">{L('Demo αξιολόγησης', 'Evaluation demos')}</h2>
       <div className="platform-toolbar platform-demo-toolbar">
         <AppButton
           variant="primary"
@@ -270,7 +270,7 @@ function hospitalActions(
           title: L('Κανονική χρήση', 'Standard use'),
           message: L(
             `Το «${org.name}» θα περάσει σε κανονική χρήση, χωρίς λήξη. Μπορείτε να το επαναφέρετε σε δοκιμαστική περίοδο από την «Επεξεργασία».`,
-            `“${org.name}” will switch to standard use, with no end date. You can put it back on a trial from «Edit».`,
+            `“${org.name}” will switch to standard use, with no end date. You can put it back on a trial from “Edit”.`,
           ),
           action: () => void changePlan(org, 'STANDARD'),
         }),
@@ -349,8 +349,8 @@ function PrivateDemo({s}: {s: StudioPageState}) {
         <strong>{L('Περιβάλλον πρακτικής με δοκιμαστικά δεδομένα', 'Practice environment with sample data')}</strong>
         <small>
           {L(
-            'Ξεχωριστό Demo νοσοκομείο μόνο για εσάς: ό,τι κάνετε μένει, χωρίς να αναμιγνύεται με τα πραγματικά νοσοκομεία. Μέσα, στο header αλλάζετε ρόλο ή τμήμα.',
-            'A separate Demo hospital for you only: everything you do stays, without mixing with real hospitals. Inside, change role or department in the header.',
+            'Ξεχωριστό Demo νοσοκομείο μόνο για εσάς: ό,τι κάνετε μένει, χωρίς να αναμιγνύεται με τα πραγματικά νοσοκομεία. Μέσα, στην πάνω μπάρα αλλάζετε ρόλο ή τμήμα.',
+            'A separate Demo hospital for you only: everything you do stays, without mixing with real hospitals. Inside, change role or department in the top bar.',
           )}
         </small>
       </div>

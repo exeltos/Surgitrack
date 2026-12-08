@@ -190,7 +190,7 @@ export default function SterilizerTests({equipment = 'sterilizers'}: {equipment?
                   {attention
                     ? L(
                         'Ξανανοίγει από τη γραμμή «{0}» πάνω από τη λίστα.',
-                        'Open it again from «{0}» above the list.',
+                        'Open it again from “{0}” above the list.',
                       ).replace('{0}', title)
                     : ''}
                 </span>

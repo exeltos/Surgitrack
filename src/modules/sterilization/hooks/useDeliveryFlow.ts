@@ -167,7 +167,7 @@ export function useDeliveryFlow(
       setDeliveryScanFeedback({
         type: 'ERROR',
         message: tr(
-          '{0} ανήκει στο {1}. Η τρέχουσα παράδοση αφορά το {2}. Ολοκλήρωσε πρώτα αυτή την παράδοση.',
+          '{0} ανήκει στο {1}. Η τρέχουσα παράδοση αφορά το {2}. Ολοκληρώστε πρώτα αυτή την παράδοση.',
           barcode,
           eligible.department ? trData(eligible.department) : tr('χωρίς τμήμα'),
           trData(deliveryBatchDepartment),
@@ -205,7 +205,7 @@ export function useDeliveryFlow(
       setDeliveryScanFeedback({
         type: 'WARN',
         message: tr(
-          'Η τρέχουσα παράδοση αφορά το {0}. Μπορείς να επιλέξεις όσα αντικείμενα θέλεις από το ίδιο τμήμα· για {1} ξεκίνησε ξεχωριστή παράδοση.',
+          'Η τρέχουσα παράδοση αφορά το {0}. Μπορείτε να επιλέξετε όσα αντικείμενα θέλετε από το ίδιο τμήμα· για {1} ξεκινήστε ξεχωριστή παράδοση.',
           trData(deliveryBatchDepartment),
           trData(item.department),
         ),

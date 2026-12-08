@@ -101,12 +101,12 @@ export default function RatingsTab({s}: {s: StudioPageState}) {
               <button
                 type="button"
                 className={summary.newRequests ? 'attention' : ''}
-                title={L('Αγορά ή παράταση · Demo αξιολόγησης', 'Purchase or more time · Evaluation Demos')}
+                title={L('Αγορά ή παράταση · Demo αξιολόγησης', 'Purchase or more time · Evaluation demos')}
                 onClick={() => selectTab('DEMOS')}
               >
                 <span>{L('Νέα αιτήματα', 'New requests')}</span>
                 <strong>{summary.newRequests}</strong>
-                <small>{L('Αγορά ή παράταση · Demo αξιολόγησης', 'Purchase or more time · Evaluation Demos')}</small>
+                <small>{L('Αγορά ή παράταση · Demo αξιολόγησης', 'Purchase or more time · Evaluation demos')}</small>
               </button>
             </div>
           )}

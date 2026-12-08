@@ -127,7 +127,7 @@ export default function EquipmentDetails({
       L('Έναρξη', 'Start'),
       L('Λήξη', 'End'),
       L('Κύκλος', 'Cycle'),
-      L('Πρόγραμμα', 'Program'),
+      L('Πρόγραμμα', 'Programme'),
       L('Αποτέλεσμα', 'Result'),
       L('Μέγ. θερμοκρασία (°C)', 'Max temperature (°C)'),
       L('Μέγ. πίεση (bar)', 'Max pressure (bar)'),
@@ -509,7 +509,7 @@ export default function EquipmentDetails({
                           onSort={cycles.toggle}
                         />
                         <SortTh
-                          label={L('Πρόγραμμα', 'Program')}
+                          label={L('Πρόγραμμα', 'Programme')}
                           sortKey="program"
                           sort={cycles.sort}
                           onSort={cycles.toggle}
@@ -552,7 +552,7 @@ export default function EquipmentDetails({
                         <tr key={r.id}>
                           <td>{when(r.startedAt || r.createdAt)}</td>
                           <td className="mono">{r.cycleNumber}</td>
-                          <td data-label={L('Πρόγραμμα', 'Program')}>{r.program || '—'}</td>
+                          <td data-label={L('Πρόγραμμα', 'Programme')}>{r.program || '—'}</td>
                           <td>
                             <span className={`device-result ${r.result.toLowerCase()}`}>
                               {resultLabel(L, r.result)}

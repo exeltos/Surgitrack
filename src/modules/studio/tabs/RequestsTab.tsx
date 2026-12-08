@@ -122,7 +122,7 @@ export default function RequestsTab({s}: {s: StudioPageState}) {
           <span>
             {L(
               'Τα αιτήματα από το «Ζητήστε παρουσίαση» της πρώτης σελίδας εμφανίζονται εδώ και έρχονται και με email.',
-              'Requests from «Request a demo» on the first page show here and also arrive by email.',
+              'Requests from “Request a demo” on the first page show here and also arrive by email.',
             )}
           </span>
         </div>

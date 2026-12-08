@@ -31,7 +31,7 @@ import {isReceivable} from '../../core/purchaseReceipt';
 import {useConfirm} from '../../components/ui/useConfirm';
 import {pieces} from './pieces';
 import {purchaseOrderHtml, replacementListHtml} from './replacementPrint';
-import {tr, trData} from '../../i18n';
+import {tr, trData, quoted} from '../../i18n';
 import QuickFilters from '../../components/ui/QuickFilters';
 
 type Tab = 'ITEMS' | 'ORDERS';
@@ -190,7 +190,7 @@ export default function ReplacementsPage({
     reason && tr(REASON_LABEL[reason as ReplacementReason]),
     stock && tr(stock === 'YES' ? 'Υπάρχει στο απόθεμα' : 'Δεν υπάρχει στο απόθεμα'),
     department && trData(department),
-    q && `«${query.trim()}»`,
+    q && quoted(query.trim()),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -392,7 +392,7 @@ export default function ReplacementsPage({
                   </AppButton>
                 )}
                 <button type="button" className="replacements-clear" onClick={() => setSelected(new Set())}>
-                  <X size={14} /> {tr('Καθαρισμός επιλογής')}
+                  <X size={14} /> {tr('Εκκαθάριση επιλογής')}
                 </button>
               </div>
             )}
@@ -635,9 +635,9 @@ export default function ReplacementsPage({
           onClose={() => setOrdering(null)}
           onSave={(lines, details) =>
             ask({
-              title: tr('Καταχώρηση παραγγελίας;'),
+              title: tr('Καταχώριση παραγγελίας;'),
               message: tr('{0} είδη, {1}.', lines.length, pieces(lines.reduce((sum, line) => sum + line.quantity, 0))),
-              confirmLabel: tr('Καταχώρηση'),
+              confirmLabel: tr('Καταχώριση'),
               onConfirm: () => {
                 const number = store.createPurchaseOrder(lines, details);
                 setOrdering(null);

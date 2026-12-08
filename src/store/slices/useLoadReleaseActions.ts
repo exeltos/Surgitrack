@@ -14,7 +14,7 @@ import {workflowStageState} from '../../core/workflow';
 import {savedTogether} from '../../data/cloud/useAppRecordSync';
 import {useLibraries} from '../../core/LibraryStore';
 import {itemTestsState} from '../../core/equipmentTests';
-import {tr} from '../../i18n';
+import {tr, quoted} from '../../i18n';
 import type {useSurgiSession} from './useSurgiSession';
 import type {useSurgiRecords} from './useSurgiRecords';
 import type {useSurgiHelpers} from './useSurgiHelpers';
@@ -53,7 +53,7 @@ export function useLoadReleaseActions(
   // A load in a notice: its sterilizer and cycle, not its id (see loadLabel).
   const named = (loadId: string) => {
     const load = processLoads.find(item => item.id === loadId);
-    return load ? `«${loadLabel(load)}»` : loadId;
+    return load ? quoted(loadLabel(load)) : loadId;
   };
 
   const releaseProcessLoad = (loadId: string, payload: ReleaseProcessLoadPayload) => {

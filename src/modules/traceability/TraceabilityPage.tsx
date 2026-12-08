@@ -228,8 +228,8 @@ export default function TraceabilityPage() {
                   onChange={e => setQ(e.target.value)}
                   onKeyDown={suggest.onKeyDown}
                   onBlur={() => needle && commit(q)}
-                  placeholder={tr('Barcode (S..., T...) ή όνομα Σετ/εργαλείου')}
-                  aria-label={tr('Barcode (S..., T...) ή όνομα Σετ/εργαλείου')}
+                  placeholder={tr('Barcode (S…, T…) ή όνομα Σετ/εργαλείου')}
+                  aria-label={tr('Barcode (S…, T…) ή όνομα Σετ/εργαλείου')}
                 />
               </div>
               <button className="asset-filter-toggle" type="submit">

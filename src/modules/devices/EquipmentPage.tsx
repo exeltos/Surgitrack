@@ -371,8 +371,8 @@ export default function EquipmentPage() {
     <div className="devices-page equipment-page">
       {!opened && (
         <PageHeader
-          eyebrow={L('Κεντρική Αποστείρωση', 'Central sterile services')}
-          title={L('Κλίβανοι & Συσκευές', 'Sterilizers & Devices')}
+          eyebrow={L('Κεντρική Αποστείρωση', 'Central Sterile Services')}
+          title={L('Κλίβανοι & Συσκευές', 'Sterilizers & devices')}
           description={
             rows.length === 0
               ? L('Δεν έχουν οριστεί κλίβανοι ή συσκευές.', 'No sterilizers or devices are set.')

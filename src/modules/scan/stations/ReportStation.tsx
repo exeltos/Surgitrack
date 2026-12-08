@@ -52,7 +52,7 @@ export default function ReportStation({onStations}: {onStations: () => void}) {
   const stages = [
     {label: tr('Αναμονή παραλαβής'), count: s.incoming.length},
     {label: trc('stage', 'Καθαρισμός'), count: s.washing.length},
-    {label: tr('Σύνθεση'), count: s.preparation.length},
+    {label: trc('stage', 'Σύνθεση'), count: s.preparation.length},
     {label: tr('Συσκευασία'), count: s.packaging.length},
     {label: tr('Για φόρτωση'), count: s.processing.length},
     {label: tr('Στον κλίβανο'), count: s.inSterilizer.length},

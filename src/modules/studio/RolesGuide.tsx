@@ -14,7 +14,7 @@ type Row = {
 const rows: Row[] = [
   {
     icon: <Crown size={18} />,
-    name: {el: 'Owner πλατφόρμας', en: 'Platform owner'},
+    name: {el: 'Διαχειριστής πλατφόρμας', en: 'Platform owner'},
     who: {
       el: 'Ο ιδιοκτήτης του SurgiTrack. Δεν ανήκει σε νοσοκομείο.',
       en: 'The owner of SurgiTrack. Belongs to no hospital.',
@@ -29,7 +29,7 @@ const rows: Row[] = [
     icon: <Building2 size={18} />,
     name: hospitalRoleNames.ADMIN,
     who: {
-      el: 'Τον δημιουργεί ο Owner. Δεν ανήκει σε τμήμα.',
+      el: 'Τον δημιουργεί ο διαχειριστής πλατφόρμας. Δεν ανήκει σε τμήμα.',
       en: 'Created by the owner. Belongs to no department.',
     },
     sees: {
@@ -38,7 +38,7 @@ const rows: Row[] = [
     },
     does: {
       el: 'Τμήματα, σύνδεσμος εγγραφής, έγκριση χρηστών, ρόλοι, ορισμός Προϊσταμένου Αποστείρωσης, barcode, ρυθμίσεις. Δεν βλέπει άλλα νοσοκομεία.',
-      en: 'Departments, signup link, user approval, roles, naming the sterilization supervisor, barcodes, settings. Never sees other hospitals.',
+      en: 'Departments, signup link, user approval, roles, naming the Sterilization supervisor, barcodes, settings. Never sees other hospitals.',
     },
   },
   {
@@ -46,15 +46,15 @@ const rows: Row[] = [
     name: hospitalRoleNames.STERILIZATION_SUPERVISOR,
     who: {
       el: 'Χρήστης της Αποστείρωσης που ορίζει ο Διαχειριστής.',
-      en: 'A sterilization user named by the hospital administrator.',
+      en: 'A Sterilization user named by the hospital administrator.',
     },
     sees: {
       el: 'Επισκόπηση νοσοκομείου, Αποστείρωση, Εργαλεία, Σετ, Απόθεμα, Αναφορές, Ιστορικό.',
-      en: 'Hospital overview, sterilization, instruments, Sets, stock, reports, history.',
+      en: 'Hospital overview, Sterilization, instruments, Sets, Stock, reports, history.',
     },
     does: {
       el: 'Ό,τι ο Χρήστης Αποστείρωσης, και επιπλέον καταχωρεί εργαλεία και Σετ, εκδίδει barcode, αλλάζει τη σύνθεση των Σετ και διαχειρίζεται το Service.',
-      en: 'Everything a sterilization user does, plus registering instruments and Sets, issuing barcodes, changing Set composition and handling service.',
+      en: 'Everything a Sterilization user does, plus registering instruments and Sets, issuing barcodes, changing Set contents and handling Service.',
     },
   },
   {
@@ -63,11 +63,11 @@ const rows: Row[] = [
     who: {el: 'Υπάλληλος της Αποστείρωσης.', en: 'Sterilization staff.'},
     sees: {
       el: 'Αποστείρωση, Εργαλεία, Σετ, Απόθεμα, Αναφορές, Ιστορικό όλου του νοσοκομείου.',
-      en: 'Sterilization, instruments, Sets, stock, reports and history of the whole hospital.',
+      en: 'Sterilization, instruments, Sets, Stock, reports and history of the whole hospital.',
     },
     does: {
       el: 'Παραλαβή, πλύσιμο, σύνθεση, κλίβανος, παράδοση και αναφορές προβλημάτων.',
-      en: 'Receipt, washing, assembly, sterilization, delivery and problem reports.',
+      en: 'Receipt, cleaning, assembly, sterilization, delivery and problem reports.',
     },
   },
   {
@@ -75,7 +75,7 @@ const rows: Row[] = [
     name: hospitalRoleNames.DEPARTMENT,
     who: {
       el: 'Υπάλληλος ενός τμήματος (π.χ. Χειρουργείο). Προϊστάμενος και απλός χρήστης έχουν τα ίδια.',
-      en: 'Staff of one department (e.g. operating theatre). Supervisor and staff have the same access.',
+      en: 'Staff of one department (e.g. operating theatre). A supervisor and other staff have the same access.',
     },
     sees: {
       el: 'Μόνο τα Σετ και τα εργαλεία του τμήματός του, τις εκκρεμότητες και το ιστορικό του.',
@@ -94,7 +94,7 @@ const rows: Row[] = [
       en: 'Anyone who needs to look without changing anything: management, quality office, auditor, inspector.',
     },
     sees: {
-      el: 'Όλο το νοσοκομείο: Επισκόπηση, Εργαλεία, Σετ, Απόθεμα, Εκκρεμότητες, Αναφορές, Ιστορικό, Ιχνηλασιμότητα.',
+      el: 'Όλο το νοσοκομείο: Επισκόπηση, Εργαλεία, Σετ, Απόθεμα, Εκκρεμότητες, Αναφορές, Ιστορικό, Ιχνηλάτηση.',
       en: 'The whole hospital: Overview, Instruments, Sets, Stock, Issues, Reports, History, Traceability.',
     },
     does: {
@@ -119,7 +119,7 @@ export default function RolesGuide({owner = false}: {owner?: boolean}) {
         <p>
           {lang === 'el'
             ? 'Για όποιον εγκρίνει χρήστες: το προσωπικό της Αποστείρωσης παίρνει ρόλο Αποστείρωσης, όχι Τμήματος· ένας χρήστης Τμήματος βλέπει μόνο τα Σετ του δικού του τμήματος.'
-            : "For whoever approves users: Sterilization staff get the Sterilization role, not Department; a Department user sees only their own department's Sets."}
+            : "For whoever approves users: Sterilization staff get the Sterilization user role, not Department; a Department user sees only their own department's Sets."}
         </p>
       </header>
       <div className="roles-guide-table">
@@ -130,7 +130,7 @@ export default function RolesGuide({owner = false}: {owner?: boolean}) {
           <span>{lang === 'el' ? 'Τι κάνει' : 'Does'}</span>
         </div>
         {rows
-          .filter(row => owner || row.name.el !== 'Owner πλατφόρμας')
+          .filter(row => owner || row.name.el !== 'Διαχειριστής πλατφόρμας')
           .map(row => (
             <div className="roles-guide-row" key={row.name.el}>
               <b>

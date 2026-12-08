@@ -39,7 +39,7 @@ const round: Round = {
 };
 
 describe('TraceFlow', () => {
-  it('shows a round as its stages in order: receipt, sterilizer, release, delivery, patient', () => {
+  it('shows a round as its stages in order: receipt, loading, release, delivery, patient', () => {
     const onPatient = vi.fn();
     const onLoad = vi.fn();
     render(<TraceFlow rounds={[round]} undone={new Set()} onPatient={onPatient} onLoad={onLoad} />);
@@ -49,7 +49,7 @@ describe('TraceFlow', () => {
       'Παραλαβή',
       'Καθαρισμός',
       'Σύνθεση',
-      'Κλίβανος',
+      'Φόρτωση',
       'Αποδέσμευση',
       'Παράδοση',
       'Ασθενής',
@@ -75,7 +75,7 @@ describe('TraceFlow', () => {
       key: 'r2',
       moves: [
         move('a', 'ΑΝΑΚΛΗΣΗ φορτίου 2026-0927', '13/11/2026 10:00', {patientCode: 'PT-1'}),
-        move('b', 'Μεταφορά εργαλείου σε Set', '13/11/2026 11:00', {from: 'Set S000321', to: 'Set S000341'}),
+        move('b', 'Μεταφορά εργαλείου σε Σετ', '13/11/2026 11:00', {from: 'Set S000321', to: 'Set S000341'}),
         move('c', 'Καταμέτρηση εργαλείων υπογεγραμμένη · 9/9', '14/11/2026 12:00', {patientCode: 'PT-2'}),
       ],
     };

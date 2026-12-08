@@ -102,7 +102,7 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
               )}
               <div className="cycle-clean-fields">
                 <label>
-                  {loadModal === 'WASHING' ? tr('Πλυντήριο / απολυμαντής') : tr('Κλίβανος')}
+                  {loadModal === 'WASHING' ? tr('Πλυντήριο-απολυμαντής') : tr('Κλίβανος')}
                   {equipmentList.length ? (
                     <select
                       value={loadEquipment}
@@ -388,8 +388,8 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
               >
                 {loadChemical === 'FAIL' ? <TriangleAlert size={16} /> : <CheckCircle2 size={16} />}{' '}
                 {loadModal === 'STERILIZATION' && !s.loadFromDevice && loadChemical !== 'FAIL'
-                  ? tr('Έναρξη κύκλου ·') + ' '
-                  : tr('Ολοκλήρωση φορτίου ·') + ' '}
+                  ? tr('Έναρξη κύκλου') + ' · '
+                  : tr('Ολοκλήρωση φορτίου') + ' · '}
                 {loadSelected.size}
               </button>
             </div>

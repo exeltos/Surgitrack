@@ -50,7 +50,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
       return refuse(tr('{0}: ανήκει σε άλλο τμήμα.', label));
     if (item.kind === 'TOOL' && item.asset.setId) {
       const parent = sets.find(set => set.id === item.asset.setId);
-      return refuse(tr('{0}: ανήκει στο Σετ {1} · σκανάρετε το Σετ.', label, parent?.barcode || ''));
+      return refuse(tr('{0}: ανήκει στο Σετ {1} · σαρώστε το Σετ.', label, parent?.barcode || ''));
     }
     if (item.asset.state !== 'IN_DEPARTMENT') return refuse(tr('{0}: δεν βρίσκεται στο τμήμα.', label));
     setFeedback({type: 'OK', message: label});
@@ -84,7 +84,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
     return (
       <ScanScreen
         title={tr('Αποστολή')}
-        subtitle={tr('Σκανάρετε το Σετ ή το εργαλείο που φεύγει για την Αποστείρωση.')}
+        subtitle={tr('Σαρώστε το Σετ ή το εργαλείο που φεύγει για την Αποστείρωση.')}
         backLabel={tr('Αρχική')}
         onBack={onStations}
       >

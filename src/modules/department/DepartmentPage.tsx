@@ -176,7 +176,7 @@ export default function DepartmentPage() {
         </div>
       )}
       {/* The search on the bar every list has, above the list. */}
-      <AssetFilterBar query={query} onQueryChange={setQuery} placeholder={tr('Ονομασία, κωδικός ή barcode...')} />
+      <AssetFilterBar query={query} onQueryChange={setQuery} placeholder={tr('Ονομασία, κωδικός ή barcode…')} />
       <section className="department-assets-panel">
         <div className="department-list-head" aria-hidden="true">
           <span />
@@ -307,7 +307,7 @@ export default function DepartmentPage() {
             <div className="department-empty">
               <ClipboardList size={28} />
               <strong>{tr('Δεν υπάρχουν εγγραφές με αυτά τα φίλτρα.')}</strong>
-              <span>{tr('Άλλαξε κατηγορία, κατάσταση ή αναζήτηση.')}</span>
+              <span>{tr('Αλλάξτε κατηγορία, κατάσταση ή αναζήτηση.')}</span>
             </div>
           )}
         </div>

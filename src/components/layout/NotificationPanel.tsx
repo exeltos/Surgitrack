@@ -170,7 +170,7 @@ export default function NotificationPanel({
           {expiryNotices.length > 0 && (
             <div className="notification-list">
               <span className="notification-group">
-                {lang === 'el' ? 'Λήξη αποστείρωσης' : 'Sterile expiry'} · {expiryNotices.length}
+                {lang === 'el' ? 'Λήξη αποστείρωσης' : 'Sterility expiry'} · {expiryNotices.length}
               </span>
               {expiryNotices.slice(0, 6).map(e => (
                 <button

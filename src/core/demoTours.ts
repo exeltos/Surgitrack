@@ -28,7 +28,7 @@ const TOURS: Tour[] = [
         title: t('Τι έρχεται από τα τμήματα', 'What comes back from the departments'),
         text: t(
           'Η καρτέλα «Παραλαβή» δείχνει τα Σετ και τα εργαλεία που έστειλαν τα τμήματα. Πατήστε την.',
-          'The «Receipt» tab shows the Sets and instruments the departments sent. Press it.',
+          'The “Receipt” tab shows the Sets and instruments the departments sent. Press it.',
         ),
         advance: 'click',
       },
@@ -36,14 +36,14 @@ const TOURS: Tour[] = [
         target: '[data-tour="ster-scan"]',
         title: t('Σάρωση barcode', 'Scan a barcode'),
         text: t(
-          'Με scanner ή πληκτρολογώντας το barcode, το Σετ ανοίγει κατευθείαν. Μπορείτε και να το επιλέξετε από τη λίστα.',
+          'Με σαρωτή ή πληκτρολογώντας το barcode, το Σετ ανοίγει κατευθείαν. Μπορείτε και να το επιλέξετε από τη λίστα.',
           'With a scanner or by typing the barcode, the Set opens at once. You can also pick it from the list.',
         ),
       },
       {
         target: ROW_ACTION,
-        title: t('Παραλαβή', 'Receive'),
-        text: t('Πατήστε «Παραλαβή» σε μια γραμμή.', 'Press «Receive» on a row.'),
+        title: t('Παραλαβή', 'Receipt'),
+        text: t('Πατήστε «Παραλαβή» σε μια γραμμή.', 'Press “Receipt” on a row.'),
         advance: 'click',
       },
       {
@@ -68,16 +68,16 @@ const TOURS: Tour[] = [
     stops: [
       {
         target: '[data-tour="queue-PREP"]',
-        title: t('Σύνθεση', 'Composition'),
+        title: t('Σύνθεση', 'Assembly'),
         text: t(
           'Μετά τον καθαρισμό, τα Σετ περιμένουν έλεγχο σύνθεσης. Πατήστε την καρτέλα «Σύνθεση».',
-          'After washing, Sets wait for their composition check. Press the «Composition» tab.',
+          'After washing, Sets wait for their contents check. Press the “Assembly” tab.',
         ),
         advance: 'click',
       },
       {
         target: ROW_ACTION,
-        title: t('Έλεγχος & Σύνθεση', 'Check & assemble'),
+        title: t('Έλεγχος & Σύνθεση', 'Inspection & assembly'),
         text: t('Ανοίξτε ένα Σετ.', 'Open a Set.'),
         advance: 'click',
       },
@@ -86,12 +86,12 @@ const TOURS: Tour[] = [
         title: t('Εργαλείο προς εργαλείο', 'Instrument by instrument'),
         text: t(
           'Τσεκάρετε όσα είναι εντάξει· για ένα που λείπει ή χάλασε, πατήστε «Αντιμετώπιση» (αντικατάσταση, Service, έλλειψη).',
-          'Tick the ones that are fine; for one missing or damaged, press «Handle» (replace, service, shortage).',
+          'Tick the ones that are fine; for one missing or damaged, press “Handle” (replace, Service, shortage).',
         ),
       },
       {
         target: '.prep-quality-section',
-        title: t('Έλεγχοι πριν τον κλιβανισμό', 'Checks before sterilizing'),
+        title: t('Έλεγχοι πριν από την αποστείρωση', 'Checks before sterilizing'),
         text: t(
           'Επιβεβαιώστε τους ελέγχους της ροής του νοσοκομείου σας.',
           'Confirm the checks of your hospital’s flow.',
@@ -99,7 +99,7 @@ const TOURS: Tour[] = [
       },
       {
         target: DIALOG_DONE,
-        title: t('Προς κλιβανισμό', 'On to sterilizing'),
+        title: t('Προς αποστείρωση', 'On to sterilization'),
         text: t('Πατήστε για να ολοκληρωθεί η προετοιμασία.', 'Press to complete the preparation.'),
         advance: 'click',
       },
@@ -111,8 +111,8 @@ const TOURS: Tour[] = [
     stops: [
       {
         target: '[data-tour="queue-PROCESS"]',
-        title: t('Φόρτωση κλιβάνου', 'Sterilizer load'),
-        text: t('Πατήστε την καρτέλα «Φόρτωση».', 'Press the «Load» tab.'),
+        title: t('Φόρτωση κλιβάνου', 'Loading'),
+        text: t('Πατήστε την καρτέλα «Φόρτωση».', 'Press the “Loading” tab.'),
         advance: 'click',
       },
       {
@@ -120,13 +120,13 @@ const TOURS: Tour[] = [
         title: t('Ένας κύκλος για όλα', 'One cycle for all'),
         text: t(
           'Επιλέξτε τα Σετ που μπαίνουν μαζί και πατήστε «Φόρτωση κλιβάνου».',
-          'Pick the Sets that go in together and press «Sterilizer load».',
+          'Pick the Sets that go in together and press “Sterilizer load”.',
         ),
         advance: 'click',
       },
       {
         target: '.load-modal .cycle-clean-fields',
-        title: t('Κλίβανος, κύκλος, πρόγραμμα', 'Sterilizer, cycle, program'),
+        title: t('Κλίβανος, κύκλος, πρόγραμμα', 'Sterilizer, cycle, programme'),
         text: t(
           'Ο κύκλος συνδέεται με κάθε Σετ: αργότερα ξέρετε σε ποιον κύκλο αποστειρώθηκε το καθένα.',
           'The cycle is linked to every Set: later you know which cycle each was sterilized in.',
@@ -149,7 +149,7 @@ const TOURS: Tour[] = [
         title: t('Στον κλίβανο', 'In the sterilizer'),
         text: t(
           'Εδώ φαίνεται κάθε φορτίο όσο τρέχει ο κύκλος του. Πατήστε την καρτέλα «Στον κλίβανο».',
-          'Every load shows here while its cycle runs. Press the «In the sterilizer» tab.',
+          'Every load shows here while its cycle runs. Press the “In the sterilizer” tab.',
         ),
         advance: 'click',
       },
@@ -158,7 +158,7 @@ const TOURS: Tour[] = [
         title: t('Τέλος κύκλου', 'End of cycle'),
         text: t(
           'Όταν τελειώσει ο κύκλος, πατήστε «Τέλος κύκλου»: το φορτίο περνά στην Αποδέσμευση.',
-          'When the cycle is over, press «End of cycle»: the load moves on to Release.',
+          'When the cycle is over, press “End of cycle”: the load moves on to Release.',
         ),
         advance: 'click',
       },
@@ -167,7 +167,7 @@ const TOURS: Tour[] = [
         title: t('Αποδέσμευση', 'Release'),
         text: t(
           'Το φορτίο περιμένει τώρα εδώ. Πατήστε την καρτέλα «Αποδέσμευση».',
-          'The load now waits here. Press the «Release» tab.',
+          'The load now waits here. Press the “Release” tab.',
         ),
         advance: 'click',
       },
@@ -195,13 +195,13 @@ const TOURS: Tour[] = [
       {
         target: '[data-tour="queue-READY"]',
         title: t('Έτοιμα για παράδοση', 'Ready to deliver'),
-        text: t('Πατήστε την καρτέλα «Παράδοση».', 'Press the «Delivery» tab.'),
+        text: t('Πατήστε την καρτέλα «Παράδοση».', 'Press the “Delivery” tab.'),
         advance: 'click',
       },
       {
         target: ROW_ACTION,
-        title: t('Παράδοση', 'Deliver'),
-        text: t('Πατήστε «Παράδοση» σε μια γραμμή.', 'Press «Deliver» on a row.'),
+        title: t('Παράδοση', 'Delivery'),
+        text: t('Πατήστε «Παράδοση» σε μια γραμμή.', 'Press “Delivery” on a row.'),
         advance: 'click',
       },
       {
@@ -276,7 +276,7 @@ const TOURS: Tour[] = [
         title: t('Με μια ματιά', 'At a glance'),
         text: t(
           'Πόσα Σετ είναι στο τμήμα, στην Αποστείρωση ή έτοιμα για παραλαβή.',
-          'How many Sets are in the department, in Sterilization or ready to collect.',
+          'How many Sets are in the department, in Sterilization or ready for pickup.',
         ),
       },
       {
@@ -284,7 +284,7 @@ const TOURS: Tour[] = [
         title: t('Τα Σετ σας', 'Your Sets'),
         text: t(
           'Κάθε Σετ με την κατάστασή του και τη λήξη αποστείρωσης. Πατήστε ένα για όλη την καρτέλα του.',
-          'Each Set with its state and sterile expiry. Press one for its whole record.',
+          'Each Set with its state and sterility expiry. Press one for its whole record.',
         ),
       },
     ],
@@ -313,7 +313,7 @@ const SCREEN_TITLES: Record<string, Text> = {
   sterilization: t('Αποστείρωση', 'Sterilization'),
   issues: t('Εκκρεμότητες', 'Issues'),
   expiry: t('Λήξεις', 'Expiries'),
-  sets: t('Σετ εργαλείων', 'Instrument Sets'),
+  sets: t('Σετ εργαλείων', 'Instrument sets'),
   tools: t('Εργαλεία', 'Instruments'),
   standalone_tools: t('Μεμονωμένα', 'Standalone'),
   stock: t('Απόθεμα εργαλείων', 'Instrument stock'),
@@ -321,7 +321,7 @@ const SCREEN_TITLES: Record<string, Text> = {
   traceability: t('Ιχνηλάτηση', 'Traceability'),
   reports: t('Αναφορές', 'Reports'),
   movements: t('Ιστορικό', 'History'),
-  department: t('Σετ & Εργαλεία τμήματος', 'Department Sets & Instruments'),
+  department: t('Σετ & Εργαλεία τμήματος', 'Department Sets & instruments'),
   hospital: t('Οργάνωση', 'Organization'),
   studio: t('SurgiTrack Studio', 'SurgiTrack Studio'),
 };

@@ -25,7 +25,9 @@ export default function IssueReportModal({s}: {s: SterilizationPageState}) {
       {issueTarget && (
         <div className="nested-modal-backdrop" onMouseDown={closeIssueReport}>
           <div className="tool-issue-card" onMouseDown={e => e.stopPropagation()}>
-            <span className="eyebrow">{issueTarget.kind === 'SET' ? tr('Αναφορά Σετ') : tr('Αναφορά εργαλείου')}</span>
+            <span className="eyebrow">
+              {issueTarget.kind === 'SET' ? tr('Αναφορά προβλήματος Σετ') : tr('Αναφορά προβλήματος εργαλείου')}
+            </span>
             <h3>
               {issueTarget.kind === 'SET'
                 ? `${sets.find(x => x.id === issueTarget.id)?.barcode || ''} · ${sets.find(x => x.id === issueTarget.id)?.name || ''}`
@@ -60,8 +62,8 @@ export default function IssueReportModal({s}: {s: SterilizationPageState}) {
                 onChange={e => setIssueNote(e.target.value)}
                 placeholder={
                   issueTarget.kind === 'SET'
-                    ? tr('Περιέγραψε το πρόβλημα που αφορά το Σετ…')
-                    : tr('Περιέγραψε τι διαπιστώθηκε στο εργαλείο…')
+                    ? tr('Περιγράψτε το πρόβλημα που αφορά το Σετ…')
+                    : tr('Περιγράψτε τι διαπιστώθηκε στο εργαλείο…')
                 }
               />
             </label>
@@ -116,7 +118,7 @@ export default function IssueReportModal({s}: {s: SterilizationPageState}) {
                 {tr('Ακύρωση')}
               </button>
               <button type="button" className="primary" onClick={saveIssueReport}>
-                <TriangleAlert size={15} /> {tr('Καταχώρηση αναφοράς')}
+                <TriangleAlert size={15} /> {tr('Καταχώριση αναφοράς')}
               </button>
             </div>
           </div>

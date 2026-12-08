@@ -19,8 +19,12 @@ describe('equipment changes', () => {
   it('tells a new item, a move between Sets and one out of use from the daily round', () => {
     expect(equipmentChangeOf('Δημιουργία φυσικού εργαλείου · μεμονωμένο σε χρήση')).toBe('NEW');
     expect(equipmentChangeOf('Δημιουργία Set · 12 εργαλεία')).toBe('NEW');
+    expect(equipmentChangeOf('Μεταφορά εργαλείου σε Σετ')).toBe('MOVE');
+    expect(equipmentChangeOf('Προσθήκη εργαλείου στη σύνθεση Σετ')).toBe('MOVE');
+    expect(equipmentChangeOf('Αφαίρεση εργαλείου από Σετ')).toBe('MOVE');
+    // New records say «Σετ»; records written before still say «Set».
+    expect(equipmentChangeOf('Δημιουργία Σετ · 12 εργαλεία')).toBe('NEW');
     expect(equipmentChangeOf('Μεταφορά εργαλείου σε Set')).toBe('MOVE');
-    expect(equipmentChangeOf('Προσθήκη εργαλείου στη σύνθεση Set')).toBe('MOVE');
     expect(equipmentChangeOf('Αφαίρεση εργαλείου από Set')).toBe('MOVE');
     expect(equipmentChangeOf('Αντικατάσταση στη σύνθεση από T2')).toBe('MOVE');
     expect(equipmentChangeOf('Αντικατάσταση εργαλείου T1')).toBe('MOVE');
@@ -36,11 +40,11 @@ describe('equipment changes', () => {
     const since = new Date(2026, 11, 1).getTime();
     const list = equipmentChanges(
       [
-        move('T1', '03/12/2026 10:00', 'Προσθήκη εργαλείου στη σύνθεση Set'),
-        move('T2', '03/12/2026 10:00', 'Προσθήκη εργαλείου στη σύνθεση Set'),
+        move('T1', '03/12/2026 10:00', 'Προσθήκη εργαλείου στη σύνθεση Σετ'),
+        move('T2', '03/12/2026 10:00', 'Προσθήκη εργαλείου στη σύνθεση Σετ'),
         move('T3', '04/12/2026 09:00', 'Δημιουργία φυσικού εργαλείου · μεμονωμένο σε χρήση', {from: '', to: 'ΜΕΘ'}),
         move('T4', '04/12/2026 09:30', 'Αποστολή προς αποστείρωση'),
-        move('T5', '20/11/2026 09:00', 'Μεταφορά εργαλείου σε Set'),
+        move('T5', '20/11/2026 09:00', 'Μεταφορά εργαλείου σε Σετ'),
       ],
       since,
     );

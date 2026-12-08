@@ -88,12 +88,12 @@ describe('Demo bar', () => {
     render(wrap('/overview', <DemoBar role="DEPARTMENT" onShowMe={onShowMe} />));
     await user.click(screen.getByRole('button', {name: /Πρώτα βήματα/}));
     // A step with a guided tour starts it; one without opens the screen with its Help.
-    await user.click((await screen.findAllByRole('button', {name: 'Δείξε μου'}))[0]);
+    await user.click((await screen.findAllByRole('button', {name: 'Δείξτε μου'}))[0]);
     expect(await screen.findByText('Με μια ματιά')).toBeInTheDocument();
     expect(onShowMe).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', {name: 'Τέλος ξενάγησης'}));
     await user.click(screen.getByRole('button', {name: /Πρώτα βήματα/}));
-    await user.click((await screen.findAllByRole('button', {name: 'Δείξε μου'}))[1]);
+    await user.click((await screen.findAllByRole('button', {name: 'Δείξτε μου'}))[1]);
     expect(onShowMe).toHaveBeenCalledWith('/department');
   });
 

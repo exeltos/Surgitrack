@@ -17,7 +17,7 @@ export const MODULES: Module[] = [
     title: {el: 'Τμήματα', en: 'Departments'},
     steps: ['department', 'dispatch', 'count', 'issue', 'history'],
   },
-  {key: 'traceability', title: {el: 'Ιχνηλασιμότητα', en: 'Traceability'}, steps: ['trace']},
+  {key: 'traceability', title: {el: 'Ιχνηλάτηση', en: 'Traceability'}, steps: ['trace']},
   {key: 'reports', title: {el: 'Αναφορές', en: 'Reports'}, steps: ['reports', 'overview']},
   {key: 'users', title: {el: 'Χρήστες', en: 'Users'}, steps: ['invite']},
 ];

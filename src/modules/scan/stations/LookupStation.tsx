@@ -89,7 +89,7 @@ export default function LookupStation({onStations}: {onStations: () => void}) {
   return (
     <ScanScreen
       title={tr('Αναζήτηση')}
-      subtitle={tr('Σκανάρετε ένα Σετ ή εργαλείο: πού είναι, τι έγινε.')}
+      subtitle={tr('Σαρώστε ένα Σετ ή εργαλείο: πού είναι, τι έγινε.')}
       backLabel={tr('Αρχική')}
       onBack={onStations}
     >

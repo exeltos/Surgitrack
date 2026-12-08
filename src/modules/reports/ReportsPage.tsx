@@ -711,7 +711,7 @@ export default function ReportsPage() {
                 <div className="reports-empty">
                   <FileText size={30} />
                   <strong>{tr('Δεν υπάρχουν αποτελέσματα')}</strong>
-                  <span>{tr('Άλλαξε τα φίλτρα ή επίλεξε διαφορετική αναφορά.')}</span>
+                  <span>{tr('Αλλάξτε τα φίλτρα ή επιλέξτε διαφορετική αναφορά.')}</span>
                 </div>
               )}
             </div>

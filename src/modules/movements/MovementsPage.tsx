@@ -12,7 +12,7 @@ import {useSurgi} from '../../store/SurgiStore';
 import {accountDiffers, useAccountNames} from './useAccountNames';
 import HistoryWindowNote from '../../components/ui/HistoryWindowNote';
 import type {Movement} from '../../types/domain';
-import {getI18nLang, tr, trData} from '../../i18n';
+import {getI18nLang, tr, trc, trData} from '../../i18n';
 import {MoreRows} from '../../components/ui/ProgressiveList';
 import {useProgressiveList} from '../../core/useProgressiveList';
 import {useRememberedState} from '../../core/listMemory';
@@ -113,7 +113,7 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
   // The kinds of movement in the list, in the order of the cycle.
   const kindOptions = useMemo(() => {
     const present = new Set(scopedMovements.map(m => movementKindOf(m.status)));
-    return MOVEMENT_KINDS.filter(k => present.has(k.key)).map(k => ({value: k.key, label: tr(k.label)}));
+    return MOVEMENT_KINDS.filter(k => present.has(k.key)).map(k => ({value: k.key, label: trc('stage', k.label)}));
   }, [scopedMovements]);
   // What the export contains: the filtered list, with the filters in use written under the title.
   const exportTable = (): ExportTable => {
@@ -122,7 +122,7 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
       kind && (kind === 'SET' ? tr('Σετ') : tr('Εργαλεία')),
       from && `${tr('Από')}: ${trData(from)}`,
       to && `${tr('Προς')}: ${trData(to)}`,
-      status && tr(MOVEMENT_KINDS.find(k => k.key === status)?.label || ''),
+      status && trc('stage', MOVEMENT_KINDS.find(k => k.key === status)?.label || ''),
       dateFrom && `${tr('Από')} ${dateFrom}`,
       dateTo && `${tr('Έως')} ${dateTo}`,
     ].filter(Boolean);
@@ -222,8 +222,8 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
           </div>
           <div className="movements-actions">
             {canClean && !cleaning && (
-              <button onClick={() => setCleaning(true)} title={tr('Μόνο για τον owner της πλατφόρμας')}>
-                <Eraser size={16} /> {tr('Καθαρισμός ιστορικού')}
+              <button onClick={() => setCleaning(true)} title={tr('Μόνο για τον διαχειριστή πλατφόρμας')}>
+                <Eraser size={16} /> {tr('Εκκαθάριση ιστορικού')}
               </button>
             )}
             <DownloadMenu
@@ -237,7 +237,7 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
         className="movement-filter-bar"
         query={q}
         onQueryChange={setQ}
-        placeholder={tr('Barcode, Σετ/εργαλείο, χρήστης ή κωδικός ασθενούς...')}
+        placeholder={tr('Barcode, Σετ/εργαλείο, χρήστης ή κωδικός ασθενούς…')}
         filters={[
           {
             key: 'kind',
@@ -290,9 +290,9 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
                   type="button"
                   className="asset-filter-toggle"
                   onClick={() => setCleaning(true)}
-                  title={tr('Μόνο για τον owner της πλατφόρμας')}
+                  title={tr('Μόνο για τον διαχειριστή πλατφόρμας')}
                 >
-                  <Eraser size={15} /> <span>{tr('Καθαρισμός ιστορικού')}</span>
+                  <Eraser size={15} /> <span>{tr('Εκκαθάριση ιστορικού')}</span>
                 </button>
               )}
               <DownloadMenu
@@ -304,10 +304,10 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
         }
       />
       {cleaning && (
-        <div className="movement-clean-bar" role="region" aria-label={tr('Καθαρισμός ιστορικού')}>
+        <div className="movement-clean-bar" role="region" aria-label={tr('Εκκαθάριση ιστορικού')}>
           <Eraser size={18} />
           <span>
-            <strong>{tr('Καθαρισμός ιστορικού')}</strong>
+            <strong>{tr('Εκκαθάριση ιστορικού')}</strong>
             <small>{tr('Επιλέξτε τις εγγραφές που θα διαγραφούν οριστικά · {0} επιλεγμένες', picked.size)}</small>
           </span>
           <button type="button" onClick={() => setPicked(new Set(filtered.map(m => m.id)))}>
@@ -452,7 +452,7 @@ export default function MovementsPage({embedded = false}: {embedded?: boolean}) 
                 {label: tr('Από'), value: <b>{trData(selected.from) || '—'}</b>},
                 {label: tr('Προς'), value: <b>{trData(selected.to) || '—'}</b>},
                 {
-                  label: tr('Καταχώρηση από'),
+                  label: tr('Καταχώριση από'),
                   value: (
                     <>
                       <b>{trData(selected.by)}</b>

@@ -34,7 +34,7 @@ describe('the day of a download', () => {
     expect(screen.getByText('Σήμερα')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Ημερομηνία για την κατάσταση της λήψης'), {target: {value: '2026-10-30'}});
     expect(screen.queryByText('Σήμερα')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', {name: 'Καθαρισμός ημερομηνίας'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Εκκαθάριση ημερομηνίας'}));
     expect(screen.getByText('Σήμερα')).toBeInTheDocument();
   });
 });

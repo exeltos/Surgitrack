@@ -147,7 +147,7 @@ export default function StockPage() {
           <AssetFilterBar
             query={q}
             onQueryChange={setQ}
-            placeholder={tr('Ονομασία, κωδικός, barcode ή serial...')}
+            placeholder={tr('Ονομασία, κωδικός, barcode ή σειριακός αριθμός…')}
             filters={[
               {
                 key: 'specialty',

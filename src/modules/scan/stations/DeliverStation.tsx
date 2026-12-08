@@ -68,7 +68,7 @@ export default function DeliverStation({onStations}: {onStations: () => void}) {
               s.completeDeliveryBatch();
             }}
           >
-            {tr('Ολοκλήρωση παράδοσης ·') + ' '}
+            {tr('Ολοκλήρωση παράδοσης') + ' · '}
             {items.length}
           </button>
         }
@@ -153,7 +153,7 @@ export default function DeliverStation({onStations}: {onStations: () => void}) {
       <ScanItemList
         items={items}
         onRemove={s.toggleDeliveryAsset}
-        empty={tr('Σκανάρετε τα αποδεσμευμένα Σετ και εργαλεία που φεύγουν για το τμήμα.')}
+        empty={tr('Σαρώστε τα αποδεσμευμένα Σετ και εργαλεία που φεύγουν για το τμήμα.')}
       />
     </ScanScreen>
   );

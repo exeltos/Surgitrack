@@ -63,7 +63,7 @@ export default function AssetManageModal({
               {
                 id: 'DEPARTMENT' as const,
                 icon: <Building2 size={18} />,
-                title: tool?.mode === 'STOCK' ? tr('Καταχώρηση σε τμήμα') : tr('Αλλαγή τμήματος'),
+                title: tool?.mode === 'STOCK' ? tr('Καταχώριση σε τμήμα') : tr('Αλλαγή τμήματος'),
                 hint: tr('Το εργαλείο ανήκει πλέον στο τμήμα που επιλέγετε.'),
               },
             ]
@@ -121,7 +121,7 @@ export default function AssetManageModal({
         {
           id: 'DEPARTMENT',
           icon: <Building2 size={18} />,
-          title: asset.department ? tr('Αλλαγή τμήματος') : tr('Καταχώρηση σε τμήμα'),
+          title: asset.department ? tr('Αλλαγή τμήματος') : tr('Καταχώριση σε τμήμα'),
           hint: tr('Το Σετ και τα εργαλεία του ανήκουν πλέον στο τμήμα που επιλέγετε.'),
         },
         {
@@ -274,7 +274,7 @@ export default function AssetManageModal({
                 type="search"
                 value={setQuery}
                 onChange={e => setSetQuery(e.target.value)}
-                placeholder={tr('Αναζήτηση Σετ με barcode, όνομα ή τμήμα...')}
+                placeholder={tr('Αναζήτηση Σετ με barcode, όνομα ή τμήμα…')}
               />
             </label>
             <div className="asset-manage-sets">
@@ -300,7 +300,7 @@ export default function AssetManageModal({
               <label>
                 <Building2 size={16} />
                 <select value={department} onChange={e => setDepartment(e.target.value)} aria-label={tr('Τμήμα')}>
-                  <option value="">{tr('Επιλέξτε τμήμα...')}</option>
+                  <option value="">{tr('Επιλέξτε τμήμα…')}</option>
                   {departments
                     .filter(d => d.active !== false)
                     .map(d => (
@@ -330,9 +330,9 @@ export default function AssetManageModal({
               rows={3}
               placeholder={
                 action === 'LOST'
-                  ? tr('Πού και πότε εντοπίστηκε η απώλεια...')
+                  ? tr('Πού και πότε εντοπίστηκε η απώλεια…')
                   : action === 'SERVICE'
-                    ? tr('Τι πρόβλημα έχει...')
+                    ? tr('Τι πρόβλημα έχει…')
                     : ''
               }
             />
@@ -341,7 +341,7 @@ export default function AssetManageModal({
         <footer>
           <AppButton onClick={onClose}>{tr('Ακύρωση')}</AppButton>
           <AppButton variant="primary" disabled={!ready || followsSet} onClick={confirm}>
-            {tr('Καταχώρηση')}
+            {tr('Καταχώριση')}
           </AppButton>
         </footer>
       </div>

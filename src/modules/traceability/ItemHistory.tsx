@@ -76,7 +76,7 @@ export default function ItemHistory({rounds, onPatient, onLoad, title = tr('Ισ
                   setTo('');
                 }}
               >
-                {tr('Καθαρισμός')}
+                {tr('Εκκαθάριση')}
               </button>
             )}
           </div>

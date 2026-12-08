@@ -101,7 +101,7 @@ export function SetReportModal({
           <div>
             <h2>{tr('Νέα αναφορά')}</h2>
             <p>
-              {set.barcode} {tr('· επίλεξε αν αφορά το Σετ ή εργαλεία της σύνθεσης.')}
+              {set.barcode} {tr('· επιλέξτε αν αφορά το Σετ ή εργαλεία της σύνθεσης.')}
             </p>
           </div>
         </header>
@@ -128,7 +128,7 @@ export function SetReportModal({
                 rows={2}
                 value={note}
                 onChange={e => setNote(e.target.value)}
-                placeholder={tr('Περιγραφή συμβάντος...')}
+                placeholder={tr('Περιγραφή συμβάντος…')}
               />
             </label>
             <ReportPhotoField photos={photos} onChange={setPhotos} />
@@ -162,7 +162,7 @@ export function SetReportModal({
             disabled={target === 'TOOLS' && !toolIds.length}
             onClick={() => onSubmit(target === 'TOOLS' ? toolIds : [], type, note, photos)}
           >
-            {tr('Καταχώρηση αναφοράς')}
+            {tr('Καταχώριση αναφοράς')}
           </AppButton>
         </footer>
       </div>
@@ -190,7 +190,7 @@ export function SetDuplicateDialog({
           <div>
             <h3>{tr('Αντίγραφο Σετ')}</h3>
             <p>
-              {tr('Τι θέλεις να αντιγραφεί από το') + ' '}
+              {tr('Τι θέλετε να αντιγραφεί από το') + ' '}
               {barcode};
             </p>
           </div>

@@ -177,7 +177,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                 <button
                   className="primary compact"
                   title={tr(
-                    'Γρήγορη φυσική παραλαβή · δήλωση εμφανής απόκλισης · προαιρετική καταμέτρηση βάσει πολιτικής.',
+                    'Γρήγορη φυσική παραλαβή · δήλωση εμφανούς απόκλισης · προαιρετική καταμέτρηση βάσει πολιτικής.',
                   )}
                   onClick={() => openReceiptBatch()}
                 >
@@ -216,7 +216,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
           )}
           {queue === 'PACKAGING' && (
             <span className="ster-hint">
-              {tr('Έλεγχος αποστειρωμένης συσκευασίας, σήμανσης και δείκτη πριν τον κύκλο.')}
+              {tr('Έλεγχος συσκευασίας αποστείρωσης, σήμανσης και δείκτη πριν τον κύκλο.')}
             </span>
           )}
           {queue === 'PROCESS' && processing.length > 0 && (
@@ -260,7 +260,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
       {queue === 'RELEASE' && recallCases.some(item => item.status === 'OPEN') && (
         <details className="released-loads" open>
           <summary>
-            {tr('Ενεργές ανακλήσεις ·') + ' '}
+            {tr('Ενεργές ανακλήσεις') + ' · '}
             {recallCases.filter(item => item.status === 'OPEN').length}
           </summary>
           <div>

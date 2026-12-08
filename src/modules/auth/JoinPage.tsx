@@ -292,7 +292,7 @@ export default function JoinPage({token, confirm = false}: {token: string; confi
                     <b>
                       {L(
                         `Στείλαμε email στο ${done.email}. Πατήστε «Επιβεβαίωση email» μέσα σε αυτό: μόνο τότε η αίτησή σας πηγαίνει για έγκριση. Δείτε και στα ανεπιθύμητα.`,
-                        `We sent an email to ${done.email}. Press «Confirm email» in it: only then does your request go for approval. Check your spam folder too.`,
+                        `We sent an email to ${done.email}. Press “Confirm email” in it: only then does your request go for approval. Check your spam folder too.`,
                       )}
                     </b>
                   </p>

@@ -449,7 +449,7 @@ export default function AssetWorkbenchSidebar({
                   onChange={e => setDraft(c => ({...c, multiUse: e.target.value === 'MANY'}))}
                 >
                   <option value="ONE">{tr('Μία')}</option>
-                  <option value="MANY">{tr('Πολλές (π.χ. clips) · ερώτηση στην αποστολή')}</option>
+                  <option value="MANY">{tr('Πολλές (π.χ. κλιπ) · ερώτηση στην αποστολή')}</option>
                 </select>
               </dd>
             </div>
@@ -458,7 +458,7 @@ export default function AssetWorkbenchSidebar({
             tool?.multiUse && (
               <div className="asset-usage-field">
                 <dt>{tr('Χρήσεις ανά χειρουργείο')}</dt>
-                <dd>{tr('Πολλές (π.χ. clips) · ερώτηση στην αποστολή')}</dd>
+                <dd>{tr('Πολλές (π.χ. κλιπ) · ερώτηση στην αποστολή')}</dd>
               </div>
             )
           ))}

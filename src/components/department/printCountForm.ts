@@ -1,6 +1,6 @@
 import type {PreparationRecord, SterilizationReleaseRecord} from '../../types/domain';
 import type {SurgicalCount} from '../../store/types';
-import {tr, trData} from '../../i18n';
+import {tr, trc, trData} from '../../i18n';
 import {formatExpiry, sterilizedOnOf} from '../../core/sterileExpiry';
 import {expirySymbolSvg, sterileSymbolSvg} from '../../core/sterileSymbols';
 import {code128Svg, openPrintWindow} from '../../modules/sterilization/printUtils';
@@ -48,7 +48,7 @@ export function countFormBody({asset, items, hospital, preparation, release, cou
   const partA = [
     meta(escapeHtml(tr('Τμήμα')), escapeHtml(trData(asset.department) || '—')),
     meta(
-      escapeHtml(tr('Σύνθεση')),
+      escapeHtml(trc('stage', 'Σύνθεση')),
       preparation ? `${escapeHtml(preparation.preparedByName)}<small>${escapeHtml(preparation.at)}</small>` : '—',
     ),
     meta(

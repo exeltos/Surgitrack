@@ -159,7 +159,7 @@ export default function ReleaseStation({onStations}: {onStations: () => void}) {
                 ? tr('Η μονάδα απαιτεί επιτυχή χημικό δείκτη.')
                 : s.releaseVerdict.reason === 'BIOLOGICAL_REQUIRED'
                   ? tr('Η μονάδα απαιτεί επιτυχή βιολογικό δείκτη.')
-                  : tr('Αρκεί ένας από τους δύο δείκτες: συμπλήρωσε τουλάχιστον έναν ως επιτυχή.')}
+                  : tr('Αρκεί ένας από τους δύο δείκτες: συμπληρώστε τουλάχιστον έναν ως επιτυχή.')}
         </p>
         <label className="scan-field">
           {tr('Παρατήρηση αποδέσμευσης')}
@@ -188,7 +188,7 @@ export default function ReleaseStation({onStations}: {onStations: () => void}) {
   return (
     <ScanScreen
       title={tr('Αποδέσμευση')}
-      subtitle={tr('Σκανάρετε ένα αντικείμενο του φορτίου ή επιλέξτε το φορτίο.')}
+      subtitle={tr('Σαρώστε ένα αντικείμενο του φορτίου ή επιλέξτε το φορτίο.')}
       backLabel={tr('Αρχική')}
       onBack={onStations}
     >

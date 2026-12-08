@@ -113,7 +113,7 @@ export default function SetContents({
         className="set-composition-filters"
         query={toolQuery}
         onQueryChange={setToolQuery}
-        placeholder={tr('Εργαλείο, κωδικός, barcode ή serial...')}
+        placeholder={tr('Εργαλείο, κωδικός, barcode ή σειριακός αριθμός…')}
         filters={[
           {
             key: 'specialty',
@@ -193,7 +193,9 @@ export default function SetContents({
                             </div>
                             <div className="set-tool-name">
                               <strong title={tool.name}>{tool.name}</strong>
-                              <small>{tool.serialNumber ? `S/N ${tool.serialNumber}` : tr('Χωρίς serial')}</small>
+                              <small>
+                                {tool.serialNumber ? `S/N ${tool.serialNumber}` : tr('Χωρίς σειριακό αριθμό')}
+                              </small>
                             </div>
                             <div className="set-tool-uses">
                               {(tool.maxUses || tool.wearCheck) && <span>{tr('Χρήσεις')}</span>}

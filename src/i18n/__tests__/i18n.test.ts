@@ -17,7 +17,9 @@ describe('i18n', () => {
 
   it('picks the context-specific meaning of an ambiguous word', () => {
     setI18nLang('en');
-    expect(tr('Καθαρισμός')).toBe('Clear');
+    expect(tr('Σύνθεση')).toBe('Contents');
+    expect(trc('stage', 'Σύνθεση')).toBe('Assembly');
+    expect(tr('Εκκαθάριση')).toBe('Clear');
     expect(trc('stage', 'Καθαρισμός')).toBe('Cleaning');
   });
 

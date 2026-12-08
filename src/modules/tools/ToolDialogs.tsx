@@ -49,7 +49,7 @@ export function ToolReportModal({
                 rows={3}
                 value={reportNote}
                 onChange={e => setReportNote(e.target.value)}
-                placeholder={tr('Περιγραφή συμβάντος...')}
+                placeholder={tr('Περιγραφή συμβάντος…')}
               />
             </label>
             <ReportPhotoField photos={reportPhotos} onChange={setReportPhotos} />
@@ -58,7 +58,7 @@ export function ToolReportModal({
         <footer>
           <AppButton onClick={onClose}>{tr('Ακύρωση')}</AppButton>
           <AppButton variant="primary" onClick={() => onSubmit(reportType, reportNote, reportPhotos)}>
-            {tr('Καταχώρηση αναφοράς')}
+            {tr('Καταχώριση αναφοράς')}
           </AppButton>
         </footer>
       </div>

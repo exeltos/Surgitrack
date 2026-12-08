@@ -381,7 +381,7 @@ export default function DemoBar({
                         showMe(step);
                       }}
                     >
-                      {L('Δείξε μου', 'Show me')}
+                      {L('Δείξτε μου', 'Show me')}
                     </button>
                   )}
                 </li>

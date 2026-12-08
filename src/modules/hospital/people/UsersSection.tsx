@@ -598,7 +598,7 @@ export default function UsersSection({s}: {s: PeopleState}) {
                     <small>
                       {L(
                         'Πατήστε «Προσθήκη χρήστη» για να προσθέσετε τον πρώτο.',
-                        'Press «Add user» to add the first one.',
+                        'Press “Add user” to add the first one.',
                       )}
                     </small>
                   )}

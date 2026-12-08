@@ -261,7 +261,7 @@ export function useAssetEditActions(
         assetKind: 'TOOL',
         from,
         to: `Set ${target.barcode}`,
-        status: 'Προσθήκη εργαλείου στη σύνθεση Set',
+        status: 'Προσθήκη εργαλείου στη σύνθεση Σετ',
         by: currentUser.name,
       });
     });

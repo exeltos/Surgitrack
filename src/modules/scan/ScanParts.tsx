@@ -282,7 +282,7 @@ export function DemoWaiting({items, onPick}: {items: DemoItem[]; onPick: (barcod
       <h2 className="scan-section">
         <FlaskConical size={16} /> {tr('Demo · σε αναμονή')} <span>{items.length}</span>
       </h2>
-      <p>{tr('Χωρίς ετικέτες: πατήστε ένα για να μπει σαν σκαναρισμένο.')}</p>
+      <p>{tr('Χωρίς ετικέτες: πατήστε ένα για να μπει σαν σαρωμένο.')}</p>
       <ul>
         {(all ? items : items.slice(0, DEMO_SHOWN)).map(item => (
           <li key={`${item.kind}:${item.id}`}>

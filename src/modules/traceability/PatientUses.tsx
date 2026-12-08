@@ -150,7 +150,7 @@ export default function PatientUses({
           <div className="ledger-empty">
             <Route size={28} />
             <strong>{tr('Δεν βρέθηκαν καταγραφές με κωδικό ασθενούς')}</strong>
-            <span>{tr('Άλλαξε τον κωδικό ή τις ημερομηνίες.')}</span>
+            <span>{tr('Αλλάξτε τον κωδικό ή τις ημερομηνίες.')}</span>
           </div>
         )}
       </section>

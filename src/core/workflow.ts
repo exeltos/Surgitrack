@@ -58,9 +58,9 @@ export const defaultSterilizationWorkflow: SterilizationWorkflowConfig = {
       locked: true,
       labelEl: 'Παραλαβή',
       labelEn: 'Receipt',
-      descriptionEl: 'Φυσική παραλαβή, αλυσίδα παράδοσης και δήλωση τυχόν εμφανής απόκλισης.',
+      descriptionEl: 'Φυσική παραλαβή, αλυσίδα φύλαξης και δήλωση τυχόν εμφανούς απόκλισης.',
       descriptionEn: 'Physical receipt, chain of custody and declaration of any visible deviation.',
-      checksEl: ['Ταυτοποίηση παραδίδοντα', 'Επιβεβαίωση εμφανής απόκλισης'],
+      checksEl: ['Ταυτοποίηση παραδίδοντα', 'Επιβεβαίωση εμφανούς απόκλισης'],
       checksEn: ['Sender identification', 'Visible deviation confirmation'],
     },
     {
@@ -85,9 +85,9 @@ export const defaultSterilizationWorkflow: SterilizationWorkflowConfig = {
       labelEl: 'Σύνθεση',
       labelEn: 'Assembly',
       descriptionEl: 'Έλεγχος εργαλείων, σύνθεση Σετ και διαχείριση αποκλίσεων.',
-      descriptionEn: 'Instrument inspection, set assembly and deviation management.',
+      descriptionEn: 'Instrument inspection, Set assembly and deviation management.',
       checksEl: ['Έλεγχος λειτουργικότητας', 'Επιβεβαίωση σύνθεσης'],
-      checksEn: ['Function check', 'Composition verification'],
+      checksEn: ['Function check', 'Set contents check'],
     },
     {
       id: 'PACKAGING',
@@ -95,8 +95,8 @@ export const defaultSterilizationWorkflow: SterilizationWorkflowConfig = {
       locked: false,
       labelEl: 'Συσκευασία',
       labelEn: 'Packaging',
-      descriptionEl: 'Έλεγχος περιέκτη / αποστειρωμένης συσκευασίας, σήμανσης και δείκτη.',
-      descriptionEn: 'Check container / sterile barrier, labelling and indicator.',
+      descriptionEl: 'Έλεγχος περιέκτη / συστήματος στείρου φραγμού, σήμανσης και δείκτη.',
+      descriptionEn: 'Check the container / sterile barrier system, labelling and indicator.',
       checksEl: [
         'Κατάλληλη και ακέραιη συσκευασία',
         'Σωστή σήμανση / ιχνηλασιμότητα',
@@ -111,7 +111,7 @@ export const defaultSterilizationWorkflow: SterilizationWorkflowConfig = {
       labelEl: 'Φόρτωση',
       labelEn: 'Loading',
       descriptionEl: 'Επιλογή κλιβάνου, φορτίου και προγράμματος· όλα τα Σετ και εργαλεία μπαίνουν μαζί σε έναν κύκλο.',
-      descriptionEn: 'Choose the sterilizer, load and program; all Sets and instruments go into one cycle together.',
+      descriptionEn: 'Choose the sterilizer, load and programme; all Sets and instruments go into one cycle together.',
       checksEl: ['Καταγραφή κύκλου'],
       checksEn: ['Cycle record'],
     },
@@ -171,7 +171,12 @@ const OLD_DEFAULT_LABELS: Partial<Record<WorkflowStageId, string[]>> = {
 const OLD_DESCRIPTIONS_EL = new Set([
   'Έλεγχος περιέκτη / sterile barrier, σήμανσης και δείκτη.',
   'Ταυτοποίηση παραλαμβάνοντα και ολοκλήρωση chain of custody.',
+  'Φυσική παραλαβή, αλυσίδα παράδοσης και δήλωση τυχόν εμφανής απόκλισης.',
+  'Έλεγχος περιέκτη / αποστειρωμένης συσκευασίας, σήμανσης και δείκτη.',
 ]);
+/** Checks still in an earlier default wording, with the current one. */
+const OLD_CHECKS_EL: Record<string, string> = {'Επιβεβαίωση εμφανής απόκλισης': 'Επιβεβαίωση εμφανούς απόκλισης'};
+const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 export const upgradeWorkflowLabels = (workflow: SterilizationWorkflowConfig): SterilizationWorkflowConfig => {
   const defaultOf = (stage: WorkflowStageConfig) =>
     defaultSterilizationWorkflow.stages.find(item => item.id === stage.id);
@@ -179,7 +184,24 @@ export const upgradeWorkflowLabels = (workflow: SterilizationWorkflowConfig): St
   // Load release is required: a saved workflow that left it off (or unlocked) gets it back on and locked.
   const releaseOff = (stage: WorkflowStageConfig) => stage.id === 'RELEASE' && (!stage.enabled || !stage.locked);
   const oldDescription = (stage: WorkflowStageConfig) => OLD_DESCRIPTIONS_EL.has(stage.descriptionEl);
-  if (!workflow.stages?.some(stage => oldLabel(stage) || releaseOff(stage) || oldDescription(stage))) return workflow;
+  const oldChecks = (stage: WorkflowStageConfig) => stage.checksEl?.some(check => check in OLD_CHECKS_EL);
+  // English of a description or of checks the hospital kept in the default Greek: the current default English.
+  const oldEnglish = (stage: WorkflowStageConfig) => {
+    const fresh = defaultOf(stage);
+    return (
+      !!fresh &&
+      ((stage.descriptionEl === fresh.descriptionEl && stage.descriptionEn !== fresh.descriptionEn) ||
+        (!!stage.checksEl &&
+          sameList(stage.checksEl, fresh.checksEl) &&
+          !sameList(stage.checksEn || [], fresh.checksEn)))
+    );
+  };
+  if (
+    !workflow.stages?.some(
+      stage => oldLabel(stage) || releaseOff(stage) || oldDescription(stage) || oldChecks(stage) || oldEnglish(stage),
+    )
+  )
+    return workflow;
   return {
     ...workflow,
     stages: workflow.stages.map(stage => {
@@ -198,7 +220,19 @@ export const upgradeWorkflowLabels = (workflow: SterilizationWorkflowConfig): St
           : stage;
       const upgraded = releaseOff(renamed) ? {...renamed, enabled: true, locked: true} : renamed;
       const current = defaultSterilizationWorkflow.stages.find(item => item.id === stage.id);
-      return oldDescription(stage) && current ? {...upgraded, descriptionEl: current.descriptionEl} : upgraded;
+      const described =
+        oldDescription(stage) && current
+          ? {...upgraded, descriptionEl: current.descriptionEl, descriptionEn: current.descriptionEn}
+          : upgraded;
+      const checked = oldChecks(described)
+        ? {...described, checksEl: described.checksEl.map(check => OLD_CHECKS_EL[check] ?? check)}
+        : described;
+      if (!current) return checked;
+      return {
+        ...checked,
+        ...(checked.descriptionEl === current.descriptionEl ? {descriptionEn: current.descriptionEn} : {}),
+        ...(checked.checksEl && sameList(checked.checksEl, current.checksEl) ? {checksEn: [...current.checksEn]} : {}),
+      };
     }),
   };
 };

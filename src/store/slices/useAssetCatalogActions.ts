@@ -154,7 +154,7 @@ export function useAssetCatalogActions(
         assetKind: 'TOOL',
         from,
         to: `Set ${target.barcode}`,
-        status: 'Μεταφορά εργαλείου σε Set',
+        status: 'Μεταφορά εργαλείου σε Σετ',
         by: currentUser.name,
       });
       notify(tr('{0} μετακινήθηκε στο {1}.', t.barcode, target.barcode));
@@ -197,8 +197,8 @@ export function useAssetCatalogActions(
         asset: `${t.barcode} · ${t.name}`,
         assetKind: 'TOOL',
         from,
-        to: sourceSet?.department || 'Εκτός Set',
-        status: 'Αφαίρεση εργαλείου από Set',
+        to: sourceSet?.department || 'Εκτός Σετ',
+        status: 'Αφαίρεση εργαλείου από Σετ',
         by: currentUser.name,
       });
       notify(tr('{0} αφαιρέθηκε από το Σετ.', t.barcode));
@@ -564,7 +564,7 @@ export function useAssetCatalogActions(
       assetKind: 'SET',
       from: 'Δημιουργία',
       to: inStock ? 'Απόθεμα Σετ' : department,
-      status: `Δημιουργία Set · ${p.toolIds.length} εργαλεία${inStock ? ' · αυτόματα ως ενιαίο Απόθεμα Σετ' : ''}`,
+      status: `Δημιουργία Σετ · ${p.toolIds.length} εργαλεία${inStock ? ' · αυτόματα ως ενιαίο Απόθεμα Σετ' : ''}`,
       by: currentUser.name,
     });
     notify(
@@ -708,8 +708,8 @@ export function useAssetCatalogActions(
     });
     notify(
       deleteTools
-        ? tr('Το Σετ και τα εργαλεία του διαγράφηκαν. Μπορείς να τα επαναφέρεις από τον Κάδο.')
-        : tr('Το Σετ διαγράφηκε και τα εργαλεία μεταφέρθηκαν στο Απόθεμα. Μπορείς να το επαναφέρεις από τον Κάδο.'),
+        ? tr('Το Σετ και τα εργαλεία του διαγράφηκαν. Μπορείτε να τα επαναφέρετε από τον Κάδο.')
+        : tr('Το Σετ διαγράφηκε και τα εργαλεία μεταφέρθηκαν στο Απόθεμα. Μπορείτε να το επαναφέρετε από τον Κάδο.'),
     );
   };
   const deleteTool = (id: string) => {
@@ -727,7 +727,7 @@ export function useAssetCatalogActions(
       status: 'Οριστική διαγραφή φυσικού εργαλείου',
       by: currentUser.name,
     });
-    notify(tr('{0}: το εργαλείο διαγράφηκε. Μπορείς να το επαναφέρεις από τον Κάδο.', src.barcode));
+    notify(tr('{0}: το εργαλείο διαγράφηκε. Μπορείτε να το επαναφέρετε από τον Κάδο.', src.barcode));
   };
   return {
     forgetMovements,

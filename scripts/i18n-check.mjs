@@ -52,6 +52,8 @@ for (let m; (m = trcRe.exec(all));) {
   // trc('stage', stage.label): every entry of that context is in use.
   else for (const key of keys) if (key.startsWith(`${m[1]}|`)) contextual.add(key);
 }
+// 'record|…': the English of a stored text, which trData looks up; in use while that Greek text is in the source.
+for (const key of keys) if (key.startsWith('record|') && all.includes(key.slice('record|'.length))) contextual.add(key);
 const unused = [...keys].filter(key => !all.includes(key) && !contextual.has(key));
 
 for (const [key, where] of missing) console.log(`missing English: ${where}  ${key}`);

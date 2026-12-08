@@ -38,7 +38,7 @@ const copy = {
     points: ['Χωρίς εγκατάσταση', 'Σάρωση από το κινητό', 'Πλήρες ιστορικό'],
     previewLabel: 'Παράδειγμα από την εφαρμογή',
     previewTitle: 'Αποστείρωση · σήμερα',
-    stages: ['Παραλαβή', 'Καθαρισμός', 'Σύνθεση', 'Κλίβανος', 'Αποδέσμευση', 'Παράδοση'],
+    stages: ['Παραλαβή', 'Καθαρισμός', 'Σύνθεση', 'Φόρτωση', 'Αποδέσμευση', 'Παράδοση'],
     rows: [
       {code: 'S000324', name: 'Νευροχειρουργικό βασικό', state: 'Στον κλίβανο', tone: 'info'},
       {code: 'S000332', name: 'Ορθοπεδικό γόνατος', state: 'Έτοιμο', tone: 'ok'},
@@ -61,7 +61,10 @@ const copy = {
         'Ο παραλήπτης υπογράφει με τον κωδικό του ή δείχνοντας το προσωπικό του QR, που αλλάζει κάθε 30 δευτερόλεπτα.',
       ],
       ['Λήξεις και ανακλήσεις', 'Υπενθύμιση πριν λήξει η αποστείρωση, και ανάκληση φορτίου με όλα όσα περιείχε.'],
-      ['Δοκιμές κλιβάνων και πλυντηρίων', 'Bowie-Dick, δοκιμή κενού, βιολογικοί δείκτες: ό,τι απέτυχε δεν φορτώνεται.'],
+      [
+        'Δοκιμές κλιβάνων και πλυντηρίων',
+        'Bowie-Dick, δοκιμή διαρροής κενού, βιολογικοί δείκτες: ό,τι απέτυχε δεν φορτώνεται.',
+      ],
       [
         'Ιχνηλάτηση και αναφορές',
         'Σε ποιον ασθενή χρησιμοποιήθηκε κάθε Σετ, ποιος το χειρίστηκε και πότε, σε εκτυπώσιμες αναφορές.',
@@ -70,7 +73,7 @@ const copy = {
     howTitle: 'Πώς δουλεύει',
     steps: [
       ['Καταγραφή', 'Τα Σετ και τα εργαλεία σας, με barcode το καθένα.'],
-      ['Σάρωση', 'Σε κάθε βήμα σκανάρετε· η εφαρμογή ξέρει το επόμενο.'],
+      ['Σάρωση', 'Σε κάθε βήμα σαρώνετε· η εφαρμογή ξέρει το επόμενο.'],
       ['Υπογραφή', 'Παράδοση και παραλαβή με επιβεβαίωση του προσώπου.'],
       ['Ιστορικό', 'Όλα καταγράφονται και βρίσκονται σε δευτερόλεπτα.'],
     ],
@@ -98,15 +101,15 @@ const copy = {
     points: ['Nothing to install', 'Scanning from the phone', 'Full history'],
     previewLabel: 'An example from the app',
     previewTitle: 'Sterilization · today',
-    stages: ['Receipt', 'Cleaning', 'Assembly', 'Sterilizer', 'Release', 'Delivery'],
+    stages: ['Receipt', 'Cleaning', 'Assembly', 'Loading', 'Release', 'Delivery'],
     rows: [
       {code: 'S000324', name: 'Neurosurgery basic', state: 'In the sterilizer', tone: 'info'},
       {code: 'S000332', name: 'Knee orthopaedic', state: 'Ready', tone: 'ok'},
-      {code: 'S000326', name: 'Caesarean section set', state: 'Expires in 3 days', tone: 'warn'},
+      {code: 'S000326', name: 'Caesarean section Set', state: 'Expires in 3 days', tone: 'warn'},
     ],
     featuresTitle: 'The whole path of an instrument, in one place',
     featuresLead:
-      'Sterilization software built with hospital Central Sterilization (CSSD) teams and operating theatres, for the work of the day.',
+      'Sterilization software built with hospital Central Sterile Services (CSSD) teams and operating theatres, for the work of the day.',
     features: [
       [
         'The whole sterilization cycle',
@@ -121,7 +124,10 @@ const copy = {
         'The recipient signs with their code, or by showing their personal QR, which changes every 30 seconds.',
       ],
       ['Expiry and recalls', 'A reminder before sterility expires, and a load recall with everything it held.'],
-      ['Sterilizer and washer tests', 'Bowie-Dick, vacuum test, biological indicators: what failed is not loaded.'],
+      [
+        'Sterilizer and washer tests',
+        'Bowie-Dick, vacuum leak test, biological indicators: what failed is not loaded.',
+      ],
       [
         'Traceability and reports',
         'Which patient each Set was used on, who handled it and when, in printable reports.',

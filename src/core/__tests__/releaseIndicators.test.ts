@@ -63,7 +63,7 @@ describe('stage descriptions in their old default wording', () => {
     };
     const upgraded = upgradeWorkflowLabels(saved);
     const description = (id: string) => upgraded.stages.find(stage => stage.id === id)?.descriptionEl;
-    expect(description('PACKAGING')).toBe('Έλεγχος περιέκτη / αποστειρωμένης συσκευασίας, σήμανσης και δείκτη.');
+    expect(description('PACKAGING')).toBe('Έλεγχος περιέκτη / συστήματος στείρου φραγμού, σήμανσης και δείκτη.');
     expect(description('DELIVERY')).toBe('Δική μας περιγραφή');
   });
 });

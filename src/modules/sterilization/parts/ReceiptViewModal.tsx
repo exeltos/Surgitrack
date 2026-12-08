@@ -22,7 +22,7 @@ export default function ReceiptViewModal({s}: {s: SterilizationPageState}) {
               </div>
               <div>
                 <span>
-                  {tr('ΚΑΡΤΕΛΑ ΠΑΡΑΛΑΒΗΣ ·') + ' '}
+                  {tr('ΚΑΡΤΕΛΑ ΠΑΡΑΛΑΒΗΣ') + ' · '}
                   {receiptView.id.toUpperCase()}
                 </span>
                 <h2>

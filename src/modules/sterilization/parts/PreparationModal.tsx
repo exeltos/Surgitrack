@@ -157,7 +157,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                       {' · '}
                     </>
                   )}
-                  {tr('Έλεγχος φυσικών εργαλείων μετά το πλύσιμο και πριν τον κλιβανισμό.')}
+                  {tr('Έλεγχος φυσικών εργαλείων μετά τον καθαρισμό και πριν από την αποστείρωση.')}
                   <SentBy barcode={prepDraft.asset.barcode} />
                 </p>
               </div>
@@ -184,7 +184,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                   <div className="prep-section-head">
                     <div>
                       <strong>{tr('Έλεγχος & προετοιμασία')}</strong>
-                      <span>{tr('Τεκμηρίωση πριν από συσκευασία και κλιβανισμό.')}</span>
+                      <span>{tr('Τεκμηρίωση πριν από τη συσκευασία και την αποστείρωση.')}</span>
                     </div>
                   </div>
                   <div className="prep-check-summary">
@@ -224,7 +224,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                     </div>
                   )}
                   <div className="prep-process-checks">
-                    <strong>{tr('Έλεγχοι πριν τον κλιβανισμό')}</strong>
+                    <strong>{tr('Έλεγχοι πριν από την αποστείρωση')}</strong>
                     {!stageEnabled('WASHING') && (
                       <label>
                         <input
@@ -626,7 +626,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                 disabled={!prepReadyForProcess}
                 onClick={() => moveToProcess(prepDraft.kind, prepDraft.asset.id)}
               >
-                <Flame size={16} /> {tr('Ολοκλήρωση · Προς κλιβανισμό')}
+                <Flame size={16} /> {tr('Ολοκλήρωση · Προς αποστείρωση')}
               </button>
             </div>
           </div>

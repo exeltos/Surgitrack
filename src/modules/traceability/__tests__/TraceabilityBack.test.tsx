@@ -3,7 +3,7 @@ import {describe, expect, it} from 'vitest';
 import {renderPage} from '../../../test/renderPage';
 import TraceabilityPage from '../TraceabilityPage';
 
-const field = () => screen.getByRole('searchbox', {name: 'Barcode (S..., T...) ή όνομα Σετ/εργαλείου'});
+const field = () => screen.getByRole('searchbox', {name: 'Barcode (S…, T…) ή όνομα Σετ/εργαλείου'});
 
 describe('Ιχνηλάτηση › Σετ / εργαλείο: the list beside the card', () => {
   it('opens a Set in the card beside the list, which stays with its search and tabs', async () => {

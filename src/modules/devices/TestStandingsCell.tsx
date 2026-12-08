@@ -5,7 +5,7 @@ import {useAppPreferences} from '../../core/AppPreferences';
 
 const SHORT: Record<EquipmentTestKind, {el: string; en: string}> = {
   BOWIE_DICK: {el: 'Bowie-Dick', en: 'Bowie-Dick'},
-  LEAK: {el: 'Διαρροή', en: 'Leak'},
+  LEAK: {el: 'Διαρροή', en: 'Leak test'},
   BIOLOGICAL: {el: 'Βιολογικός', en: 'Biological'},
   CLEANING: {el: 'Καθαρισμός', en: 'Cleaning'},
   PROTEIN: {el: 'Πρωτεΐνη', en: 'Protein'},

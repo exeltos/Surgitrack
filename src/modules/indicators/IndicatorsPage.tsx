@@ -214,9 +214,13 @@ export default function IndicatorsPage() {
 
   return (
     <div className="indicators">
-      <PageHeader eyebrow={L('Ανάλυση', 'Analysis')} title={L('Δείκτες', 'Indicators')} />
+      <PageHeader eyebrow={L('Ανάλυση', 'Analysis')} title={L('Δείκτες απόδοσης', 'Key performance indicators')} />
       <div className="ind-head">
-        <div className="name-check-tabs trace-tabs" role="tablist" aria-label={L('Δείκτες', 'Indicators')}>
+        <div
+          className="name-check-tabs trace-tabs"
+          role="tablist"
+          aria-label={L('Δείκτες απόδοσης', 'Key performance indicators')}
+        >
           {tabs.map(t => (
             <button
               key={t.id}

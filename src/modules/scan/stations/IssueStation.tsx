@@ -54,7 +54,7 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
     return (
       <ScanScreen title={tr('Αναφορά βλάβης')} backLabel={tr('Αρχική')} onBack={onStations}>
         <ScanDone
-          title={tr('Η αναφορά καταχωρήθηκε')}
+          title={tr('Η αναφορά καταχωρίστηκε')}
           text={done}
           again={tr('Νέα αναφορά')}
           onAgain={() => {
@@ -70,7 +70,7 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
     return (
       <ScanScreen
         title={tr('Αναφορά βλάβης')}
-        subtitle={tr('Σκανάρετε το εργαλείο ή το Σετ με το πρόβλημα.')}
+        subtitle={tr('Σαρώστε το εργαλείο ή το Σετ με το πρόβλημα.')}
         backLabel={tr('Αρχική')}
         onBack={onStations}
       >
@@ -113,13 +113,13 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
 
   return (
     <ScanScreen
-      title={kind === 'SET' ? tr('Αναφορά Σετ') : tr('Αναφορά εργαλείου')}
+      title={kind === 'SET' ? tr('Αναφορά προβλήματος Σετ') : tr('Αναφορά προβλήματος εργαλείου')}
       subtitle={`${asset.barcode} · ${asset.name}`}
       backLabel={tr('Σάρωση')}
       onBack={() => setFound(null)}
       footer={
         <button type="button" className="scan-primary" disabled={busy} onClick={save}>
-          <TriangleAlert size={18} /> {tr('Καταχώρηση αναφοράς')}
+          <TriangleAlert size={18} /> {tr('Καταχώριση αναφοράς')}
         </button>
       }
     >
@@ -158,8 +158,8 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
           onChange={e => setNote(e.target.value)}
           placeholder={
             kind === 'SET'
-              ? tr('Περιέγραψε το πρόβλημα που αφορά το Σετ…')
-              : tr('Περιέγραψε τι διαπιστώθηκε στο εργαλείο…')
+              ? tr('Περιγράψτε το πρόβλημα που αφορά το Σετ…')
+              : tr('Περιγράψτε τι διαπιστώθηκε στο εργαλείο…')
           }
         />
       </label>

@@ -65,7 +65,7 @@ export default function LibrariesTab({s}: {s: StudioPageState}) {
                 <Palette size={18} />
               </span>
               <div>
-                <b>{L('Χρωματικοί μάρτυρες', 'Color markers')}</b>
+                <b>{L('Χρωματικοί μάρτυρες', 'Colour markers')}</b>
                 <small>
                   {(libs.colorTapes || []).filter(t => t.active !== false).length} {L('σε χρήση', 'in use')}
                 </small>
@@ -101,7 +101,7 @@ export default function LibrariesTab({s}: {s: StudioPageState}) {
                 className="studio-library-bar"
                 query={query}
                 onQueryChange={setQuery}
-                placeholder={L('Αναζήτηση ονομασίας ή κωδικού...', 'Search name or code...')}
+                placeholder={L('Αναζήτηση ονομασίας ή κωδικού…', 'Search name or code…')}
               />
               <div className="studio-list-head">
                 <span>{L('Ονομασία', 'Name')}</span>

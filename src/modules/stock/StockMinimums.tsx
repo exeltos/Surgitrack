@@ -209,9 +209,9 @@ export default function StockMinimums() {
           onClose={() => setOrdering(null)}
           onSave={(lines, details) =>
             ask({
-              title: tr('Καταχώρηση παραγγελίας;'),
+              title: tr('Καταχώριση παραγγελίας;'),
               message: tr('{0} είδη, {1}.', lines.length, pieces(lines.reduce((sum, line) => sum + line.quantity, 0))),
-              confirmLabel: tr('Καταχώρηση'),
+              confirmLabel: tr('Καταχώριση'),
               onConfirm: () => {
                 const number = createPurchaseOrder(lines, details);
                 setOrdering(null);

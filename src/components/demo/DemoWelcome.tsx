@@ -25,7 +25,7 @@ export default function DemoWelcome({
       title: L('Ένα δικό σας Demo', 'A Demo of your own'),
       text: L(
         `Το «${hospitalName}» έχει δοκιμαστικά Σετ, εργαλεία και τμήματα. Δοκιμάστε ό,τι θέλετε· τίποτα δεν πειράζει κάτι πραγματικό.`,
-        `«${hospitalName}» has sample Sets, instruments and departments. Try anything; nothing touches real data.`,
+        `“${hospitalName}” has sample Sets, instruments and departments. Try anything; nothing touches real data.`,
       ),
     },
     {

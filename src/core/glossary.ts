@@ -114,8 +114,8 @@ const PHRASES: Array<[string, string]> = [
   ['Κοντέινερ', 'Containers'],
   ['Κλίβανος', 'Sterilizer'],
   ['Κλίβανος Ατμού', 'Steam Sterilizer'],
-  ['Πλυντήριο', 'Washer-Disinfector'],
-  ['Πλυντικό Απολυμαντικό', 'Washer-Disinfector'],
+  ['Πλυντήριο', 'Washer-disinfector'],
+  ['Πλυντικό Απολυμαντικό', 'Washer-disinfector'],
   ['Υπέρηχοι', 'Ultrasonic Cleaner'],
 ];
 

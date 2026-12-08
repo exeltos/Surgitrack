@@ -80,7 +80,7 @@ export default function SterileExpiryPage() {
         <AssetFilterBar
           query={q}
           onQueryChange={setQ}
-          placeholder={tr('Ονομασία ή barcode...')}
+          placeholder={tr('Ονομασία ή barcode…')}
           filters={
             own
               ? []
@@ -212,7 +212,7 @@ export default function SterileExpiryPage() {
         <p className="expiry-rest-note">
           {tr('Τα υπόλοιπα {0} είναι εντός ορίου.', all.length - shown.length)}{' '}
           <button type="button" className="expiry-rest-link" onClick={() => setView('ALL')}>
-            {tr('Δες όλα')}
+            {tr('Δείτε όλα')}
           </button>
         </p>
       )}

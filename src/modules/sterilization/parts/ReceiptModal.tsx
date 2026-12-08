@@ -165,9 +165,9 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                       <TriangleAlert size={16} />
                       <span>
                         {receiptDeviationRecorded
-                          ? tr('Η εμφανής απόκλιση έχει καταγραφεί. Μπορείς να ολοκληρώσεις την παραλαβή.')
+                          ? tr('Η εμφανής απόκλιση έχει καταγραφεί. Μπορείτε να ολοκληρώσετε την παραλαβή.')
                           : tr(
-                              'Απαιτείται καταγραφή: χρησιμοποίησε «Αναφορά Σετ» ή «Αναφορά» στο συγκεκριμένο εργαλείο.',
+                              'Απαιτείται καταγραφή: χρησιμοποιήστε «Αναφορά προβλήματος Σετ» ή «Αναφορά» στο συγκεκριμένο εργαλείο.',
                             )}
                       </span>
                     </div>
@@ -256,7 +256,7 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                             openIssueReport('SET', receiptDraft.asset.id, 'Αποστείρωση · κατά την παραλαβή')
                           }
                         >
-                          <TriangleAlert size={14} /> {tr('Αναφορά Σετ')}
+                          <TriangleAlert size={14} /> {tr('Αναφορά προβλήματος Σετ')}
                         </button>
                       </div>
                     </div>

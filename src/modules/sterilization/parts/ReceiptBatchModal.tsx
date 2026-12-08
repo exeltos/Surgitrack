@@ -63,7 +63,7 @@ export default function ReceiptBatchModal({s}: {s: SterilizationPageState}) {
               <div className="workflow-modal-title">
                 <h2>{tr('Μαζική παραλαβή')}</h2>
                 <p>
-                  {tr('Ταυτοποίησε τον παραδίδοντα μία φορά και σκάναρε διαδοχικά τα αντικείμενα του ίδιου τμήματος.')}
+                  {tr('Ταυτοποιήστε τον παραδίδοντα μία φορά και σαρώστε διαδοχικά τα αντικείμενα του ίδιου τμήματος.')}
                 </p>
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function ReceiptBatchModal({s}: {s: SterilizationPageState}) {
                 disabled={!receiptBatchAssets.length || !receiptBatchIdentityValid}
                 onClick={completeReceiptBatch}
               >
-                <UserRoundCheck size={16} /> {tr('Ολοκλήρωση παραλαβής ·') + ' '}
+                <UserRoundCheck size={16} /> {tr('Ολοκλήρωση παραλαβής') + ' · '}
                 {receiptBatchAssets.length}
               </button>
             </div>

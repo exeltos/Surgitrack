@@ -6,7 +6,7 @@ import type {SurgicalCount} from '../../store/types';
 import type {AssetKind} from '../../types/domain';
 import {formatExpiry, sterilizedOnOf} from '../../core/sterileExpiry';
 import {printCountForm} from './printCountForm';
-import {tr, trData} from '../../i18n';
+import {tr, trc, trData} from '../../i18n';
 import {askConfirm} from '../../components/ui/confirmService';
 import {scanPlaceholder, useAssetSuggest} from '../barcode/AssetSuggest';
 
@@ -113,7 +113,7 @@ export default function CountModal({
   const meta: Array<[React.ReactNode, React.ReactNode]> = [
     [tr('Τμήμα'), trData(asset.department) || '—'],
     [
-      tr('Σύνθεση'),
+      trc('stage', 'Σύνθεση'),
       preparation ? (
         <>
           {preparation.preparedByName}

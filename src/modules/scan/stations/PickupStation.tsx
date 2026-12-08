@@ -39,9 +39,9 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
     const label = `${item.asset.barcode} · ${item.asset.name}`;
     const refuse = (message: string) => setFeedback({type: 'ERROR', message});
     if (departmentOf(item, sets) !== currentUser.department) return refuse(tr('{0}: ανήκει σε άλλο τμήμα.', label));
-    if (item.kind === 'TOOL' && item.asset.setId) return refuse(tr('{0}: ανήκει σε Σετ · σκανάρετε το Σετ.', label));
+    if (item.kind === 'TOOL' && item.asset.setId) return refuse(tr('{0}: ανήκει σε Σετ · σαρώστε το Σετ.', label));
     if (item.asset.state !== 'READY_FOR_PICKUP') return refuse(tr('{0}: δεν είναι έτοιμο για παραλαβή.', label));
-    if (items.some(row => row.id === item.asset.id)) return refuse(tr('{0}: έχει ήδη σκαναριστεί.', label));
+    if (items.some(row => row.id === item.asset.id)) return refuse(tr('{0}: έχει ήδη σαρωθεί.', label));
     setItems(list => [...list, {...item.asset, kind: item.kind} as SterilizationRow]);
     setFeedback({type: 'OK', message: label});
   };
@@ -144,7 +144,7 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
   return (
     <ScanScreen
       title={tr('Παραλαβή από Αποστείρωση')}
-      subtitle={tr('Σκανάρετε τα αποστειρωμένα Σετ και εργαλεία που φτάνουν στο τμήμα.')}
+      subtitle={tr('Σαρώστε τα αποστειρωμένα Σετ και εργαλεία που φτάνουν στο τμήμα.')}
       backLabel={tr('Αρχική')}
       onBack={onStations}
       footer={
@@ -174,7 +174,7 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
       <ScanItemList
         items={items}
         onRemove={item => setItems(list => list.filter(row => row.id !== item.id))}
-        empty={tr('Σκανάρετε ό,τι είναι «Έτοιμο για παραλαβή» για το τμήμα σας.')}
+        empty={tr('Σαρώστε ό,τι είναι «Έτοιμο για παραλαβή» για το τμήμα σας.')}
       />
     </ScanScreen>
   );

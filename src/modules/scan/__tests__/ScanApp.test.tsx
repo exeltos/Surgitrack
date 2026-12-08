@@ -210,8 +210,8 @@ describe('ScanApp for a department', () => {
     typeBarcode('S000321');
     fireEvent.change(screen.getByLabelText('Τύπος αναφοράς'), {target: {value: 'Φθορά'}});
     fireEvent.click(within(screen.getByRole('region', {name: 'Εργαλεία με πρόβλημα'})).getAllByRole('checkbox')[0]);
-    fireEvent.click(screen.getByRole('button', {name: /Καταχώρηση αναφοράς/}));
-    expect(await screen.findByRole('heading', {name: 'Η αναφορά καταχωρήθηκε'})).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: /Καταχώριση αναφοράς/}));
+    expect(await screen.findByRole('heading', {name: 'Η αναφορά καταχωρίστηκε'})).toBeInTheDocument();
   });
 });
 
@@ -305,7 +305,7 @@ describe('ScanApp: a handover signed with the other person’s QR', () => {
     expect(screen.getByText('Σάρωση QR του άλλου προσώπου')).toBeInTheDocument();
     // A Set's barcode is not a signature.
     typeBarcode('S000321');
-    expect(await screen.findByText(/Σκανάρετε το QR από το κινητό του άλλου προσώπου/)).toBeInTheDocument();
+    expect(await screen.findByText(/Σαρώστε το QR από το κινητό του άλλου προσώπου/)).toBeInTheDocument();
     // The Demo person of Αίθουσα Τοκετών shows their QR.
     typeBarcode('SURGITRACK-PASS:DEMO:TK1042');
     expect(await screen.findByText('TK1042')).toBeInTheDocument();

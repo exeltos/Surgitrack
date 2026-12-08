@@ -173,7 +173,7 @@ export default function ToolsPage() {
         <AssetFilterBar
           query={q}
           onQueryChange={setQ}
-          placeholder={tr('Ονομασία, κωδικός, barcode, serial...')}
+          placeholder={tr('Ονομασία, κωδικός, barcode, σειριακός αριθμός…')}
           filters={[
             {
               key: 'department',

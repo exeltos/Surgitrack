@@ -384,7 +384,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                       type="search"
                       value={query}
                       onChange={e => setQuery(e.target.value)}
-                      placeholder={tr('Barcode, κωδικός ή ονομασία εργαλείου...')}
+                      placeholder={tr('Barcode, κωδικός ή ονομασία εργαλείου…')}
                     />
                   </div>
                   <div className="create-set-list-head">
@@ -439,7 +439,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                 onRemove={removePhoto}
                 title={kind === 'SET' ? tr('Φωτογραφίες νέου Σετ') : tr('Φωτογραφίες νέου εργαλείου')}
                 description={tr(
-                  'Μπορείς να κάνεις λήψη με την κάμερα ή upload πολλών φωτογραφιών πριν από την πρώτη αποθήκευση.',
+                  'Μπορείτε να τραβήξετε φωτογραφίες με την κάμερα ή να ανεβάσετε πολλές πριν από την πρώτη αποθήκευση.',
                 )}
               />
             )}
@@ -459,7 +459,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                     rows={9}
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
-                    placeholder={tr('Τεχνικές ή μόνιμες παρατηρήσεις...')}
+                    placeholder={tr('Τεχνικές ή μόνιμες παρατηρήσεις…')}
                   />
                 </div>
               </section>

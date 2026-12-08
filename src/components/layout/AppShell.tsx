@@ -78,16 +78,16 @@ const initialsOf = (name: string) => {
   return (first + last).toLocaleUpperCase('el');
 };
 const navEN: Record<string, string> = {
-  'Εξοπλισμός τμήματος': 'Department Equipment',
+  'Εξοπλισμός τμήματος': 'Department equipment',
   Αποστείρωση: 'Sterilization',
   Συσκευές: 'Devices',
   Αντικαταστάσεις: 'Replacements',
   Εργαλεία: 'Instruments',
-  'Σετ εργαλείων': 'Instrument Sets',
+  'Σετ εργαλείων': 'Instrument sets',
   'Μεμονωμένα εργαλεία': 'Standalone instruments',
   Αρχική: 'Home',
   Μεμονωμένα: 'Standalone',
-  'Απόθεμα εργαλείων': 'Instrument Stock',
+  'Απόθεμα εργαλείων': 'Instrument stock',
   Εκκρεμότητες: 'Issues',
   Αναφορές: 'Reports',
   Ιστορικό: 'History',
@@ -95,23 +95,23 @@ const navEN: Record<string, string> = {
   'SurgiTrack Studio': 'SurgiTrack Studio',
   Ιχνηλάτηση: 'Traceability',
   Χρήστες: 'Users',
-  'Demo αξιολόγησης': 'Evaluation Demos',
+  'Demo αξιολόγησης': 'Evaluation demos',
   Εισαγωγή: 'Import',
   Ειδοποιήσεις: 'Notices',
   Αξιολογήσεις: 'Ratings',
   Σφάλματα: 'Errors',
   Ασφάλεια: 'Security',
   Βιβλιοθήκες: 'Libraries',
-  'Ροή Αποστείρωσης': 'Sterilization Flow',
+  'Ροή Αποστείρωσης': 'Sterilization flow',
   'Ρόλοι & δικαιώματα': 'Roles & permissions',
   Ρυθμίσεις: 'Settings',
   Οργάνωση: 'Organization',
   Νοσοκομεία: 'Hospitals',
   Επισκόπηση: 'Overview',
   Λήξεις: 'Expiry',
-  'Κλίβανοι & Συσκευές': 'Sterilizers & Devices',
+  'Κλίβανοι & Συσκευές': 'Sterilizers & devices',
   'Όλα τα εργαλεία': 'All instruments',
-  Δείκτες: 'Indicators',
+  'Δείκτες απόδοσης': 'KPIs',
   'Αιτήματα παρουσίασης': 'Demo requests',
 };
 /** Pages the platform admin can use without having entered a hospital. */
@@ -490,8 +490,8 @@ export default function AppShell({
             <button
               className="icon-btn help-btn"
               onClick={() => setHelpOpen(true)}
-              title={lang === 'el' ? 'Κέντρο Βοήθειας & Πληροφοριών' : 'Help & Information Center'}
-              aria-label={lang === 'el' ? 'Κέντρο Βοήθειας & Πληροφοριών' : 'Help & Information Center'}
+              title={lang === 'el' ? 'Κέντρο Βοήθειας & Πληροφοριών' : 'Help & information centre'}
+              aria-label={lang === 'el' ? 'Κέντρο Βοήθειας & Πληροφοριών' : 'Help & information centre'}
             >
               <BookOpen size={18} />
             </button>
@@ -681,7 +681,7 @@ export default function AppShell({
           <div className="readonly-strip" role="status">
             <Eye size={15} />
             {lang === 'el'
-              ? 'Μόνο προβολή: βλέπεις όλα τα δεδομένα, αλλά δεν μπορείς να τα αλλάξεις.'
+              ? 'Μόνο προβολή: βλέπετε όλα τα δεδομένα, αλλά δεν μπορείτε να τα αλλάξετε.'
               : 'View only: you can see all the data but not change it.'}
           </div>
         )}

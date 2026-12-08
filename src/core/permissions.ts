@@ -122,9 +122,9 @@ export const permissionCatalog: readonly PermissionDescriptor[] = [
     el: 'Χειροκίνητη διόρθωση χρήσεων',
     en: 'Correct uses by hand',
     hintEl:
-      'Προσθήκη ή διόρθωση με το χέρι των χρήσεων που έχουν γίνει (και στη δημιουργία εργαλείου), όταν είναι ενεργή η λειτουργία· μόνο διαχειριστής και προϊστάμενος Αποστείρωσης.',
+      'Προσθήκη ή διόρθωση με το χέρι των χρήσεων που έχουν γίνει (και στη δημιουργία εργαλείου), όταν είναι ενεργή η λειτουργία· μόνο διαχειριστής και Προϊστάμενος Αποστείρωσης.',
     hintEn:
-      'Add or correct by hand the uses already made (also when creating an instrument), when the feature is on; only the admin and the Sterilization supervisor.',
+      'Add or correct by hand the uses already made (also when creating an instrument), when the feature is on; only the administrator and the Sterilization supervisor.',
   },
   {
     key: 'asset.composition.manage',
@@ -155,7 +155,7 @@ export const permissionCatalog: readonly PermissionDescriptor[] = [
     group: 'WORKFLOW',
     el: 'Αποστολή προς Αποστείρωση',
     en: 'Dispatch to Sterilization',
-    hintEl: 'Ηλεκτρονική αποστολή με αλυσίδα παράδοσης.',
+    hintEl: 'Ηλεκτρονική αποστολή με αλυσίδα φύλαξης.',
     hintEn: 'Electronic dispatch with chain of custody.',
   },
   {
@@ -233,12 +233,12 @@ export const permissionCatalog: readonly PermissionDescriptor[] = [
   {
     key: 'indicators.view',
     group: 'TRACEABILITY',
-    el: 'Δείκτες',
-    en: 'Indicators',
+    el: 'Δείκτες απόδοσης',
+    en: 'Key performance indicators',
     hintEl:
-      'Γραφήματα και ανάλυση: φόρτος ανά ώρα και ημέρα, χρόνος κύκλου, χρήση ανά τμήμα, ποιότητα, απώλειες· μόνο διαχειριστής και προϊστάμενος Αποστείρωσης.',
+      'Γραφήματα και ανάλυση: φόρτος ανά ώρα και ημέρα, χρόνος κύκλου, χρήση ανά τμήμα, ποιότητα, απώλειες· μόνο διαχειριστής και Προϊστάμενος Αποστείρωσης.',
     hintEn:
-      'Charts and analysis: workload by hour and day, turnaround, use by department, quality, losses; only the admin and the Sterilization supervisor.',
+      'Charts and analysis: workload by hour and day, turnaround, use by department, quality, losses; only the administrator and the Sterilization supervisor.',
   },
   {
     key: 'traceability.view',

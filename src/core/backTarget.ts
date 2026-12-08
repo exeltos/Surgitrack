@@ -45,7 +45,7 @@ export const backLabelFor = (path: string | undefined): string => {
     '/standalone-tools': 'Πίσω στα Μεμονωμένα',
     '/stock': 'Πίσω στο Απόθεμα',
     '/traceability': 'Πίσω στην Ιχνηλάτηση',
-    '/indicators': 'Πίσω στους Δείκτες',
+    '/indicators': 'Πίσω στους Δείκτες απόδοσης',
     '/reports': 'Πίσω στις Αναφορές',
     '/movements': 'Πίσω στο Ιστορικό',
     '/bin': 'Πίσω στον Κάδο',

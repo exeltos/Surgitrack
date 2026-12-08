@@ -73,7 +73,7 @@ export default function QueueTabs({s}: {s: SterilizationPageState}) {
             onClick={() => setQueue('PREP')}
           >
             <Layers3 />
-            <span>{tr('Σύνθεση')}</span>
+            <span>{trc('stage', 'Σύνθεση')}</span>
             <strong>{preparation.length}</strong>
           </button>
         ),
@@ -96,7 +96,7 @@ export default function QueueTabs({s}: {s: SterilizationPageState}) {
           onClick={() => setQueue('PROCESS')}
         >
           <Flame />
-          <span>{tr('Φόρτωση')}</span>
+          <span>{trc('stage', 'Φόρτωση')}</span>
           <strong>{processing.length}</strong>
         </button>,
         <button

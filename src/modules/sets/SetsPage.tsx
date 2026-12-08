@@ -182,7 +182,7 @@ export default function SetsPage() {
       <AssetFilterBar
         query={q}
         onQueryChange={setQ}
-        placeholder={tr('Όνομα Σετ, κωδικός ή barcode...')}
+        placeholder={tr('Όνομα Σετ, κωδικός ή barcode…')}
         filters={[
           {
             key: 'department',
@@ -268,7 +268,7 @@ export default function SetsPage() {
             total={sets.length}
             none={{
               title: tr('Δεν υπάρχουν Σετ ακόμα'),
-              description: tr('Δημιούργησε το πρώτο Σετ εργαλείων ή φόρτωσε τα Σετ σου από ένα αρχείο Excel.'),
+              description: tr('Δημιουργήστε το πρώτο Σετ εργαλείων ή φορτώστε τα Σετ σας από ένα αρχείο Excel.'),
               actions: can('asset.create') ? (
                 <>
                   <AppButton variant="primary" icon={<Plus size={17} />} onClick={() => navigate('/sets/new')}>

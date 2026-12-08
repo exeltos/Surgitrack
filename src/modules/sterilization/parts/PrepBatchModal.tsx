@@ -96,7 +96,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
               <p>
                 <strong>{tr('Ένας έλεγχος για όλα')}</strong>
                 {' · '}
-                {tr('κάθε εργαλείο καταγράφεται χωριστά στο ιστορικό του και πάει προς κλιβανισμό.')}
+                {tr('κάθε εργαλείο καταγράφεται χωριστά στο ιστορικό του και προχωρά προς αποστείρωση.')}
               </p>
             </div>
           </div>
@@ -119,7 +119,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
               </div>
               <section className="prep-card-section prep-quality-section">
                 <div className="prep-process-checks">
-                  <strong>{tr('Έλεγχοι πριν τον κλιβανισμό')}</strong>
+                  <strong>{tr('Έλεγχοι πριν από την αποστείρωση')}</strong>
                   <small className="prep-batch-hint">{tr('Ισχύουν για όλα τα επιλεγμένα εργαλεία.')}</small>
                   {checks
                     .filter(c => c.shown)
@@ -248,7 +248,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
             </label>
             <button onClick={closeBatchPrep}>{tr('Ακύρωση')}</button>
             <button className="primary" disabled={!batchPrepReady} onClick={completeBatchPrep}>
-              <Flame size={16} /> {tr('Ολοκλήρωση · Προς κλιβανισμό')} ({n})
+              <Flame size={16} /> {tr('Ολοκλήρωση · Προς αποστείρωση')} ({n})
             </button>
           </div>
         </div>

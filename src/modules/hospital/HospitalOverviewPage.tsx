@@ -141,7 +141,7 @@ export default function HospitalOverviewPage() {
         .sort((a, b) => b.stamp - a.stamp || a.index - b.index),
     [movements],
   );
-  // Only the stages this hospital runs (Studio › Sterilization Flow); the sterilizer stage shows what waits
+  // Only the stages this hospital runs (Studio › Sterilization flow); the sterilizer stage shows what waits
   // to be loaded and what is in the sterilizer now.
   const inSterilizer = new Set(
     processLoads
@@ -335,7 +335,7 @@ export default function HospitalOverviewPage() {
   const changeLabel = (c: EquipmentChange) => {
     const first = c.moves[0];
     if (c.kind === 'NEW') {
-      if (/^Δημιουργία (Set|από )/.test(c.head)) return L('Νέο Σετ', 'New Set');
+      if (/^Δημιουργία (Set|Σετ|από )/.test(c.head)) return L('Νέο Σετ', 'New Set');
       if (c.head.startsWith('Επαναφορά')) return L('Επαναφορά από τον Κάδο', 'Restored from the bin');
       if (c.head.startsWith('Αρχική καταχώριση')) return L('Καταχώριση από Excel', 'Entered from Excel');
       if (c.head.startsWith('Παραλαβή παραγγελίας'))

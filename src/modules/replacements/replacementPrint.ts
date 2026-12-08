@@ -113,7 +113,7 @@ export function purchaseOrderHtml(order: PurchaseOrder, hospital?: string) {
     `<div class="top"><div><div class="brand">${esc(printHospital(hospital))}</div><div class="doc">${esc(tr('Παραγγελία αγοράς εργαλείων'))}</div><h1>${esc(order.number)}</h1></div><div class="when">${esc(now())}</div></div>
 <div class="meta">
 <div><b>${esc(tr('Ημερομηνία'))}</b><span>${esc(order.createdAt)}</span></div>
-<div><b>${esc(tr('Καταχώρησε'))}</b><span>${esc(order.createdByName)}</span></div>
+<div><b>${esc(tr('Καταχώρισε'))}</b><span>${esc(order.createdByName)}</span></div>
 <div><b>${esc(tr('Προμηθευτής'))}</b><span>${esc(order.supplier || '—')}</span></div>
 <div><b>${esc(tr('Κατάσταση'))}</b><span>${esc(orderStatusLabel(order.status))}</span></div>
 </div>

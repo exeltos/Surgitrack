@@ -193,7 +193,7 @@ export default function DeliveryBatchModal({s}: {s: SterilizationPageState}) {
                 disabled={!deliverySelectedAssets.length || !deliveryBatchReceiverAllowed}
                 onClick={completeDeliveryBatch}
               >
-                <UserRoundCheck size={16} /> {tr('Ολοκλήρωση παράδοσης ·') + ' '}
+                <UserRoundCheck size={16} /> {tr('Ολοκλήρωση παράδοσης') + ' · '}
                 {deliverySelectedAssets.length}
               </button>
             </div>
