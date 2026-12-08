@@ -109,6 +109,10 @@ const navEN: Record<string, string> = {
   Νοσοκομεία: 'Hospitals',
   Επισκόπηση: 'Overview',
   Λήξεις: 'Expiry',
+  'Κλίβανοι & Συσκευές': 'Sterilizers & Devices',
+  'Όλα τα εργαλεία': 'All instruments',
+  Δείκτες: 'Indicators',
+  'Αιτήματα παρουσίασης': 'Demo requests',
 };
 /** Pages the platform admin can use without having entered a hospital. */
 const PLATFORM_ONLY_PAGES = ['/studio', '/hospitals'];

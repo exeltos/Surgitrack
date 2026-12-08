@@ -514,7 +514,8 @@ html body .trace-flow-round h4 span {
 }
 html body .trace-flow {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(min-content, 1fr));
+  overflow-x: auto;
   margin: 0;
   padding: 12px 8px;
   list-style: none;
@@ -524,7 +525,7 @@ html body .trace-flow-step {
   display: grid;
   align-content: start;
   gap: 6px;
-  min-width: 0;
+  min-width: min-content;
   padding: 0 10px 0 14px;
 }
 /* The stage's dot on one line through all stages. */
@@ -584,8 +585,12 @@ html body .trace-flow-event + .trace-flow-event {
   padding-top: 6px;
   border-top: 1px dashed var(--c-gray-90);
 }
+/* Words stay whole (no «παραλαμβάνο/ντα»): a stage widens to its longest word and the others give way. */
 html body .trace-flow-event > * {
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+}
+html body .trace-flow-event .trace-link {
+  white-space: nowrap;
 }
 html body .trace-flow-event b {
   color: var(--c-blue-15-2);

@@ -129,7 +129,7 @@ export default function QueueTabs({s}: {s: SterilizationPageState}) {
             onClick={() => setQueue('STORAGE')}
           >
             <PackageCheck />
-            <span>{tr('Αποθήκευση')}</span>
+            <span>{trc('stage', 'Αποθήκευση')}</span>
             <strong>{storage.length}</strong>
           </button>
         ),

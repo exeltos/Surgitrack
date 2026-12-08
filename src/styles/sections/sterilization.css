@@ -3547,3 +3547,19 @@ html body .prep-workspace-modal .prep-control-panel .prep-side-prints .prep-sect
 html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
   flex: 1 0 auto;
 }
+/* Release on a phone: the four buttons sit in two rows of two, all inside the dialog (Cancel and Print above, Reject
+   and Release below), so the load can always be released (the footer was held at one row, 58px, and hid the rest). */
+@media (max-width: 760px) {
+  html body .receipt-card-modal.load-release-modal > .modal-actions.release-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+  html body .receipt-card-modal.load-release-modal > .modal-actions.release-actions > button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    justify-content: center;
+  }
+}

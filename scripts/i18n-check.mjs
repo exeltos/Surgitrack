@@ -44,7 +44,15 @@ for (const file of files) {
   }
 }
 const all = sources.join('\n');
-const unused = [...keys].filter(key => !all.includes(key));
+// trc('stage', 'Αποθήκευση') reads the entry 'stage|Αποθήκευση' (a word whose English depends on where it stands).
+const contextual = new Set();
+const trcRe = /\btrc\(\s*'([^']+)',\s*(?:'((?:[^'\\]|\\.)*)'|([A-Za-z_.]+))/g;
+for (let m; (m = trcRe.exec(all));) {
+  if (m[2] !== undefined) contextual.add(`${m[1]}|${unescape(m[2])}`);
+  // trc('stage', stage.label): every entry of that context is in use.
+  else for (const key of keys) if (key.startsWith(`${m[1]}|`)) contextual.add(key);
+}
+const unused = [...keys].filter(key => !all.includes(key) && !contextual.has(key));
 
 for (const [key, where] of missing) console.log(`missing English: ${where}  ${key}`);
 for (const key of unused) console.log(`unused entry in en.ts: ${key}`);

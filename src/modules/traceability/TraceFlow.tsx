@@ -1,6 +1,6 @@
 import {shortCycleNumber} from '../../core/cycleNumber';
 import {movementKindOf, movementText, type MovementKind} from '../../core/movementText';
-import {tr, trData} from '../../i18n';
+import {tr, trc, trData} from '../../i18n';
 import type {Movement} from '../../types/domain';
 import {time, type CycleEntry, type Round} from './traceModel';
 import {usesShown} from '../../core/usageHistory';
@@ -122,7 +122,7 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
                 const empty = !moves.length && !cycle && !released;
                 return (
                   <li key={stage.key} className={`trace-flow-step ${stage.key}${empty ? ' is-empty' : ''}`}>
-                    <strong>{tr(stage.label)}</strong>
+                    <strong>{trc('stage', stage.label)}</strong>
                     {empty && <span className="trace-flow-none">—</span>}
                     {cycle && <CycleStep cycle={cycle} people={loadPeople} onLoad={onLoad} />}
                     {released && (

@@ -1,6 +1,6 @@
 import {shortCycleNumber} from '../../core/cycleNumber';
 import type {ProcessLoadRecord} from '../../types/domain';
-import {tr, trData} from '../../i18n';
+import {tr, trc, trData} from '../../i18n';
 import {DEFAULT_LABEL_SETTINGS, type LabelSettings} from '../../core/libraryTypes';
 import {MIN_HOLD_PRESSURE, planFor, type CycleData, type CycleProblem} from '../../core/cycleSimulator';
 import {code128Svg, openPrintWindow} from './printUtils';
@@ -72,7 +72,7 @@ export function cycleReportBody({load, hospital, release, label: labelSettings}:
     [tr('Κύκλος'), shortCycleNumber(load.cycleNumber)],
     [tr('Πρόγραμμα'), data.program],
     [tr('Έναρξη'), data.startedAt],
-    [tr('Λήξη'), data.endedAt],
+    [trc('cycle', 'Λήξη'), data.endedAt],
     [tr('Πηγή δεδομένων'), simulated ? tr('Προσομοίωση') : tr('Συσκευή')],
     [tr('Μονάδα'), hospital || '—'],
     [tr('Φορτίο'), load.id],

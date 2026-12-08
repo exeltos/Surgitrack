@@ -1614,7 +1614,6 @@ td {
 /* The receipt body scrolls as one workspace while header/actions remain fixed. */
 .receipt-card-modal {
   overflow-y: auto !important;
-  scrollbar-gutter: stable;
 }
 .receipt-card-modal > .identity-section,
 .receipt-card-modal > .receipt-set-tools,
@@ -1676,7 +1675,8 @@ td {
   }
 }
 
-/* v0.12 Receipt refinement: fixed header/footer + scrollable body */
+/* v0.12 Receipt refinement: fixed header/footer + scrollable body. The card itself never scrolls, so it keeps no
+   room for a scroll bar (that left an empty strip down the right edge of every workflow dialog). */
 .receipt-card-modal {
   overflow: hidden !important;
 }
