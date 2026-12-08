@@ -3543,3 +3543,7 @@ html body .prep-workspace-modal .prep-control-panel .prep-meta-line > span:nth-c
 html body .prep-workspace-modal .prep-control-panel .prep-side-prints .prep-section-head {
   display: none;
 }
+/* The side column ends level with the list: the checks card takes up the free height, the prints sit at the bottom. */
+html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
+  flex: 1 0 auto;
+}
