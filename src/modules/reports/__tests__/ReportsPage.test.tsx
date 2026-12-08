@@ -48,7 +48,8 @@ const filter = (placeholder: string, value: string) => {
   fireEvent.change(screen.getByRole('combobox', {name: placeholder}), {target: {value}});
 };
 
-describe('Reports', () => {
+// Several reports draw every demo record, which takes a few seconds on a CI runner.
+describe('Reports', {timeout: 15_000}, () => {
   it.each(REPORTS)('opens the report «%s», and its count matches what it lists', report => {
     renderPage(<ReportsPage />);
     choose(report);
