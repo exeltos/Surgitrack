@@ -212,6 +212,13 @@ export const deviceKindLabel: Record<DeviceKind, {el: string; en: string}> = {
   OTHER: {el: 'Άλλη συσκευή', en: 'Other device'},
 };
 
+/** A washer's or sterilizer's state while it is out of service: one wording (and one red pill) on Sterilizers, its
+ * details and the daily tests. */
+export const outOfServiceLabel: Record<'BREAKDOWN' | 'MAINTENANCE', {el: string; en: string}> = {
+  BREAKDOWN: {el: 'Εκτός λειτουργίας · βλάβη', en: 'Out of service · breakdown'},
+  MAINTENANCE: {el: 'Εκτός λειτουργίας · συντήρηση', en: 'Out of service · maintenance'},
+};
+
 export const connectionLabel: Record<DeviceConnection, {el: string; en: string}> = {
   API: {el: 'Δίκτυο (αυτόματα)', en: 'Network (automatic)'},
   FILE: {el: 'Αρχείο (USB)', en: 'File (USB)'},

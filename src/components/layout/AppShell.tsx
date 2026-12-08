@@ -86,7 +86,6 @@ const navEN: Record<string, string> = {
   'Σετ εργαλείων': 'Instrument sets',
   'Μεμονωμένα εργαλεία': 'Standalone instruments',
   Αρχική: 'Home',
-  Μεμονωμένα: 'Standalone',
   'Απόθεμα εργαλείων': 'Instrument stock',
   Εκκρεμότητες: 'Issues',
   Αναφορές: 'Reports',
@@ -414,7 +413,7 @@ export default function AppShell({
         >
           {/* How many it holds, on the bin's corner: seen also when the menu is folded. */}
           <span className="sidebar-bin-icon">
-            <Trash2 size={20} />
+            <Trash2 size={18} />
             {binCount > 0 && <em className="sidebar-bin-count">{binCount}</em>}
           </span>
           <span className="nav-label">{binLabel}</span>

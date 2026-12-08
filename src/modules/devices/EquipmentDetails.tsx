@@ -19,6 +19,7 @@ import BackLink from '../../components/ui/BackLink';
 import DownloadMenu from '../../components/ui/DownloadMenu';
 import {
   connectionLabel,
+  outOfServiceLabel,
   deviceKindLabel,
   type Device,
   type DeviceReading,
@@ -152,9 +153,7 @@ export default function EquipmentDetails({
   const stateOf = row.load
     ? L('Σε λειτουργία', 'Running')
     : row.outOfService
-      ? row.outOfService.reason === 'BREAKDOWN'
-        ? L('Εκτός λειτουργίας · βλάβη', 'Out of service · breakdown')
-        : L('Εκτός λειτουργίας · συντήρηση', 'Out of service · maintenance')
+      ? L(outOfServiceLabel[row.outOfService.reason].el, outOfServiceLabel[row.outOfService.reason].en)
       : device && !device.active
         ? L('Ανενεργή', 'Inactive')
         : L('Ελεύθερος', 'Free');
@@ -342,7 +341,7 @@ export default function EquipmentDetails({
                     <th>{L('Τελευταία', 'Last')}</th>
                     <th>{L('Αποτέλεσμα', 'Result')}</th>
                     <th>{L('Από', 'By')}</th>
-                    <th>{L('Επόμενη', 'Next')}</th>
+                    <th>{L('Κατάσταση', 'Status')}</th>
                     <th>
                       <span className="sr-only">{L('Ενέργειες', 'Actions')}</span>
                     </th>
@@ -378,12 +377,13 @@ export default function EquipmentDetails({
                             : standing.last?.by || '—'}
                         </td>
                         <td>
+                          {/* The same pill as the result beside it. */}
                           {standing.failed ? (
-                            <b className="equipment-test-bad">{L('Επανάληψη', 'Repeat')}</b>
+                            <span className="device-result fail">{L('Επανάληψη', 'Repeat')}</span>
                           ) : standing.due ? (
-                            <b className="equipment-test-due">{L('Εκκρεμεί', 'Due')}</b>
+                            <span className="device-result due">{L('Εκκρεμεί', 'Due')}</span>
                           ) : (
-                            <span className="muted">{L('Εντάξει', 'Up to date')}</span>
+                            <span className="device-result pass">{L('Εντάξει', 'Up to date')}</span>
                           )}
                         </td>
                         <td className="row-actions">

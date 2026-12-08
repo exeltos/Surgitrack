@@ -11,7 +11,7 @@ import {
   Plus,
   TriangleAlert,
 } from 'lucide-react';
-import {expiryAlerts, formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
+import {expiryAlerts, expiryCountText, formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
 import PageHeader from '../../components/ui/PageHeader';
 import {useSurgi} from '../../store/SurgiStore';
 import {workflowStageState} from '../../core/workflow';
@@ -186,12 +186,7 @@ export default function HospitalOverviewPage() {
       key: 'expiry',
       tone: expired ? 'bad' : 'warn',
       count: expiry.length,
-      title: expired
-        ? L(
-            `${expired} έληξαν · ${expiry.length - expired} λήγουν σύντομα`,
-            `${expired} expired · ${expiry.length - expired} expiring soon`,
-          )
-        : L(`${expiry.length} λήγουν σύντομα`, `${expiry.length} expiring soon`),
+      title: expiryCountText(expired, expiry.length - expired),
       note: expiry
         .slice(0, 2)
         .map(e => `${e.barcode} (${formatExpiry(e.sterileUntil).slice(0, 5)})`)

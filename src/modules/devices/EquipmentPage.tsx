@@ -38,6 +38,7 @@ import {useHasModule} from '../../data/cloud/modulesContext';
 import {getRuntimeDataMode} from '../../config/dataMode';
 import {
   deviceKindLabel,
+  outOfServiceLabel,
   type Device,
   type DeviceKind,
   type DeviceReading,
@@ -526,9 +527,10 @@ export default function EquipmentPage() {
                         ? phaseText(live.sample.phase)
                         : L('Σε εξέλιξη', 'Running')
                       : row.outOfService
-                        ? row.outOfService.reason === 'BREAKDOWN'
-                          ? L('Βλάβη', 'Breakdown')
-                          : L('Συντήρηση', 'Maintenance')
+                        ? L(
+                            outOfServiceLabel[row.outOfService.reason].el,
+                            outOfServiceLabel[row.outOfService.reason].en,
+                          )
                         : device && !device.active
                           ? L('Ανενεργή', 'Inactive')
                           : L('Ελεύθερος', 'Free');

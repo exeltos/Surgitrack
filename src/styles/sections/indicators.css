@@ -35,6 +35,11 @@
 .ind-board > .ind-panel:only-child {
   grid-column: 1 / -1;
 }
+/* The workload's heat map ends with its legend: its panel is as tall as the map, not the whole row. */
+.ind-board-load > .ind-panel-wide {
+  align-self: start;
+  max-height: 100%;
+}
 .ind-panel > .ind-rows,
 .ind-panel > .ind-heat-wrap {
   flex: 1 1 auto;

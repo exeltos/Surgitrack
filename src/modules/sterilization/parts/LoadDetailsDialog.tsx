@@ -36,7 +36,7 @@ export default function LoadDetailsDialog({
           </div>
         </header>
         <div className="load-details-body">
-          <LoadContents load={load} />
+          <LoadContents load={load} cycleLine={false} />
         </div>
         <footer>
           {onReport && data && (

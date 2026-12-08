@@ -1773,6 +1773,10 @@
   color: var(--st-muted);
   line-height: 1.4;
 }
+/* The note's icon keeps its size beside a long text (it shrank to a dot). */
+.studio-form-note > svg {
+  flex: none;
+}
 .studio-drawer > footer {
   display: flex;
   flex-wrap: wrap;

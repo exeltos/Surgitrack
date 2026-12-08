@@ -2799,7 +2799,6 @@ html body .sidebar .sidebar-bin .sidebar-bin-icon {
   position: relative;
   display: inline-flex;
   flex: none;
-  margin-right: 4px;
   overflow: visible;
 }
 html body .sidebar-bin-count {
@@ -3048,6 +3047,10 @@ html body .movement-clean-error {
 /* Issues: columns sized by name (the photos column comes and goes); actions read as words. */
 html body .issues-fixed th.col-status {
   width: 150px;
+}
+/* The state's title over its values, on the left, also when it is the last column (no actions column). */
+html body .issues-fixed :is(th, td).col-status {
+  text-align: left;
 }
 html body .issues-fixed .issue-actions-row {
   justify-content: flex-end;
@@ -3796,6 +3799,8 @@ html body .scan-search:focus-within,
 .studio-setting-input:focus-within,
 .asset-manage-target:focus-within,
 .asset-filter-panel select:focus-visible,
+.studio-drawer-form input:focus-visible,
+.studio-drawer-form select:focus-visible,
 .tool-issue-card select:focus-visible,
 .tool-issue-card textarea:focus-visible,
 .prep-note-field textarea:focus-visible {
@@ -4953,4 +4958,14 @@ html body .asset-filter-bar .asset-filter-search input {
 /* «Καθαρισμός» on the bar readable (its pale grey failed the contrast check). */
 html body .asset-filter-bar .asset-filter-clear {
   color: var(--c-blue-25);
+}
+/* A disabled main button: grey with dark-grey text, readable, instead of white on pale teal. */
+html body .app-button-primary:disabled,
+html body button.primary:disabled {
+  opacity: 1;
+  filter: none;
+  border-color: var(--c-gray-90);
+  background: var(--c-gray-90);
+  color: var(--st-muted);
+  box-shadow: none;
 }

@@ -27,7 +27,7 @@ import {
   Activity,
   RotateCcw,
 } from 'lucide-react';
-import {tr, trData} from '../../../i18n';
+import {tr, trc, trData} from '../../../i18n';
 import type {SterilizationPageState} from '../useSterilizationPage';
 import type {SterilizationRow} from '../sterilizationTypes';
 import SterilizerLoads from './SterilizerLoads';
@@ -146,7 +146,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
     const sets = kinds.filter(kind => kind === 'SET').length;
     const tools = kinds.length - sets;
     return [
-      sets ? tr('{0} Σετ', sets) : '',
+      sets === 1 ? tr('1 Σετ') : sets ? tr('{0} Σετ', sets) : '',
       tools === 1 ? tr('{0} εργαλείο', tools) : tools ? tr('{0} εργαλεία', tools) : '',
     ]
       .filter(Boolean)
@@ -412,6 +412,8 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                       <b>{trData(item.department) || tr('Χωρίς τμήμα')}</b>
                       <small>{contentOf(item.items.map(x => x.kind))}</small>
                     </span>
+                    {/* One button hierarchy in every stage: the row's own action is the filled «primary compact», a
+                        group's «… όλων» is the outline «app-button-secondary ster-group-action». */}
                     {queue === 'INCOMING' ? (
                       <button
                         className="app-button app-button-secondary ster-group-action"
@@ -420,7 +422,10 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                         <ScanBarcode size={15} /> {tr('Παραλαβή όλων')}
                       </button>
                     ) : (
-                      <button className="primary compact" onClick={() => openDeliveryBatch(item.department)}>
+                      <button
+                        className="app-button app-button-secondary ster-group-action"
+                        onClick={() => openDeliveryBatch(item.department)}
+                      >
                         <UserRoundCheck size={15} /> {tr('Παράδοση όλων')}
                       </button>
                     )}
@@ -553,7 +558,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                   <div className="ster-row-action">
                     {queue === 'INCOMING' ? (
                       <button className="primary compact" onClick={() => openReceipt(x.kind, x)}>
-                        <CheckCircle2 size={15} /> {tr('Παραλαβή')}
+                        <CheckCircle2 size={15} /> {trc('action', 'Παραλαβή')}
                       </button>
                     ) : queue === 'WASHING' ? (
                       // Loaded from the header button with the ticked items; washing without a washer only where
@@ -601,7 +606,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                         <PackageCheck size={15} /> {tr('Έλεγχος αποθήκευσης')}
                       </button>
                     ) : (
-                      <button className="compact ster-row-deliver" onClick={() => openDelivery(x.kind, x)}>
+                      <button className="primary compact" onClick={() => openDelivery(x.kind, x)}>
                         <UserRoundCheck size={15} /> {tr('Παράδοση')}
                       </button>
                     )}

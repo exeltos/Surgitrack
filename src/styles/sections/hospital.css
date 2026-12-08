@@ -1282,6 +1282,9 @@ html body .hospital-request-who strong {
   font-size: 14px;
   font-weight: 600;
 }
+.hospital-request-part {
+  white-space: nowrap;
+}
 
 /* Owner › Users: the hospital picker in the style of the other filters. */
 html body select.studio-org-select {

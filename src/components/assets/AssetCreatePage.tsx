@@ -213,9 +213,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                   ? tr('Το τμήμα στο οποίο δίνεται το εργαλείο.')
                   : kind === 'SET'
                     ? tr('Χωρίς Τμήμα, το Σετ καταχωρείται αυτόματα ως Απόθεμα Σετ και παραμένει ενιαίο.')
-                    : tr(
-                        'Χωρίς Τμήμα, το εργαλείο καταχωρείται αυτόματα στο Απόθεμα εργαλείων. Με Τμήμα, καταχωρείται ως μεμονωμένο σε χρήση.',
-                      )}
+                    : tr('Χωρίς Τμήμα: στο Απόθεμα εργαλείων. Με Τμήμα: μεμονωμένο σε χρήση.')}
               </small>
             </label>
             <label>
@@ -398,7 +396,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                       const parent = t.setId ? setsById.get(t.setId) : undefined;
                       const sourceLabel =
                         t.mode === 'STOCK'
-                          ? 'Απόθεμα'
+                          ? tr('Απόθεμα')
                           : t.mode === 'SET_MEMBER'
                             ? `${parent?.barcode || tr('Σετ')} · ${parent?.name || ''}`
                             : trData(t.department) || '—';
@@ -417,7 +415,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                           </span>
                           <span>
                             <b>{t.name}</b>
-                            <small>{[t.manufacturer, t.specialty].filter(Boolean).join(' · ') || '—'}</small>
+                            <small>{[t.manufacturer, trData(t.specialty)].filter(Boolean).join(' · ') || '—'}</small>
                           </span>
                           <span className="source-pill">{sourceLabel}</span>
                         </button>

@@ -206,7 +206,15 @@ export default function IssuesPage() {
   const goToOrders = () => setParams({tab: 'orders'});
   return (
     <div className="tools-list-workspace">
-      <PageHeader eyebrow={tr('Παρακολούθηση')} title={tr('Εκκρεμότητες')} />
+      <PageHeader
+        eyebrow={tr('Παρακολούθηση')}
+        title={tr('Εκκρεμότητες')}
+        description={
+          withReplacements || withOrders
+            ? tr('Προβλήματα Σετ και εργαλείων, αποσύρσεις, αντικαταστάσεις και παραγγελίες.')
+            : tr('Τα προβλήματα των Σετ και των εργαλείων, μέχρι την επίλυσή τους.')
+        }
+      />
       {/* The records in the middle, with the whole height; beside them, on the right, the instruments out of order
           (the same on every tab), each opening the instruments to replace by it. */}
       <div className="issues-layout solo">
@@ -387,7 +395,7 @@ export default function IssuesPage() {
                                 )}
                               </td>
                             )}
-                            <td>
+                            <td className="col-status">
                               {/* An open issue says how long it has waited (orange after a week); a resolved one says so. */}
                               {lead.status === 'OPEN' ? (
                                 <span className={`issue-age${isOld(lead) ? ' old' : ''}`}>

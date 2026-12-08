@@ -182,7 +182,7 @@ export default function StandaloneToolsPage() {
     <div className="tools-list-workspace">
       <PageHeader
         eyebrow={tr('Μητρώο εξοπλισμού')}
-        title={tr('Μεμονωμένα εργαλεία σε χρήση')}
+        title={tr('Μεμονωμένα εργαλεία')}
         description={tr('Εργαλεία που χρησιμοποιούνται αυτόνομα σε τμήματα, εκτός Σετ.')}
         actions={
           can('asset.create') ? (

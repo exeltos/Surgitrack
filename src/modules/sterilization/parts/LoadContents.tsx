@@ -5,8 +5,11 @@ import type {ProcessLoadRecord} from '../../../types/domain';
 import {tr, trData} from '../../../i18n';
 import CycleMonitor from './CycleMonitor';
 
-/** What a load holds: its cycle (live for a simulated one, else what was measured) and its Sets and instruments. */
-export default function LoadContents({load}: {load: ProcessLoadRecord}) {
+/**
+ * What a load holds: its cycle (live for a simulated one, else what was measured) and its Sets and instruments.
+ * `cycleLine={false}` where a dialog's header already says the cycle, program, time and who loaded it.
+ */
+export default function LoadContents({load, cycleLine = true}: {load: ProcessLoadRecord; cycleLine?: boolean}) {
   const {tools} = useSurgi();
   const data = load.cycleData;
   const sets = load.items.filter(item => item.assetKind === 'SET').length;
@@ -36,11 +39,13 @@ export default function LoadContents({load}: {load: ProcessLoadRecord}) {
         </p>
       )}
       {/* The cycle in one line (number, program, when it went in, who loaded it), then what it holds. */}
-      <p className="load-details-cycle">
-        {[load.cycleNumber && `${tr('Κύκλος')} ${load.cycleNumber}`, load.program, load.createdAt, load.createdByName]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
+      {cycleLine && (
+        <p className="load-details-cycle">
+          {[load.cycleNumber && `${tr('Κύκλος')} ${load.cycleNumber}`, load.program, load.createdAt, load.createdByName]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
       <h4 className="load-details-count">
         {tr('Περιεχόμενο φορτίου')} · {load.items.length}
         {sets > 0 && instruments > 0 && (

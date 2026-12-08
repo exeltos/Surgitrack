@@ -152,8 +152,8 @@ export default function IndicatorsPage() {
     return `${n > 0 ? '+' : '−'}${hoursText(Math.abs(n))}`;
   };
   /**
-   * The figure against the period before: «↑ 20% από 5», «+1 από 0», «= όπως πριν». `worse` says which way is bad
-   * (more failures are; more movements are neither): that way red, the other green.
+   * The figure against the period before: «↑ 20% από 5 τις προηγούμενες 30 ημέρες», «+1 από 0 χθες», «= όπως πριν».
+   * `worse` says which way is bad (more failures are; more movements are neither): that way red, the other green.
    */
   const trend = (now: number, then: number, worse?: 'up' | 'down') => {
     if (now === then)
@@ -171,7 +171,10 @@ export default function IndicatorsPage() {
       then >= 20 && share <= 300 ? `${up ? '↑' : '↓'} ${share}%` : `${up ? '+' : '−'}${Math.abs(now - then)}`;
     return (
       <>
-        <em className={`ind-chip ${tone}`}>{change}</em> {L(`από ${then}`, `from ${then}`)}
+        <em className={`ind-chip ${tone}`}>{change}</em>{' '}
+        {days === 1
+          ? L(`από ${then} χθες`, `from ${then} yesterday`)
+          : L(`από ${then} τις προηγούμενες ${days} ημέρες`, `from ${then} in the previous ${days} days`)}
       </>
     );
   };
@@ -214,7 +217,14 @@ export default function IndicatorsPage() {
 
   return (
     <div className="indicators">
-      <PageHeader eyebrow={L('Ανάλυση', 'Analysis')} title={L('Δείκτες απόδοσης', 'Key performance indicators')} />
+      <PageHeader
+        eyebrow={L('Ανάλυση', 'Analysis')}
+        title={L('Δείκτες απόδοσης', 'Key performance indicators')}
+        description={L(
+          'Φόρτος, χρόνος κύκλου, χρήση και ποιότητα της Αποστείρωσης, για την περίοδο που επιλέγετε.',
+          'Workload, turnaround, use and quality of Sterilization, for the period you choose.',
+        )}
+      />
       <div className="ind-head">
         <div
           className="name-check-tabs trace-tabs"
@@ -331,7 +341,7 @@ export default function IndicatorsPage() {
             </section>
 
             <section className="ind-section ind-panel" aria-labelledby="ind-eq">
-              <h2 id="ind-eq">{L('Κλίβανοι και πλυντήρια', 'Sterilizers and washers')}</h2>
+              <h2 id="ind-eq">{L('Κλίβανοι & Συσκευές', 'Sterilizers & devices')}</h2>
               <ul className="ind-rows" aria-labelledby="ind-eq">
                 {equipment.map(e => (
                   <li key={e.name}>

@@ -3,6 +3,17 @@
  * counted from the release date. A Set or instrument is "expiring" in its last month (the last 10 days for
  * a 2-month shelf life, the last week for 1 month) and "expired" after the date. On expiry the app only warns and lists it.
  */
+import {tr} from '../i18n';
+
+/** «1 έληξε · 3 λήγουν σύντομα»: how many expired and how many expire soon, each in the singular for one. */
+export const expiryCountText = (expired: number, soon: number) =>
+  [
+    expired === 1 ? tr('1 έληξε') : expired ? tr('{0} έληξαν', expired) : '',
+    soon === 1 ? tr('1 λήγει σύντομα') : soon ? tr('{0} λήγουν σύντομα', soon) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
 export const SHELF_LIFE_OPTIONS = [1, 2, 3, 6] as const;
 export type ShelfLifeMonths = (typeof SHELF_LIFE_OPTIONS)[number];
 export const DEFAULT_SHELF_LIFE: ShelfLifeMonths = 6;

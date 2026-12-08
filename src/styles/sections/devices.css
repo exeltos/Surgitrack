@@ -50,6 +50,10 @@
   background: var(--st-red-soft, var(--c-gray-95-2));
   color: var(--st-red, var(--c-red-45));
 }
+.device-result.due {
+  background: var(--st-amber-soft);
+  color: var(--c-orange-40);
+}
 .devices-info {
   color: var(--st-ink, var(--c-blue-20));
 }

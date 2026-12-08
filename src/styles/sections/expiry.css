@@ -15,13 +15,9 @@ html body .expiry-table th.col-left {
 html body .expiry-table th.col-open {
   width: 40px;
 }
-/* Expiry: the place badge stays on one line; the usual «Στο τμήμα» is plain grey text, not a badge. */
+/* Expiry: the place badge stays on one line. */
 html body .expiry-table td.col-place > .badge {
   white-space: nowrap;
-}
-html body .expiry-place-plain {
-  color: var(--st-muted);
-  font-size: 13px;
 }
 /* Expiry: the name and barcode stay quiet, so the colour left on the row is the time left. */
 html body .expiry-table td:first-child .row-title-link {

@@ -121,8 +121,9 @@ export default function LoadTrace({
                     aria-current={l.id === loadId ? 'true' : undefined}
                     onClick={() => onOpen(l.id)}
                   >
+                    {/* The cycle number first: it is what is looked for, and a long sterilizer name is what gets cut. */}
                     <b>
-                      {l.equipment} · #{shortCycleNumber(l.cycleNumber)}
+                      #{shortCycleNumber(l.cycleNumber)} · {l.equipment}
                     </b>
                     <i className={`trace-tone ${LOAD_STATUS[l.status].tone}`}>{tr(LOAD_STATUS[l.status].label)}</i>
                     <span>

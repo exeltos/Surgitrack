@@ -172,12 +172,8 @@ export default function SterileExpiryPage() {
                     </td>
                     {!departmentUser && <td className="col-dept">{trData(item.department) || '—'}</td>}
                     <td className="col-place">
-                      {/* Where it is matters only when it asks for something; «Στο τμήμα» is the usual case. */}
-                      {item.assetState === 'IN_DEPARTMENT' ? (
-                        <span className="expiry-place-plain">{statusLabel(item.assetState)}</span>
-                      ) : (
-                        <StatusBadge value={item.assetState} />
-                      )}
+                      {/* Where it is, as the same pill as on Sets, for every row. */}
+                      <StatusBadge value={item.assetState} />
                     </td>
                     <td className="col-until" data-label={tr('Λήξη')}>
                       {formatExpiry(item.sterileUntil)}

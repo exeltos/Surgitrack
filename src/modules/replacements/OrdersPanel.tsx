@@ -6,7 +6,7 @@ import type {PurchaseOrder} from '../../types/domain';
 import {isReceivable} from '../../core/purchaseReceipt';
 import {pieces} from './pieces';
 import {orderStatusLabel} from './replacementPrint';
-import {tr} from '../../i18n';
+import {tr, trData} from '../../i18n';
 
 /** The purchase orders, newest first, with their status and print. */
 export default function OrdersPanel({
@@ -70,7 +70,7 @@ export default function OrdersPanel({
                       <small>{line.manufacturer || ''}</small>
                     </td>
                     <td className="qty">{line.received ? `${line.received}/${line.quantity}` : line.quantity}</td>
-                    <td>{line.reason}</td>
+                    <td>{trData(line.reason)}</td>
                     <td className="mono barcodes">{line.barcodes.join(', ')}</td>
                   </tr>
                 ))}

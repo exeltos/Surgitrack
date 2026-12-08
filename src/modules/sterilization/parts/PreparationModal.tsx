@@ -205,8 +205,12 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                     <div className="prep-block-warning">
                       <TriangleAlert size={16} />
                       <span>
-                        {tr('Υπάρχουν') + ' '}
-                        {prepBlockingIssues.length} {tr('εκκρεμότητες που απαιτούν ενέργεια πριν την προώθηση.')}
+                        {prepBlockingIssues.length === 1
+                          ? tr('Υπάρχει 1 εκκρεμότητα που απαιτεί ενέργεια πριν την προώθηση.')
+                          : tr(
+                              'Υπάρχουν {0} εκκρεμότητες που απαιτούν ενέργεια πριν την προώθηση.',
+                              prepBlockingIssues.length,
+                            )}
                       </span>
                       <small className="prep-block-hint">
                         {tr('Οι γραμμές με χρώμα στη λίστα δείχνουν τι χρειάζεται ενέργεια· πατήστε «Αντιμετώπιση».')}

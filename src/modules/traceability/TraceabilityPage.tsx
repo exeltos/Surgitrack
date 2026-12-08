@@ -158,7 +158,10 @@ export default function TraceabilityPage() {
       {/* The page's title, as on every other page; under it the tabs, or inside one of its cards (a Set or
           instrument found, a patient, a load) only «Πίσω» in their place, as «Πίσω στη λίστα» on the Set and
           instrument pages: to the previous step, or with nothing before it, to the tab's list. */}
-      <PageHeader title={tr('Ιχνηλάτηση')} />
+      <PageHeader
+        title={tr('Ιχνηλάτηση')}
+        description={tr('Η διαδρομή ενός Σετ ή εργαλείου, ενός ασθενούς ή ενός φορτίου κλιβάνου.')}
+      />
       {/* The tabs stay on every step; inside a found card (a Set or instrument, a patient, a load) «Πίσω» on their
           right goes to the previous step, or with nothing before it, to the tab's list. */}
       <div className="trace-tabs-row">
@@ -228,7 +231,7 @@ export default function TraceabilityPage() {
                   onChange={e => setQ(e.target.value)}
                   onKeyDown={suggest.onKeyDown}
                   onBlur={() => needle && commit(q)}
-                  placeholder={tr('Barcode (S…, T…) ή όνομα Σετ/εργαλείου')}
+                  placeholder={tr('Barcode ή όνομα Σετ/εργαλείου')}
                   aria-label={tr('Barcode (S…, T…) ή όνομα Σετ/εργαλείου')}
                 />
               </div>

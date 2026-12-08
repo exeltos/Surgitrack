@@ -112,7 +112,7 @@ export default function ToolsPage() {
   return (
     <div className="tools-list-workspace">
       <PageHeader
-        title={tr('Εργαλεία')}
+        title={tr('Όλα τα εργαλεία')}
         description={tr('Όλα τα φυσικά εργαλεία: σε απόθεμα, σε σετ ή μεμονωμένα.')}
         actions={
           can('asset.create') ? (

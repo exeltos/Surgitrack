@@ -301,12 +301,8 @@ export default function StockPage() {
                         {t.state === 'SERVICE' && <span className="usage-service-badge">{tr('Σε βλάβη')}</span>}
                       </td>
                       <td>
-                        {/* Every row of this page is in stock: that is plain text, a badge only for another state. */}
-                        {t.state === 'IN_STOCK' ? (
-                          <span className="stock-state-plain">{statusLabel(t.state)}</span>
-                        ) : (
-                          <StatusBadge value={t.state} />
-                        )}
+                        {/* The state as the same pill as on Sets, for every row. */}
+                        <StatusBadge value={t.state} />
                       </td>
                       <td>
                         <Link className="icon-link" to={`/tools/${t.id}`} aria-label={tr('Άνοιγμα {0}', t.barcode)}>

@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Copy, KeyRound, Mail, Phone, Save, Send, Trash2, UserCheck} from 'lucide-react';
+import {Copy, KeyRound, Mail, Phone, Save, Send, Trash2, UserCheck, X} from 'lucide-react';
 import AppButton from '../../components/ui/AppButton';
 import {localizedName} from '../../core/glossary';
 import {assignableRoles, wholeHospital, roleValue, EMAIL_FORMAT} from './hospitalPeopleMeta';
@@ -93,6 +93,9 @@ export default function MemberDrawer({
             <span className="eyebrow">{member ? L('Χρήστης', 'User') : L('Πρόσκληση', 'Invitation')}</span>
             <h2>{member ? member.name : L('Προσθήκη χρήστη', 'Add user')}</h2>
           </div>
+          <button type="button" className="icon-button" onClick={onClose} aria-label={L('Κλείσιμο', 'Close')}>
+            <X size={18} />
+          </button>
         </header>
         <div className="studio-drawer-form">
           {!member && roleField}

@@ -1013,8 +1013,9 @@ body {
   border-color: var(--c-gray-90);
   box-shadow: 0 5px 20px rgba(23, 56, 74, 0.035);
 }
-.primary,
-.app-button-primary {
+/* Disabled ones take the grey of overrides.css instead. */
+.primary:not(:disabled),
+.app-button-primary:not(:disabled) {
   background: linear-gradient(135deg, var(--c-cyan-45), var(--c-cyan-35)) !important;
   border-color: var(--c-cyan-35) !important;
   box-shadow: 0 4px 12px rgba(18, 88, 107, 0.14);

@@ -72,8 +72,8 @@ export const en: Record<string, string> = {
   Μεγέθυνση: 'Zoom',
   'Ορισμός ως προεπιλογή νοσοκομείου': 'Set as hospital default',
   'Είναι η προεπιλογή νοσοκομείου': 'This is the hospital default',
-  'Η ετικέτα (μέγεθος, κεφαλίδα, γραμμή στοιχείων) ορίζεται από τον διαχειριστή στο Studio → Ρυθμίσεις.':
-    'The label (size, header, details line) is set by the administrator in Studio → Settings.',
+  'Η ετικέτα (μέγεθος, κεφαλίδα, γραμμή στοιχείων) ορίζεται από τον διαχειριστή στις Ρυθμίσεις → Ετικέτες.':
+    'The label (size, header, details line) is set by the administrator in Settings → Labels.',
   Μικρή: 'Small',
   Μεσαία: 'Medium',
   Τριπλή: 'Triple',
@@ -125,14 +125,19 @@ export const en: Record<string, string> = {
     "The department's Sets and instruments with the most uses.",
   'Για παραλαβή': 'For pickup',
   '{0} έτοιμα για παραλαβή από την Αποστείρωση': '{0} ready for pickup from Sterilization',
-  '{0} έληξαν · {1} λήγουν σύντομα': '{0} expired · {1} expiring soon',
+  '1 έληξε': '1 expired',
+  '1 λήγει σύντομα': '1 expiring soon',
   '{0} λήγουν σύντομα': '{0} expiring soon',
+  '1 ανοιχτή εκκρεμότητα': '1 open issue',
   '{0} ανοιχτές εκκρεμότητες': '{0} open issues',
   '{0} έληξαν': '{0} expired',
   'λήγουν σύντομα': 'expiring soon',
   ανοιχτές: 'open',
   'Ο εξοπλισμός μου': 'My equipment',
   'Το τμήμα δεν έχει ακόμα εξοπλισμό.': 'The department has no equipment yet.',
+  'Το τμήμα δεν έχει ακόμα μεμονωμένα εργαλεία.': 'The department has no standalone instruments yet.',
+  'Το τμήμα δεν έχει ακόμα Σετ.': 'The department has no Sets yet.',
+  'Εμφανίζονται εδώ μόλις καταχωριστούν στο τμήμα.': 'They show here once they are assigned to the department.',
   'Στην Αποστείρωση': 'In Sterilization',
   'Άνοιγμα καρτέλας': 'Open card',
   'Πώς επιλύθηκε (προαιρετικό)': 'How it was resolved (optional)',
@@ -1402,8 +1407,8 @@ export const en: Record<string, string> = {
   'Χωρίς σειριακό αριθμό': 'No serial number',
   'Χωρίς Τμήμα, το Σετ καταχωρείται αυτόματα ως Απόθεμα Σετ και παραμένει ενιαίο.':
     'Without a department, the Set is registered automatically as a Stock Set and stays whole.',
-  'Χωρίς Τμήμα, το εργαλείο καταχωρείται αυτόματα στο Απόθεμα εργαλείων. Με Τμήμα, καταχωρείται ως μεμονωμένο σε χρήση.':
-    'Without a department, the instrument goes to Stock automatically. With a department, it is registered as standalone in use.',
+  'Χωρίς Τμήμα: στο Απόθεμα εργαλείων. Με Τμήμα: μεμονωμένο σε χρήση.':
+    'No department: it goes to Stock. With a department: standalone in use.',
   'Χωρίς ειδικότητα': 'No specialty',
   'Χωρίς εμφανή απόκλιση': 'No visible deviation',
   'Χωρίς ονομασία': 'Unnamed',
@@ -1426,7 +1431,10 @@ export const en: Record<string, string> = {
   εκκρεμή: 'pending',
   εκκρεμότητα: 'issue',
   εκκρεμότητες: 'issues',
-  'εκκρεμότητες που απαιτούν ενέργεια πριν την προώθηση.': 'issues that need action before moving on.',
+  'Υπάρχει 1 εκκρεμότητα που απαιτεί ενέργεια πριν την προώθηση.':
+    'There is 1 issue that needs action before moving on.',
+  'Υπάρχουν {0} εκκρεμότητες που απαιτούν ενέργεια πριν την προώθηση.':
+    'There are {0} issues that need action before moving on.',
   'εμφανής απόκλιση': 'visible deviation',
   επιλεγμένα: 'selected',
   επιτυχές: 'passed',
@@ -2493,6 +2501,7 @@ export const en: Record<string, string> = {
   Πίσω: 'Back',
   'Δεν βρέθηκε ασθενής με κωδικό «{0}»': 'No patient with code “{0}” found',
   'Barcode (S…, T…) ή όνομα Σετ/εργαλείου': 'Barcode (S…, T…) or Set/instrument name',
+  'Barcode ή όνομα Σετ/εργαλείου': 'Barcode or Set/instrument name',
   'Το «{0}» είναι κωδικός ασθενούς.': '“{0}” is a patient code.',
   'Άνοιγμα ασθενούς': 'Open patient',
   'Δεν βρέθηκε Σετ ή εργαλείο με «{0}»': 'No Set or instrument found with “{0}”',
@@ -2613,6 +2622,12 @@ export const en: Record<string, string> = {
   'Ο χρόνος του προγράμματος πέρασε': 'The programme time has passed',
   Αποσύρθηκαν: 'Withdrawn',
   'Αποσύρσεις & αντικαταστάσεις': 'Withdrawals & replacements',
+  'Προβλήματα Σετ και εργαλείων, αποσύρσεις, αντικαταστάσεις και παραγγελίες.':
+    'Problems with Sets and instruments, withdrawals, replacements and orders.',
+  'Τα προβλήματα των Σετ και των εργαλείων, μέχρι την επίλυσή τους.':
+    'The problems with Sets and instruments, until they are resolved.',
+  'Η διαδρομή ενός Σετ ή εργαλείου, ενός ασθενούς ή ενός φορτίου κλιβάνου.':
+    'The path of a Set or instrument, a patient or a sterilizer load.',
   Αξιολόγησε: 'Assessed by',
   'Διαγραφή προγράμματος;': 'Delete programme?',
   'Το πρόγραμμα «{0}» θα αφαιρεθεί από τον κλίβανο μόλις πατήσετε «Αποθήκευση». Τα φορτία που έγιναν με αυτό μένουν ως έχουν.':
@@ -2654,6 +2669,7 @@ export const en: Record<string, string> = {
   'stage|Σύνθεση': 'Assembly',
   'stage|Φόρτωση': 'Loading',
   'action|Αποδέσμευση φορτίου': 'Release load',
+  'action|Παραλαβή': 'Receive',
   'record|Διαγραφή Σετ': 'Set deleted',
   'record|Καταχώριση σε τμήμα': 'Assigned to a department',
   'record|Αλλαγή τμήματος': 'Department changed',

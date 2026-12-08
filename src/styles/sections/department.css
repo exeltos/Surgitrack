@@ -14,6 +14,10 @@ html body .department-header .department-user-sign span {
 html body .department-header {
   align-items: center;
 }
+/* The department's pages start at the same height as every other page (the content's top padding). */
+html body .department-shell .content {
+  padding-top: 16px;
+}
 html body .department-header > div:first-child > p {
   white-space: normal;
 }
