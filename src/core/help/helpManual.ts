@@ -1366,11 +1366,11 @@ export const helpManual: ManualSection[] = [
       {
         el: [
           'Τι εμφανίζεται',
-          'Στην καρτέλα «Αποσύρσεις & αντικαταστάσεις» των Εκκρεμοτήτων: εργαλεία σε Service, με ανοικτή αναφορά βλάβης ή φθοράς, χαμένα, εκτός χρήσης και αποσυρμένα. Για καθένα: το Σετ στο οποίο ανήκει (ή από το οποίο βγήκε), η αιτία, από πότε, και αν το Απόθεμα έχει ίδιο εργαλείο (ίδιος κωδικός ή, χωρίς κωδικό, ίδια ονομασία). Το φίλτρο «Αιτία» περιλαμβάνει και το «Αποσύρθηκε». (Παλαιότερα η ενότητα λεγόταν «Αντικαταστάσεις & Παραγγελίες».)',
+          'Στην καρτέλα «Αποσύρσεις & αντικαταστάσεις» των Εκκρεμοτήτων: εργαλεία σε Service, με ανοικτή αναφορά βλάβης ή φθοράς, χαμένα, εκτός χρήσης και αποσυρμένα. Για καθένα: το Σετ στο οποίο ανήκει (ή από το οποίο βγήκε), η αιτία, από πότε, και αν το Απόθεμα έχει ίδιο εργαλείο (ίδιος κωδικός ή, χωρίς κωδικό, ίδια ονομασία). Το φίλτρο «Αιτία» περιλαμβάνει και το «Αποσύρθηκε».',
         ],
         en: [
           'What it lists',
-          'In the Issues “Withdrawals & replacements” tab: instruments in Service, with an open damage or wear report, lost, out of use and withdrawn. For each: the Set it belongs to (or left), the reason, since when, and whether Stock holds the same instrument (same code or, with no code, the same name). The “Reason” filter includes “Withdrawn” too. (The section used to be called “Replacements & orders”.)',
+          'In the Issues “Withdrawals & replacements” tab: instruments in Service, with an open damage or wear report, lost, out of use and withdrawn. For each: the Set it belongs to (or left), the reason, since when, and whether Stock holds the same instrument (same code or, with no code, the same name). The “Reason” filter includes “Withdrawn” too.',
         ],
       },
       {

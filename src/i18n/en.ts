@@ -1792,7 +1792,6 @@ export const en: Record<string, string> = {
   'Η παραγγελία {0} παραλήφθηκε: {1} νέα εργαλεία στο Απόθεμα.': 'Order {0} received: {1} new instruments in Stock.',
   Προβλήματα: 'Problems',
   Δήλωσε: 'Reported by',
-  'Αντικαταστάσεις & Παραγγελίες': 'Replacements & orders',
   'Δείκτες στο φορτίο': 'Indicators in the load',
   Χημικός: 'Chemical',
   Βιολογικός: 'Biological',
