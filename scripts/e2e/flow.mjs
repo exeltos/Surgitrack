@@ -639,7 +639,7 @@ async function main() {
       const dialog = page.getByRole('dialog', {name: 'Νέα παραγγελία αγοράς'});
       await dialog.getByText(lost.code).first().waitFor();
       await dialog.getByRole('button', {name: 'Καταχώριση παραγγελίας'}).click();
-      await page.getByRole('button', {name: 'Καταχώρηση', exact: true}).click();
+      await page.getByRole('button', {name: 'Καταχώριση', exact: true}).click();
       await saved(admin);
       const added = db.purchase_orders.filter(o => !before.has(o.id));
       expectEqual(added.length, 1, 'new purchase orders');
