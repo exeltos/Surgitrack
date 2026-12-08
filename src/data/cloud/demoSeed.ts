@@ -6,9 +6,11 @@ import {demoShiftDays} from '../demoDates';
 /**
  * The sample hospital's version, kept with every load of an evaluation Demo. 2: dates moved to
  * today; composition, release and count records included. 3: a varied hospital (most instruments without a use
- * limit), sterilizers and washers with their tests, a plasma load and a closed recall.
+ * limit), sterilizers and washers with their tests, a plasma load and a closed recall. 4: named people, Sets with
+ * their specialty's instruments, washer loads, failed and not-released loads, an open recall, today's work, the
+ * packaging checks and the recycle bin.
  */
-export const DEMO_PACK_VERSION = 3;
+export const DEMO_PACK_VERSION = 4;
 
 /**
  * Fills a Demo hospital with the built-in sample hospital. An evaluation Demo (a prospect's) keeps
@@ -43,6 +45,8 @@ export const seedDemoOrganization = async (
     sterilizationReleases: store.sterilizationReleases || [],
     counts: store.counts || [],
     recallCases: store.recallCases || [],
+    workflowCheckpoints: store.workflowCheckpoints || [],
+    recycleBin: store.recycleBin || [],
     library: [library],
   } as Partial<CloudRecords>;
   await seedAppRecords(organizationId, records, options.onProgress);

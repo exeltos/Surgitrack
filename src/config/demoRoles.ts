@@ -1,4 +1,4 @@
-import type {LibraryItem} from '../core/libraries';
+import {demoUsers, type LibraryItem} from '../core/libraries';
 import type {SessionUser, UserRole} from '../store/types';
 
 /** Library code of the sterilization service; it is the Sterilization role, not a department role. */
@@ -21,23 +21,34 @@ export const hospitalRoleKinds = Object.keys(hospitalRoleNames) as HospitalRoleK
 export const demoDepartments = (departments: readonly LibraryItem[]) =>
   departments.filter(d => (d.code || '').toUpperCase() !== STERILIZATION_DEPARTMENT_CODE);
 
+/** The sample hospital's person by id, or by department (all names made up, see demoUsers). */
+const demoName = (id: string, fallback: string) => demoUsers.find(u => u.id === id)?.name || fallback;
+const demoDepartmentName = (department: string) =>
+  demoUsers.find(u => u.role === 'DEPARTMENT' && u.department === department)?.name || `Demo · ${department}`;
+
 /** The demo identity for a header choice; a department view works as that department's user. */
 export const demoSessionUser = (view: DemoView, departments: readonly LibraryItem[]): SessionUser => {
-  if (view === 'ADMIN') return {id: 'demo-admin', name: 'Demo Διαχειριστής', role: 'ADMIN', department: 'Διαχείριση'};
+  if (view === 'ADMIN')
+    return {id: 'demo-admin', name: demoName('u-admin', 'Demo Διαχειριστής'), role: 'ADMIN', department: 'Διαχείριση'};
   if (view === 'VIEWER')
-    return {id: 'demo-viewer', name: 'Demo Νοσηλευτική Διεύθυνση', role: 'VIEWER', department: 'Διοίκηση'};
+    return {
+      id: 'demo-viewer',
+      name: demoName('u-viewer', 'Demo Νοσηλευτική Διεύθυνση'),
+      role: 'VIEWER',
+      department: 'Διοίκηση',
+    };
   const sterilization = departments.find(d => (d.code || '').toUpperCase() === STERILIZATION_DEPARTMENT_CODE);
   if (view === 'STERILIZATION')
     return {
       id: 'demo-sterilization',
-      name: 'Demo Αποστείρωση',
+      name: demoName('u-ster', 'Demo Αποστείρωση'),
       role: 'STERILIZATION',
       department: sterilization?.el || 'Κεντρική Αποστείρωση',
     };
   if (view === 'STERILIZATION_SUPERVISOR')
     return {
       id: 'demo-sterilization-supervisor',
-      name: 'Demo Προϊστάμενος Αποστείρωσης',
+      name: demoName('u-ster-sup', 'Demo Προϊστάμενος Αποστείρωσης'),
       role: 'STERILIZATION',
       department: sterilization?.el || 'Κεντρική Αποστείρωση',
       supervisor: true,
@@ -46,7 +57,7 @@ export const demoSessionUser = (view: DemoView, departments: readonly LibraryIte
   const department = demoDepartments(departments).find(d => d.id === departmentId) || demoDepartments(departments)[0];
   return {
     id: `demo-department-${department?.id || 'unit'}`,
-    name: `Demo · ${department?.el || 'Τμήμα'}`,
+    name: demoDepartmentName(department?.el || 'Τμήμα'),
     role: 'DEPARTMENT',
     department: department?.el || 'Τμήμα',
   };

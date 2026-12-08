@@ -25,7 +25,7 @@ describe('ScanApp', () => {
     renderPage(<ScanApp onLogout={() => undefined} />, {path: '/scan/receive'});
     expect(screen.getByRole('button', {name: 'Συνέχεια · 0'})).toBeDisabled();
     typeBarcode('s000327');
-    expect(screen.getByText(/S000327 · SET ΕΠΙΣΙΟΤΟΜΗΣ προστέθηκε στην παραλαβή/)).toBeInTheDocument();
+    expect(screen.getByText(/S000327 · ΣΕΤ ΕΠΙΣΙΟΤΟΜΗΣ προστέθηκε στην παραλαβή/)).toBeInTheDocument();
     expect(screen.getByText('Παραλαβή από Αίθουσα Τοκετών')).toBeInTheDocument();
     typeBarcode('S999999');
     expect(
@@ -42,7 +42,7 @@ describe('ScanApp', () => {
     renderPage(<ScanApp onLogout={() => undefined} />, {path: '/scan/lookup'});
     typeBarcode('S000322');
     const card = screen.getByRole('article');
-    expect(within(card).getByText('ΛΑΠΑΡΟΣΚΟΠΙΚΟ ΒΑΣΙΚΟ')).toBeInTheDocument();
+    expect(within(card).getByText('ΣΕΤ ΛΑΠΑΡΟΣΚΟΠΙΚΟ ΒΑΣΙΚΟ')).toBeInTheDocument();
     // The answer first, then where it is in one line; the history behind a tap.
     expect(within(card).getByRole('status')).toBeInTheDocument();
     expect(within(card).getByText(/Έτοιμο για παραλαβή ·/)).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe('ScanApp lookup for a department', () => {
       screen.getByText('Ο χρήστης του τμήματος βλέπει μόνο τον εξοπλισμό του δικού του τμήματος.'),
     ).toBeInTheDocument();
     typeBarcode('S000322');
-    expect(within(screen.getByRole('article')).getByText('ΛΑΠΑΡΟΣΚΟΠΙΚΟ ΒΑΣΙΚΟ')).toBeInTheDocument();
+    expect(within(screen.getByRole('article')).getByText('ΣΕΤ ΛΑΠΑΡΟΣΚΟΠΙΚΟ ΒΑΣΙΚΟ')).toBeInTheDocument();
   });
 });
 
@@ -84,7 +84,7 @@ describe('ScanApp lists', () => {
       signedIn: {id: 'u-or', name: 'Νοσηλεύτρια Χειρουργείου', role: 'DEPARTMENT', department: 'Χειρουργείο'},
     });
     expect(screen.getByRole('button', {name: /ΛΑΠΑΡΟΣΚΟΠΙΚΟ ΒΑΣΙΚΟ/})).toBeInTheDocument();
-    expect(screen.queryByRole('button', {name: /SET ΕΠΙΣΙΟΤΟΜΗΣ/})).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: /ΣΕΤ ΕΠΙΣΙΟΤΟΜΗΣ/})).not.toBeInTheDocument();
   });
 });
 
@@ -167,7 +167,7 @@ describe('ScanApp for a department', () => {
     renderPage(<ScanApp onLogout={() => undefined} />, {path: '/scan/send', signedIn: theatre});
     typeBarcode('S000322');
     const refused = () => within(screen.getByRole('list', {name: 'Δεν προστέθηκαν'}));
-    expect(refused().getByText(/S000322 · ΛΑΠΑΡΟΣΚΟΠΙΚΟ ΒΑΣΙΚΟ: δεν βρίσκεται στο τμήμα/)).toBeInTheDocument();
+    expect(refused().getByText(/S000322 · ΣΕΤ ΛΑΠΑΡΟΣΚΟΠΙΚΟ ΒΑΣΙΚΟ: δεν βρίσκεται στο τμήμα/)).toBeInTheDocument();
     typeBarcode('S000327');
     expect(refused().getByText(/ανήκει σε άλλο τμήμα/)).toBeInTheDocument();
     typeBarcode('S000321');

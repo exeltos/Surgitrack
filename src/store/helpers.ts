@@ -1,6 +1,10 @@
 import type {Asset, AssetKind, SetAsset, Tool} from '../types/domain';
 import type {LifecycleAlert, SessionUser, UserRole} from './types';
 import {formatDateTime} from '../core/displayDate';
+import {demoUsers} from '../core/libraries';
+
+/** The sample hospital's person by id (all names made up, see demoUsers). */
+const demoName = (id: string) => demoUsers.find(u => u.id === id)!.name;
 
 export const formatStoreDateTime = () => formatDateTime();
 
@@ -28,7 +32,7 @@ export const getDemoSessionUser = (role: UserRole): SessionUser => {
   if (role === 'STERILIZATION') {
     return {
       id: 'u-ster-01',
-      name: 'Demo Χρήστης Αποστείρωσης',
+      name: demoName('u-ster'),
       role,
       department: 'Κεντρική Αποστείρωση',
     };
@@ -37,7 +41,7 @@ export const getDemoSessionUser = (role: UserRole): SessionUser => {
   if (role === 'ADMIN') {
     return {
       id: 'u-admin-01',
-      name: 'Demo Διαχειριστής',
+      name: demoName('u-admin'),
       role,
       department: 'Διαχείριση',
     };
@@ -45,7 +49,7 @@ export const getDemoSessionUser = (role: UserRole): SessionUser => {
 
   return {
     id: 'u-dept-01',
-    name: 'Demo Χρήστης Τμήματος',
+    name: demoName('u-del'),
     role,
     department: 'Αίθουσα Τοκετών',
   };

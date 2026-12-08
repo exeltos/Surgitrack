@@ -89,6 +89,10 @@ export const washers: LibraryItem[] = [
   {id: 'wd1', code: 'WD-01', el: 'Πλυντήριο 1', en: 'Washer 1'},
   {id: 'wd2', code: 'WD-02', el: 'Πλυντήριο 2', en: 'Washer 2'},
 ];
+/**
+ * The Demo hospital's people (all names made up): the admin, Sterilization staff with their supervisor, one user
+ * for each clinical department and a read-only viewer. The sample records name the same people.
+ */
 export const demoUsers = [
   {
     id: 'u-admin',
@@ -104,6 +108,21 @@ export const demoUsers = [
     role: 'STERILIZATION',
     department: 'Κεντρική Αποστείρωση',
   },
+  {
+    id: 'u-ster-2',
+    name: 'Γιώργος Αλεξανδρόπουλος',
+    email: 'sterilization2@surgitrack.demo',
+    role: 'STERILIZATION',
+    department: 'Κεντρική Αποστείρωση',
+  },
+  {
+    id: 'u-ster-sup',
+    name: 'Σοφία Μαυρίδου',
+    email: 'supervisor@surgitrack.demo',
+    role: 'STERILIZATION',
+    department: 'Κεντρική Αποστείρωση',
+    supervisor: true,
+  },
   {id: 'u-or', name: 'Νίκος Δημητρίου', email: 'or@surgitrack.demo', role: 'DEPARTMENT', department: 'Χειρουργείο'},
   {
     id: 'u-gyn',
@@ -111,5 +130,29 @@ export const demoUsers = [
     email: 'gyn@surgitrack.demo',
     role: 'DEPARTMENT',
     department: 'Γυναικολογική Κλινική',
+  },
+  {
+    id: 'u-ortho',
+    name: 'Παναγιώτης Σταθόπουλος',
+    email: 'ortho@surgitrack.demo',
+    role: 'DEPARTMENT',
+    department: 'Ορθοπεδική Κλινική',
+  },
+  {
+    id: 'u-del',
+    name: 'Αικατερίνη Βλάχου',
+    email: 'delivery@surgitrack.demo',
+    role: 'DEPARTMENT',
+    department: 'Αίθουσα Τοκετών',
+  },
+  {id: 'u-ivf', name: 'Χριστίνα Λαμπράκη', email: 'ivf@surgitrack.demo', role: 'DEPARTMENT', department: 'Μονάδα IVF'},
+  {id: 'u-icu', name: 'Δέσποινα Καραγιάννη', email: 'icu@surgitrack.demo', role: 'DEPARTMENT', department: 'ΜΕΘ'},
+  {id: 'u-ed', name: 'Κωνσταντίνος Ρήγας', email: 'ed@surgitrack.demo', role: 'DEPARTMENT', department: 'ΤΕΠ'},
+  {
+    id: 'u-viewer',
+    name: 'Ιωάννα Τσακίρη',
+    email: 'viewer@surgitrack.demo',
+    role: 'VIEWER',
+    department: 'Νοσηλευτική Υπηρεσία',
   },
 ] as const;

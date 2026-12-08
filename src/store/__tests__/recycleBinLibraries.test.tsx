@@ -39,8 +39,9 @@ describe('recycle bin: libraries', () => {
     act(() => result.current.libs.addColorTape({el: 'ΔΟΚΙΜΗ', en: 'Test', colors: ['#112233'], group: 'SOLID'}));
     const tape = result.current.libs.colorTapes.find(t => t.custom)!;
     const catalogue = result.current.libs.colorTapes.find(t => !t.custom)!;
+    const before = result.current.surgi.recycleBin.length;
     act(() => result.current.libs.removeColorTape(catalogue.id));
-    expect(result.current.surgi.recycleBin).toHaveLength(0);
+    expect(result.current.surgi.recycleBin).toHaveLength(before);
     act(() => result.current.libs.removeColorTape(tape.id));
     expect(result.current.surgi.recycleBin[0]).toMatchObject({kind: 'COLOR_TAPE', label: 'ΔΟΚΙΜΗ'});
     expect(result.current.libs.colorTapes.some(t => t.id === tape.id)).toBe(false);

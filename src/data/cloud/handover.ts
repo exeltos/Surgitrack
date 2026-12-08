@@ -1,6 +1,7 @@
 import {supabase} from '../../lib/supabase';
 import {getRuntimeDataMode} from '../../config/dataMode';
 import {getRealIdentity, productionOrganizationFor} from './identity';
+import {demoUsers} from '../../core/libraries';
 
 /**
  * The other party of a handover, confirmed with their own user code and password. `signatureId` names the
@@ -28,7 +29,8 @@ export const DEMO_HANDOVER_PEOPLE: HandoverSigner[] = [
 ].map(([code, of, department]) => ({
   code,
   userId: `demo-${code.toLowerCase()}`,
-  name: `Demo Χρήστης ${of}`,
+  // The department's own person in the sample hospital (names made up, see demoUsers).
+  name: demoUsers.find(u => u.role === 'DEPARTMENT' && u.department === department)?.name || `Demo Χρήστης ${of}`,
   department,
   role: 'Χρήστης Τμήματος',
 }));
@@ -37,7 +39,7 @@ export const DEMO_HANDOVER_PEOPLE: HandoverSigner[] = [
 export const DEMO_HANDOVER_STERILIZATION: HandoverSigner = {
   code: 'ST1001',
   userId: 'demo-st1001',
-  name: 'Demo Χρήστης Αποστείρωσης',
+  name: demoUsers.find(u => u.id === 'u-ster')?.name || 'Demo Χρήστης Αποστείρωσης',
   department: 'Κεντρική Αποστείρωση',
   role: 'Αποστείρωση',
 };

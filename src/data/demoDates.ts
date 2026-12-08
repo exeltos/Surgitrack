@@ -50,3 +50,45 @@ export const shiftDemoDates = <T>(data: T, days: number): T => {
   };
   return walk(data) as T;
 };
+
+/** How far back «today» reaches in the sample (minutes): the first receipt of the morning. */
+const TODAY_SPAN = 220;
+const TODAY_MARK = /^@-(\d+)(t?)$/;
+
+/**
+ * The moment `minutes` before `now`, kept within today: early in the morning the sample's day is
+ * compressed into the minutes since midnight, so nothing written «today» lands on yesterday.
+ */
+export const demoMinutesAgo = (minutes: number, now = new Date()) => {
+  const sinceMidnight = now.getHours() * 60 + now.getMinutes();
+  const scale = Math.min(1, Math.max(0.01, (sinceMidnight - 1) / TODAY_SPAN));
+  return new Date(now.getTime() - Math.round(minutes * scale) * 6e4);
+};
+
+/**
+ * Today's part of the sample: «@-25» becomes the date and time 25 minutes ago, «@-25t» only the
+ * time, and a negative `startedAtMs` the moment that many minutes ago (a cycle under way).
+ */
+export const resolveDemoToday = <T>(data: T, now = new Date()): T => {
+  const walk = (value: unknown, key?: string): unknown => {
+    if (typeof value === 'string') {
+      const mark = TODAY_MARK.exec(value);
+      if (!mark) return value;
+      const at = demoMinutesAgo(Number(mark[1]), now);
+      const time = `${pad(at.getHours())}:${pad(at.getMinutes())}`;
+      return mark[2] ? time : `${pad(at.getDate())}/${pad(at.getMonth() + 1)}/${at.getFullYear()} ${time}`;
+    }
+    if (key === 'startedAtMs' && typeof value === 'number' && value < 0) return demoMinutesAgo(-value, now).getTime();
+    if (Array.isArray(value)) return value.map(item => walk(item));
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k, item]) => [k, walk(item, k)]));
+    return value;
+  };
+  return walk(data) as T;
+};
+
+/** "dd/mm/yyyy hh:mm" as a sortable key (newest first sorts descending). */
+export const demoSortKey = (value = '') => {
+  const display = DISPLAY.exec(value);
+  return display ? `${display[3]}${display[2]}${display[1]}${(display[4] || ' 00:00').trim()}` : value;
+};

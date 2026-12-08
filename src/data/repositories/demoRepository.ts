@@ -8,13 +8,15 @@ import {
   purchaseOrders,
   recallCases,
   receipts,
+  recycleBin,
   sets,
   sterilizationCycles,
   sterilizationReleases,
   tools,
+  workflowCheckpoints,
 } from '../demo';
 import type {SurgiInitialData, SurgiRepository} from './types';
-import {demoShiftDays, shiftDemoDates} from '../demoDates';
+import {demoShiftDays, demoSortKey, resolveDemoToday, shiftDemoDates} from '../demoDates';
 
 const cloneInitialData = (): SurgiInitialData => ({
   sets: sets.map(item => ({
@@ -47,10 +49,32 @@ const cloneInitialData = (): SurgiInitialData => ({
     checkedToolIds: [...(count.checkedToolIds || [])],
     missing: [...(count.missing || [])],
   })),
+  workflowCheckpoints: workflowCheckpoints.map(item => ({...item, checks: [...item.checks]})),
+  recycleBin: structuredClone(recycleBin),
 });
+
+const newestFirst = <T>(list: T[], at: (item: T) => string | undefined) =>
+  [...list].sort((a, b) => demoSortKey(at(b)).localeCompare(demoSortKey(at(a))));
+
+/** Dates moved to today, today's times set from now, histories newest first (as the live records are). */
+const loadDemo = (): SurgiInitialData => {
+  const data = resolveDemoToday(shiftDemoDates(cloneInitialData(), demoShiftDays()));
+  return {
+    ...data,
+    movements: newestFirst(data.movements, m => m.at),
+    issues: newestFirst(data.issues, i => i.created),
+    receipts: newestFirst(data.receipts || [], r => r.at),
+    deliveries: newestFirst(data.deliveries || [], d => d.at),
+    preparations: newestFirst(data.preparations || [], p => p.at),
+    processLoads: newestFirst(data.processLoads || [], l => l.createdAt),
+    sterilizationCycles: newestFirst(data.sterilizationCycles || [], c => c.completedAt),
+    sterilizationReleases: newestFirst(data.sterilizationReleases || [], r => r.releasedAt),
+    workflowCheckpoints: newestFirst(data.workflowCheckpoints || [], c => c.completedAt),
+  };
+};
 
 export const demoSurgiRepository: SurgiRepository = {
   mode: 'DEMO',
   // Written as of one day; every date moves to today's equivalent, so the Demo always looks current.
-  getInitialData: () => shiftDemoDates(cloneInitialData(), demoShiftDays()),
+  getInitialData: loadDemo,
 };

@@ -554,7 +554,13 @@ async function main() {
     });
 
     await step('A failed indicator sends the whole load back', async () => {
-      const load = db.process_loads.find(l => l.kind === 'STERILIZATION' && l.status === 'AWAITING_RELEASE');
+      // A load of Sets (the sample also has one with single instruments).
+      const load = db.process_loads.find(
+        l =>
+          l.kind === 'STERILIZATION' &&
+          l.status === 'AWAITING_RELEASE' &&
+          (l.items || []).every(i => i.assetKind === 'SET'),
+      );
       if (!load) throw new Error('no load awaiting release');
       const ids = load.items.map(i => i.assetId);
       const {page} = sterilization;

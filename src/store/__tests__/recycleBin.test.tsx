@@ -19,11 +19,13 @@ describe('recycle bin', () => {
 
   it('keeps a deleted instrument and puts it back into its Set', () => {
     const {result} = renderHook(() => useSurgi(), {wrapper});
+    // The sample hospital's bin already holds a few deletions.
+    const before = result.current.recycleBin.length;
     const tool = result.current.tools.find(t => t.setId)!;
     const set = result.current.sets.find(s => s.id === tool.setId)!;
     act(() => result.current.deleteTool(tool.id));
     expect(result.current.tools.some(t => t.id === tool.id)).toBe(false);
-    expect(result.current.recycleBin).toHaveLength(1);
+    expect(result.current.recycleBin).toHaveLength(before + 1);
     const after = result.current.sets.find(s => s.id === set.id)!;
     expect(after.actual).toBe(set.actual - 1);
 
@@ -32,7 +34,7 @@ describe('recycle bin', () => {
       ok = result.current.restoreFromBin(result.current.recycleBin[0].id);
     });
     expect(ok).toBe(true);
-    expect(result.current.recycleBin).toHaveLength(0);
+    expect(result.current.recycleBin).toHaveLength(before);
     const back = result.current.tools.find(t => t.id === tool.id)!;
     expect(back.setId).toBe(set.id);
     expect(result.current.sets.find(s => s.id === set.id)!.actual).toBe(set.actual);
@@ -40,6 +42,8 @@ describe('recycle bin', () => {
 
   it('restores a deleted Set with the instruments deleted with it', () => {
     const {result} = renderHook(() => useSurgi(), {wrapper});
+    // The sample hospital's bin already holds a few deletions.
+    const before = result.current.recycleBin.length;
     const set = result.current.sets.find(s => result.current.tools.some(t => t.setId === s.id))!;
     const members = result.current.tools.filter(t => t.setId === set.id).map(t => t.id);
     act(() => result.current.deleteSet(set.id, true));
@@ -52,14 +56,16 @@ describe('recycle bin', () => {
     expect(result.current.sets.some(s => s.id === set.id)).toBe(true);
     expect(members.every(id => result.current.tools.some(t => t.id === id && t.setId === set.id))).toBe(true);
     expect(result.current.sets.find(s => s.id === set.id)!.actual).toBe(members.length);
-    expect(result.current.recycleBin).toHaveLength(0);
+    expect(result.current.recycleBin).toHaveLength(before);
   });
 
   it('deletes an entry for good', () => {
     const {result} = renderHook(() => useSurgi(), {wrapper});
+    // The sample hospital's bin already holds a few deletions.
+    const before = result.current.recycleBin.length;
     const tool = result.current.tools[0];
     act(() => result.current.deleteTool(tool.id));
     act(() => result.current.purgeFromBin(result.current.recycleBin[0].id));
-    expect(result.current.recycleBin).toHaveLength(0);
+    expect(result.current.recycleBin).toHaveLength(before);
   });
 });
