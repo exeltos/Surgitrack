@@ -2649,4 +2649,22 @@ export const en: Record<string, string> = {
   'Συνολική διάρκεια προγράμματος {0} (λεπτά)': 'Whole length of program {0} (minutes)',
   'Ο κλίβανος «{0}» έχει ακόμα τον κύκλο {1}: πρώτα «Τέλος κύκλου» ή «Αποτυχία κύκλου».':
     'Sterilizer «{0}» is still running cycle {1}: first «End of cycle» or «Cycle failed».',
+  'ΜΑΖΙΚΗ ΣΥΝΘΕΣΗ ΜΕΜΟΝΩΜΕΝΩΝ': 'BATCH COMPOSITION OF SINGLE INSTRUMENTS',
+  'Μαζική σύνθεση μεμονωμένων': 'Batch composition of single instruments',
+  '{0} μεμονωμένα εργαλεία': '{0} single instruments',
+  'Ένας έλεγχος για όλα': 'One check for all',
+  'κάθε εργαλείο καταγράφεται χωριστά στο ιστορικό του και πάει προς κλιβανισμό.':
+    'each instrument is recorded separately in its history and goes on to sterilization.',
+  'Ισχύουν για όλα τα επιλεγμένα εργαλεία.': 'They apply to all selected instruments.',
+  'Επιβεβαίωση εργαλείων': 'Instruments confirmed',
+  'Τα εργαλεία και τα απαιτούμενα μέρη τους έχουν ελεγχθεί.':
+    'The instruments and their required parts have been checked.',
+  'Προαιρετική παρατήρηση· γράφεται σε κάθε εργαλείο.': 'Optional note; recorded on each instrument.',
+  'Εκτύπωση barcode για κάθε εργαλείο': 'Print a barcode for each instrument',
+  '{0} ετικέτες, μία για κάθε εργαλείο, σε μία εκτύπωση. Ξετσεκάρετε αν δεν θέλετε εκτύπωση.':
+    '{0} labels, one per instrument, in one print. Untick if you do not want to print.',
+  'Μόνο από ένα τμήμα κάθε φορά': 'Only one department at a time',
+  Κανένα: 'None',
+  'Ανοικτή αναφορά · γίνεται χωριστά': 'Open report · handled separately',
+  'Επιλεγμένα: {0} εργαλεία': 'Selected: {0} instruments',
 };

@@ -13,6 +13,7 @@ import CheckpointModal from './parts/CheckpointModal';
 import ReceiptModal from './parts/ReceiptModal';
 import IssueReportModal from './parts/IssueReportModal';
 import PreparationModal from './parts/PreparationModal';
+import PrepBatchModal from './parts/PrepBatchModal';
 import PrepMissingModal from './parts/PrepMissingModal';
 import PrepSetIssueModal from './parts/PrepSetIssueModal';
 import PrepToolManageModal from './parts/PrepToolManageModal';
@@ -158,6 +159,7 @@ export default function SterilizationPage() {
         />
       )}
       <PreparationModal s={s} />
+      <PrepBatchModal s={s} />
       <PrepMissingModal s={s} />
       <PrepSetIssueModal s={s} />
       <PrepToolManageModal s={s} />

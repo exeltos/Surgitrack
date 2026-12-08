@@ -3329,3 +3329,100 @@ html body .sterilization-workspace .ster-load-group .ster-group-action {
   background: var(--c-gray-90-3);
   color: var(--c-cyan-35);
 }
+
+/* Mass composition of single instruments: the department row, the locked rows and the print choice. */
+.prep-batch-modal .prep-batch-department {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line, #e3ebee);
+}
+.prep-batch-modal .prep-batch-department select {
+  height: 40px;
+  min-width: 0;
+  flex: 1 1 260px;
+  max-width: 420px;
+  font-weight: 600;
+}
+.prep-batch-modal .prep-batch-department select,
+.prep-batch-modal .prep-batch-department button {
+  border: 1px solid #c9d8de;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 14px;
+}
+.prep-batch-modal .prep-batch-department button {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-weight: 600;
+  color: #174f61;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.prep-batch-modal .prep-batch-department button.subtle {
+  color: #5b6472;
+  border-color: #dce7eb;
+}
+.prep-batch-modal .prep-batch-department button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.prep-batch-modal .prep-batch-pill {
+  background: #174f61;
+  color: #fff;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 12px;
+}
+.prep-batch-modal .prep-tool-row {
+  grid-template-columns: 42px minmax(0, 1.8fr) minmax(150px, 1fr);
+}
+.prep-batch-modal .prep-tool-row.prep-batch-locked {
+  opacity: 0.6;
+}
+.prep-batch-modal .prep-batch-hint {
+  display: block;
+  color: var(--muted, #4a5d66);
+  margin: -2px 0 4px;
+}
+.prep-batch-modal .prep-batch-print input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #174f61;
+}
+.prep-batch-modal .prep-batch-print {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+  align-items: start;
+  border: 1px solid #dce7eb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.prep-batch-modal .prep-batch-print.on {
+  border-color: #bfe0d0;
+  background: #f2faf6;
+}
+.prep-batch-modal .prep-batch-print b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.prep-batch-modal .prep-batch-print small {
+  display: block;
+  color: var(--muted, #4a5d66);
+  margin-top: 2px;
+}
+.prep-batch-modal .prep-batch-summary {
+  margin-right: auto;
+  color: var(--muted, #4a5d66);
+}
