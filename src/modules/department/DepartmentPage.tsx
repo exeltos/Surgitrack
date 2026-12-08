@@ -79,8 +79,13 @@ export default function DepartmentPage() {
   const ready = sourceItems.filter(item => item.asset.state === 'READY_FOR_PICKUP').length;
   const inSterilization = sourceItems.filter(item => IN_STERILIZATION_STATES.includes(item.asset.state)).length;
   const atDepartment = sourceItems.filter(item => item.asset.state === 'IN_DEPARTMENT').length;
-  // The open issues of what this page lists (an issue names its Set or instrument by barcode first).
+  // The open issues of what this page lists (an issue names its Set or instrument by barcode first). On the Sets page a
+  // problem reported on an instrument inside one of the Sets counts too (as on the Set card).
   const listedBarcodes = new Set(sourceItems.map(item => item.asset.barcode.toUpperCase()));
+  if (category === 'SETS') {
+    const setIds = new Set(departmentSets.map(set => set.id));
+    for (const tool of tools) if (tool.setId && setIds.has(tool.setId)) listedBarcodes.add(tool.barcode.toUpperCase());
+  }
   const openIssues = issues.filter(
     issue =>
       issue.department === dept &&

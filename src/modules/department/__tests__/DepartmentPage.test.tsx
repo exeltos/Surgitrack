@@ -27,4 +27,10 @@ describe('Department page', () => {
     fireEvent.click(screen.getByRole('button', {name: /Μεμονωμένα εργαλεία/}));
     expect(screen.getByText('ΜΕΜΟΝΩΜΕΝΑ ΕΡΓΑΛΕΙΑ')).toBeInTheDocument();
   });
+
+  it('counts on the Sets page the open problems reported on instruments inside its Sets', () => {
+    renderPage(<DepartmentPage />, {path: '/department', signedIn: department});
+    // Demo Χειρουργείο: 2 open reports name a Set, 3 more name an instrument inside one of its Sets.
+    expect(screen.getByRole('button', {name: /Ανοικτές εκκρεμότητες/}).textContent).toContain('5');
+  });
 });
