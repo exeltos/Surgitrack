@@ -2570,6 +2570,14 @@ html body .replacements > section {
   display: flex;
   flex-direction: column;
 }
+/* Inside Εκκρεμότητες the replacements and orders tabs keep the same spacing as the problems tab: 12px under the tabs,
+   8px under the counters and under the search bar (the extra 10px gap made the two tabs look different). */
+html body .replacements.embedded {
+  gap: 0;
+}
+html body .replacements.embedded > .asset-filter-bar {
+  margin-bottom: 8px;
+}
 html body .replacements-fixed th.col-status {
   width: 190px;
 }
