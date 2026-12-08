@@ -354,7 +354,7 @@ async function main() {
       await modal.locator('.prep-select-all-row').click();
       await modal.getByText('Ακεραιότητα & λειτουργικότητα').click();
       await modal.getByText('Σύνθεση & συναρμολόγηση').click();
-      await modal.getByRole('button', {name: 'Ολοκλήρωση · Προς κλιβανισμό'}).click();
+      await modal.getByRole('button', {name: 'Ολοκλήρωση · Προς αποστείρωση'}).click();
       await saved(sterilization);
       expectEqual(row('instrument_sets', setId).state, 'IN_PACKAGING', 'state saved');
     });
@@ -638,7 +638,7 @@ async function main() {
       await page.getByRole('button', {name: 'Παραγγελία αγοράς'}).click();
       const dialog = page.getByRole('dialog', {name: 'Νέα παραγγελία αγοράς'});
       await dialog.getByText(lost.code).first().waitFor();
-      await dialog.getByRole('button', {name: 'Καταχώρηση παραγγελίας'}).click();
+      await dialog.getByRole('button', {name: 'Καταχώριση παραγγελίας'}).click();
       await page.getByRole('button', {name: 'Καταχώρηση', exact: true}).click();
       await saved(admin);
       const added = db.purchase_orders.filter(o => !before.has(o.id));
