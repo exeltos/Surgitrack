@@ -369,7 +369,7 @@ export default function IssuesPage() {
                             </td>
                             <td>
                               {i.created}
-                              {i.reportedBy && <small className="row-sub">{i.reportedBy}</small>}
+                              {i.reportedBy && <small className="row-sub issue-person">{i.reportedBy}</small>}
                             </td>
                             {withPhotos && (
                               <td>
@@ -399,7 +399,7 @@ export default function IssuesPage() {
                                     {issueWithdrawn(i) ? tr('Αποσύρθηκε') : tr('Επιλυμένη')}
                                   </span>
                                   {/* Who made the final assessment (reports closed before it was kept have none). */}
-                                  {i.resolvedBy && <small className="row-sub">{i.resolvedBy}</small>}
+                                  {i.resolvedBy && <small className="row-sub issue-person">{i.resolvedBy}</small>}
                                 </>
                               )}
                             </td>
