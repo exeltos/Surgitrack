@@ -346,7 +346,7 @@ export default function IndicatorsPage() {
               <ul className="ind-rows" aria-labelledby="ind-eq">
                 {equipment.map(e => (
                   <li key={e.name}>
-                    <b>{e.name}</b>
+                    <b>{trData(e.name)}</b>
                     <Bar value={e.cycles} max={equipment[0]?.cycles || 1} />
                     <strong>
                       {e.cycles} <small>{e.cycles === 1 ? L('κύκλος', 'cycle') : L('κύκλοι', 'cycles')}</small>

@@ -156,6 +156,8 @@ const DATA_PATTERNS: Array<[RegExp, string]> = [
   [/^Αποδεσμεύτηκε$/, 'Released'],
   [/^Βιολογικός δείκτης επιτυχής$/, 'Biological indicator passed'],
   [/^Βιολογικός δείκτης ανεπιτυχής$/, 'Biological indicator failed'],
+  // A sterilizer program's whole length: «134°C · 5 min · σύνολο 45 min».
+  [/^σύνολο (.+)$/, 'total $1'],
 ];
 /** The patterns that span several " · " parts, tried on the whole text first. */
 const WHOLE_PATTERNS = DATA_PATTERNS.filter(([pattern]) => pattern.source.includes(' · '));
@@ -164,7 +166,14 @@ const WHOLE_PATTERNS = DATA_PATTERNS.filter(([pattern]) => pattern.source.includ
  * A stored text as one known entry: a record wording («Διαγραφή Σετ» there is "Set deleted", not the button), a stage
  * (stored places are stages, never buttons: «Καθαρισμός» there is the Cleaning stage, not "Clear"), else the UI text.
  */
-const known = (text: string) => en[`record|${text}`] || en[`stage|${text}`] || en[text];
+const known = (text: string) => hospitalNames[text] || en[`record|${text}`] || en[`stage|${text}`] || en[text];
+
+/** The English names the hospital gave its own things (sterilizers, washers): stored records name them in Greek. */
+let hospitalNames: Record<string, string> = {};
+export function setHospitalNames(names: Array<{el?: string; en?: string}>) {
+  hospitalNames = {};
+  for (const {el, en: english} of names) if (el && english && el !== english) hospitalNames[el.trim()] = english;
+}
 
 const applyPattern = (text: string, patterns: Array<[RegExp, string]>, inner: (value: string) => string) => {
   for (const [pattern, english] of patterns) {

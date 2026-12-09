@@ -1,4 +1,5 @@
 import {createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode} from 'react';
+import {setHospitalNames} from '../i18n';
 import {type SurgiDataMode} from '../data/repositories';
 import type {CloudWorkspace} from '../data/cloud/CloudWorkspaceGate';
 import type {SurgiStoreValue} from './types';
@@ -148,6 +149,11 @@ export function SurgiProvider({
   } = useSurgiStore({dataMode, cloud});
   // Studio settings the actions read (workflow stages and policies, permissions): a change must reach them.
   const {sterilizationWorkflow, rolePermissions, systemSettings, sterilizers, washers} = useLibraries();
+
+  // Records name a sterilizer or washer in Greek: the English UI shows the English name the hospital gave it.
+  useLayoutEffect(() => {
+    setHospitalNames([...(sterilizers ?? []), ...(washers ?? [])]);
+  }, [sterilizers, washers]);
 
   // Every print names the hospital and the person printing (see printStamp).
   const organizationName = cloud?.organizationName;
