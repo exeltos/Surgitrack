@@ -3758,3 +3758,19 @@ html body .sterilization-workspace .ster-list-head,
 html body .sterilization-workspace .ster-list-scroll {
   scrollbar-gutter: stable both-edges;
 }
+/* «Δοκιμές» on a computer: the page fits the window and only the list scrolls (the page scrolled a little too). */
+@media (min-width: 901px) {
+  html body .equipment-page:has(> .equipment-tests-tab) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  html body .equipment-page > .equipment-tests-tab {
+    flex: 1 1 auto;
+  }
+  html body .equipment-page > .equipment-tests-tab > .equipment-tests-scroll {
+    flex: 1 1 auto;
+    max-height: none;
+  }
+}
