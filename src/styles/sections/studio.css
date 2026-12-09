@@ -1,9 +1,6 @@
 /* Studio. Moved together from overrides.css; cascade order is intentional. */
 
 /* Studio v0.29.6 — Hospital access workspace */
-.studio-users-panel > .studio-panel-head {
-  align-items: flex-start;
-}
 .studio-users-panel {
   display: flex !important;
   flex-direction: column !important;
@@ -379,12 +376,6 @@
   font-weight: 600;
 }
 @media (max-width: 900px) {
-  .studio-users-panel > .studio-panel-head {
-    flex-direction: column !important;
-  }
-  .studio-users-panel > .studio-panel-head select {
-    width: 100% !important;
-  }
   .roles-guide-head {
     display: none;
   }
@@ -528,9 +519,6 @@
   display: flex;
   flex-direction: column;
   padding: 0 16px 16px;
-}
-.studio-users-panel > .studio-panel-head {
-  flex: 0 0 auto;
 }
 
 /* The platform owner's start page in Studio. */
@@ -3283,4 +3271,53 @@ html body .studio-body-roles .roles-guide-scroll {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* Owner › Users: no frame around the users; the hospital picker sits at the top right of the page and the data label
+   beside the title. */
+html body .studio-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+html body .studio-title-line h1 {
+  margin: 0;
+}
+html body select.studio-head-org-select {
+  flex: 0 1 auto;
+  min-width: 280px;
+  max-width: 420px;
+  height: 40px;
+}
+html body .studio-users-panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html body .studio-users-panel .hospital-people {
+  padding: 0;
+}
+/* The reminder of people without a password of their own: at the right of the counts' row, not a band of its own. */
+html body .people-counts > .people-reminder {
+  flex-wrap: nowrap;
+  margin: 0 0 0 auto;
+  padding: 3px 4px 3px 12px;
+  gap: 10px;
+}
+html body .people-counts > .people-reminder > span:not(.people-reminder-ask) {
+  flex: 0 1 auto;
+}
+@media (max-width: 900px) {
+  html body .studio-head:has(.studio-head-org-select) {
+    flex-wrap: wrap;
+  }
+  html body select.studio-head-org-select {
+    width: 100%;
+    max-width: none;
+  }
+  html body .people-counts > .people-reminder {
+    flex-wrap: wrap;
+    margin: 0;
+  }
 }

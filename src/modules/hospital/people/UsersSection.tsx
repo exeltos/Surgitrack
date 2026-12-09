@@ -506,7 +506,6 @@ export default function UsersSection({s}: {s: PeopleState}) {
               </div>
             )}
 
-            {platform && !demo && !demoSeats && <PasswordReminder s={s} />}
             <div className="people-counts" role="group" aria-label={L('Σύνοψη χρηστών', 'Users at a glance')}>
               {online && (
                 <button
@@ -552,6 +551,7 @@ export default function UsersSection({s}: {s: PeopleState}) {
                   {label} <b>{listed.filter(m => invitedAt(m) === undefined && test(m)).length}</b>
                 </button>
               ))}
+              {platform && !demo && !demoSeats && <PasswordReminder s={s} />}
             </div>
             <div className="people-head">
               <span>
