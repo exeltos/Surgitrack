@@ -149,6 +149,15 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
                     placeholder={tr('Προαιρετική παρατήρηση· γράφεται σε κάθε εργαλείο.')}
                   />
                 </label>
+                <label className={`prep-batch-print ${batchPrepPrint ? 'on' : ''}`}>
+                  <input type="checkbox" checked={batchPrepPrint} onChange={e => setBatchPrepPrint(e.target.checked)} />
+                  <span>
+                    <b>
+                      <Printer size={15} /> {tr('Εκτύπωση barcode για κάθε εργαλείο')}
+                    </b>
+                    <small>{tr('{0} ετικέτες σε μία εκτύπωση', n)}</small>
+                  </span>
+                </label>
               </section>
             </aside>
             <section className="prep-tools-panel">
@@ -238,15 +247,6 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
               {tr('Επιλεγμένα: {0} εργαλεία', n)}
               {batchPrepDepartment && ` · ${trData(batchPrepDepartment)}`}
             </span>
-            <label className={`prep-batch-print ${batchPrepPrint ? 'on' : ''}`}>
-              <input type="checkbox" checked={batchPrepPrint} onChange={e => setBatchPrepPrint(e.target.checked)} />
-              <span>
-                <b>
-                  <Printer size={15} /> {tr('Εκτύπωση barcode για κάθε εργαλείο')}
-                </b>
-                <small>{tr('{0} ετικέτες σε μία εκτύπωση', n)}</small>
-              </span>
-            </label>
             <button onClick={closeBatchPrep}>{tr('Ακύρωση')}</button>
             <button className="primary" disabled={!batchPrepReady} onClick={completeBatchPrep}>
               <Flame size={16} /> {tr('Ολοκλήρωση · Προς αποστείρωση')} ({n})

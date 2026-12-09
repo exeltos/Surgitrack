@@ -49,6 +49,9 @@
     margin: 0 10px 9px;
     padding: 8px;
   }
+}
+/* Composition: the two prints sit in the side column, except on a short screen (see the end of this file). */
+@media (min-width: 1101px) and (min-height: 831px) {
   html body .prep-workspace-modal .prep-head-prints {
     display: none !important;
   }
@@ -3504,7 +3507,8 @@ html body .prep-batch-modal .prep-batch-print b {
 html body .prep-batch-modal .prep-batch-print small {
   font-size: 12.5px;
 }
-html body .prep-batch-modal .prep-actions .prep-batch-print {
+/* The selection summary sits at the far left of the footer, the two buttons at the right. */
+html body .prep-batch-modal .prep-actions .prep-batch-summary {
   margin-right: auto;
 }
 html body .prep-batch-modal .prep-process-checks {
@@ -3585,5 +3589,135 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
   }
   html body .load-release-modal .load-manifest > div > .release-item-fail {
     grid-column: 3;
+  }
+}
+
+/* Composition and mass composition on a tablet or a short laptop screen (two columns, little height): the side column
+   fits without scrolling and its items spread over the whole card. The user and time keep to one row, the subtitles
+   and the second warning line step aside, the spacing is tighter. */
+@media (min-width: 1101px) and (max-height: 940px) {
+  html body .prep-workspace-body {
+    grid-template-columns: minmax(400px, 36%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 14px;
+  }
+  html body .prep-workspace-modal .prep-control-panel {
+    gap: 8px;
+  }
+  html body .prep-workspace-modal .prep-control-panel .prep-meta-line strong {
+    white-space: nowrap;
+  }
+  html body .prep-workspace-modal .prep-control-panel .prep-meta-line small,
+  html body .prep-workspace-modal .prep-quality-section > .prep-section-head span,
+  html body .prep-workspace-modal .prep-block-warning .prep-block-hint,
+  html body .prep-workspace-modal .prep-quality-section .prep-process-checks > strong {
+    display: none;
+  }
+  html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 7px;
+  }
+  html body .prep-workspace-modal .prep-control-panel .prep-meta-line {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  html body .prep-workspace-modal .prep-quality-section > .prep-section-head {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    min-height: 0;
+  }
+  html body .prep-workspace-modal .prep-check-summary {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  html body .prep-workspace-modal .prep-block-warning {
+    padding: 6px 10px;
+  }
+  html body .prep-workspace-modal .prep-quality-section .prep-process-checks {
+    gap: 5px;
+    margin: 0;
+  }
+  html body .prep-workspace-modal .prep-process-checks > label {
+    padding: 5px 10px;
+    min-height: 0;
+  }
+  html body .prep-workspace-modal .shelf-life-picker {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  html body .prep-workspace-modal .shelf-life-title span {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  html body .prep-workspace-modal .shelf-life-options button,
+  html body .prep-workspace-modal .prep-print-actions button {
+    height: 34px;
+    min-height: 34px;
+  }
+  html body .prep-workspace-modal .prep-print-actions {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  html body .prep-batch-modal .prep-quality-section .prep-batch-print {
+    margin: 0;
+  }
+}
+/* Shorter still (a tablet held sideways), the Set's composition: each check's explanation keeps to one line, the two
+   prints move up to the header (as on a narrow screen) and the note is one line high. The mass composition has room. */
+@media (min-width: 1101px) and (max-height: 830px) {
+  html body .prep-batch-modal .prep-control-panel > .prep-quality-section {
+    gap: 4px;
+  }
+  html body .prep-workspace-modal .prep-side-prints {
+    display: none;
+  }
+  html body .prep-workspace-modal:not(.prep-batch-modal) .prep-note-field textarea {
+    height: 36px;
+    min-height: 36px;
+  }
+  html body .prep-workspace-modal:not(.prep-batch-modal) .prep-process-checks > label {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  html body .prep-workspace-modal:not(.prep-batch-modal) .prep-process-checks > label span {
+    min-width: 0;
+  }
+  html body .prep-workspace-modal:not(.prep-batch-modal) .prep-process-checks > label small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+}
+/* Composition, two columns: the count (0/10) stays on the list's title row at the right; the description gives way
+   with «…» when the row is short (it fell to a row of its own on a tablet). */
+@media (min-width: 1101px) {
+  html body .prep-workspace-modal .prep-tools-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+  html body .prep-workspace-modal .prep-tools-toolbar .prep-tools-toolbar-actions {
+    width: auto;
+    margin-left: auto;
+  }
+  html body .prep-workspace-modal .prep-tools-heading-block {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  html body .prep-workspace-modal .prep-tools-heading-block > div {
+    flex-wrap: nowrap;
+  }
+  html body .prep-workspace-modal .prep-tools-heading-block > div > strong,
+  html body .prep-workspace-modal .prep-tools-heading-block > div > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  html body .prep-workspace-modal .prep-tools-heading-block > div > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }
