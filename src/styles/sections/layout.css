@@ -354,6 +354,23 @@ html body .topbar .role-switch select {
     display: none;
   }
 }
+/* The role picker on a phone takes the room the icons leave, at least enough for a word, and ends with «…» instead
+   of a cut word («Διαχειριστ»); the icons sit a little closer so each keeps its full size. */
+@media (max-width: 760px) {
+  html body .topbar .role-switch:not(:has(.role-switch-hospital)) {
+    flex: 1 1 auto;
+  }
+  html body .topbar .role-switch:not(:has(.role-switch-hospital)) select {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 84px;
+    max-width: none;
+    text-overflow: ellipsis;
+  }
+  html body .topbar .top-actions {
+    gap: 3px;
+  }
+}
 /* Evaluation Demo: «Rate this screen» as a star in the DEMO line (with the person's rating once given). */
 html body .demo-bar .demo-bar-rate {
   padding: 5px 8px;

@@ -70,6 +70,16 @@ const createDemoInitialData = (): LibraryState => ({
     sterileShelfLifeMonths: 6,
     // The wards that count the instruments when they send a Set (the Orthopaedic one did, and found one missing).
     surgicalCountDepartments: ['Ορθοπεδική Κλινική', 'Χειρουργείο'],
+    // How many of each kind the hospital keeps in Stock: some are below it, one is out (and on order).
+    stockMinimums: {
+      'C:08.280.18': 2,
+      'C:12.320.20': 4,
+      'C:10.110.16': 3,
+      'C:24.180.20': 2,
+      'C:05.220.18': 2,
+      'C:70.510.05': 2,
+      'C:AMBU-MSK-4': 4,
+    },
     hospitalDetails: {address: 'Οδός Δοκιμής 1, Λάρισα', phone: '2410 000000', contactName: 'Γραφείο Αποστείρωσης'},
   },
   sterilizationWorkflow: {
@@ -82,7 +92,7 @@ const createDemoInitialData = (): LibraryState => ({
 
 export const demoAdminRepository: AdminRepository = {
   mode: 'DEMO',
-  // v2: the fuller sample hospital (equipment with tests, a plasma sterilizer); an older saved Demo starts afresh.
-  storageKey: 'surgitrack-admin-core-demo-v2',
+  // v3: named Demo users, stock minimums, cycle letters and programs per sterilizer; an older saved Demo starts afresh.
+  storageKey: 'surgitrack-admin-core-demo-v3',
   getInitialData: createDemoInitialData,
 };

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {codeLabel} from '../../core/toolCode';
 import {useState} from 'react';
 import {ChevronDown, ChevronRight, TriangleAlert} from 'lucide-react';
@@ -33,7 +34,7 @@ export default function BatchSetTools({
               return (
                 <li key={tool.id} className={openIssues.length ? 'has-issue' : ''}>
                   <span className="mono">{tool.barcode}</span>
-                  <strong title={tool.name}>{tool.name}</strong>
+                  <strong title={displayAssetName(tool.name)}>{displayAssetName(tool.name)}</strong>
                   <span>{codeLabel(tool.code)}</span>
                   <span className="batch-set-tools-state">
                     {openIssues.map(i => (
@@ -51,7 +52,7 @@ export default function BatchSetTools({
             })}
           </ul>
         ) : (
-          <p>{tr('Το Σετ δεν έχει καταχωρημένα εργαλεία.')}</p>
+          <p>{tr('Το Σετ δεν έχει καταχωρισμένα εργαλεία.')}</p>
         ))}
     </div>
   );

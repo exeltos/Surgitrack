@@ -1,4 +1,5 @@
-/* Help & Information Center: the role-aware user manual, opened from the header. */
+/* Help & Information Center: the role-aware user manual, opened from the header. The whole panel is tinted
+   (top bar, sections, around the page) so it reads as "the guide" over the app; the page itself is a white card. */
 .help-panel-shell {
   position: fixed;
   inset: 0;
@@ -18,7 +19,7 @@
   display: grid;
   grid-template-rows: 58px minmax(0, 1fr);
   overflow: hidden;
-  background: var(--c-white);
+  background: var(--c-teal-95);
   box-shadow: -12px 0 40px rgba(15, 35, 45, 0.18);
   animation: help-slide-in 0.22s ease-out both;
 }
@@ -42,7 +43,7 @@
   gap: 16px;
   align-items: center;
   padding: 0 14px;
-  border-bottom: 1px solid var(--c-gray-90);
+  border-bottom: 1px solid var(--c-teal-90);
 }
 .manual-brand {
   display: flex;
@@ -71,7 +72,7 @@
 }
 .manual-brand small {
   font-size: 11px;
-  color: var(--c-cyan-50-2);
+  color: var(--c-cyan-45-4);
 }
 .manual-search {
   display: flex;
@@ -82,7 +83,7 @@
   padding: 0 9px;
   border: 1px solid var(--c-gray-90-2);
   border-radius: 8px;
-  background: var(--c-gray-100-2);
+  background: var(--c-white);
   color: var(--st-muted);
 }
 .manual-search input {
@@ -107,7 +108,7 @@
   align-items: center;
   gap: 10px;
   font-size: 11px;
-  color: var(--c-cyan-50-2);
+  color: var(--c-cyan-45-4);
 }
 .manual-close {
   width: 34px;
@@ -121,26 +122,23 @@
   cursor: pointer;
 }
 .manual-close:hover {
-  background: var(--c-gray-95);
+  background: rgba(255, 255, 255, 0.6);
 }
 .manual-body {
   min-height: 0;
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
-  background: var(--c-gray-100-2);
 }
 .manual-sidebar {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--c-gray-90);
-  background: var(--c-white);
 }
 .manual-side-label {
   padding: 14px 14px 4px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--c-gray-45);
+  color: var(--c-cyan-45-4);
 }
 /* The sections in the groups of the app's menu. */
 .manual-nav-group + .manual-nav-group {
@@ -176,38 +174,44 @@
 }
 .manual-nav button:hover,
 .manual-side-bottom button:hover {
-  background: var(--c-gray-95);
+  background: rgba(255, 255, 255, 0.55);
 }
+/* The open section: a white pill, like the page it opens. */
 .manual-nav button.active,
 .manual-side-bottom button.active {
-  background: var(--c-gray-95-3);
-  color: var(--c-cyan-40);
+  background: var(--c-white);
+  color: var(--c-teal-30);
   font-weight: 650;
+  box-shadow: 0 1px 3px rgba(15, 35, 45, 0.12);
 }
 .manual-nav-empty {
   padding: 12px 8px;
   font-size: 12px;
-  color: var(--c-cyan-55-4);
+  color: var(--c-cyan-45-4);
 }
 .manual-side-bottom {
   padding: 8px;
-  border-top: 1px solid var(--c-gray-90);
+  border-top: 1px solid var(--c-teal-90);
 }
 .manual-version {
   display: flex;
   justify-content: space-between;
   margin: 8px 4px 2px;
   padding-top: 8px;
-  border-top: 1px solid var(--c-gray-95);
+  border-top: 1px solid var(--c-teal-90);
   font-size: 11px;
-  color: var(--c-gray-45);
+  color: var(--c-cyan-45-4);
 }
+/* The page: a white card on the tinted panel. */
 .manual-article,
 .manual-special {
   min-width: 0;
   overflow: auto;
+  margin: 14px 16px 14px 4px;
   padding: 24px 30px 40px;
+  border-radius: 14px;
   background: var(--c-white);
+  box-shadow: 0 2px 14px rgba(15, 35, 45, 0.1);
 }
 .manual-breadcrumb {
   display: flex;
@@ -476,9 +480,7 @@
   }
   .manual-sidebar {
     max-height: none;
-    padding: 10px 16px;
-    border-right: 0;
-    border-bottom: 1px solid var(--c-gray-90);
+    padding: 10px 8px 2px;
   }
   .manual-sidebar > :not(.manual-mobile-pick) {
     display: none;
@@ -490,9 +492,12 @@
   .manual-search kbd {
     display: none;
   }
+  /* A narrower margin and corner on a phone, so the page keeps its width. */
   .manual-article,
   .manual-special {
-    padding: 18px 16px 32px;
+    margin: 8px;
+    padding: 18px 14px 32px;
+    border-radius: 10px;
   }
 }
 
@@ -661,49 +666,6 @@
   border-color: var(--c-cyan-85);
 }
 
-/* Platform owner: the PDF manuals */
-.owner-manuals {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 14px;
-  margin-top: 18px;
-}
-.owner-manuals section {
-  display: grid;
-  gap: 14px;
-  padding: 16px;
-  border: 1px solid var(--st-line);
-  border-radius: 12px;
-  background: var(--c-white);
-}
-.owner-manual-head {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  color: var(--st-teal);
-}
-.owner-manual-head b {
-  display: block;
-  color: var(--st-ink);
-  font-size: 15px;
-}
-.owner-manual-head small {
-  color: var(--st-muted);
-}
-.owner-manual-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.owner-manual-actions a.app-button {
-  text-decoration: none;
-}
-.manual-special .owner-manuals-note {
-  margin-top: 14px;
-  color: var(--st-muted);
-  font-size: 13px;
-}
-
 /* The phone's section pick list (hidden on wider screens, where the sidebar lists the sections). */
 .manual-mobile-pick {
   display: none;
@@ -717,4 +679,14 @@
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+}
+
+/* High contrast: the white card and the open section get an edge, not only a shade apart from the tint. */
+[data-contrast='high'] .manual-article,
+[data-contrast='high'] .manual-special {
+  outline: 1px solid var(--c-cyan-45-4);
+}
+[data-contrast='high'] .manual-nav button.active,
+[data-contrast='high'] .manual-side-bottom button.active {
+  box-shadow: inset 0 0 0 1px var(--c-cyan-45-4);
 }

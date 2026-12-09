@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import {CheckCircle2} from 'lucide-react';
 import AppButton from '../ui/AppButton';
@@ -71,7 +72,7 @@ export default function ResolveIssueDialog({
           <div>
             <h3>{tr('Επίλυση εκκρεμότητας;')}</h3>
             <p>
-              {trData(issue.type)} · {issue.asset}
+              {trData(issue.type)} · {displayAssetName(issue.asset)}
             </p>
             {also.length > 0 && (
               <p className="resolve-issue-also">

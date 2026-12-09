@@ -1,4 +1,4 @@
-import {departments, specialties, toolCategories} from './libraries';
+import {departments, specialties, sterilizers, toolCategories, washers} from './libraries';
 
 /**
  * Built-in Greek → English medical glossary (no external service), used to show names that
@@ -114,8 +114,8 @@ const PHRASES: Array<[string, string]> = [
   ['Κοντέινερ', 'Containers'],
   ['Κλίβανος', 'Sterilizer'],
   ['Κλίβανος Ατμού', 'Steam Sterilizer'],
-  ['Πλυντήριο', 'Washer-Disinfector'],
-  ['Πλυντικό Απολυμαντικό', 'Washer-Disinfector'],
+  ['Πλυντήριο', 'Washer-disinfector'],
+  ['Πλυντικό Απολυμαντικό', 'Washer-disinfector'],
   ['Υπέρηχοι', 'Ultrasonic Cleaner'],
 ];
 
@@ -204,6 +204,125 @@ const WORDS: Array<[string, string]> = [
   ['-', '-'],
 ];
 
+/** Instruments, Sets and equipment: the words their names are made of (catalogue order: the noun first). */
+const INSTRUMENT_WORDS: Array<[string, string]> = [
+  ['Σετ', 'Set'],
+  ['Ψαλίδι', 'Scissors'],
+  ['Λαβίδα', 'Forceps'],
+  ['Άγκιστρο', 'Retractor'],
+  ['Βελονοκάτοχο', 'Needle holder'],
+  ['Ευθεία', 'straight'],
+  ['Ευθύ', 'straight'],
+  ['Κυρτό', 'curved'],
+  ['Κυρτή', 'curved'],
+  ['Ανατομική', 'dissecting'],
+  ['Αιμοστατική', 'haemostatic'],
+  ['Λαβή', 'Handle'],
+  ['Νυστεριού', 'scalpel'],
+  ['Σεντονιών', 'towel'],
+  ['Τολυπίων', 'sponge'],
+  ['Διαστολέας', 'Retractor'],
+  ['Κοιλίας', 'abdominal'],
+  ['Σωλήνας', 'Tube'],
+  ['Αναρρόφησης', 'suction'],
+  ['Ίριδος', 'iris'],
+  ['Ραμμάτων', 'suture'],
+  ['Κύπελλο', 'Bowl'],
+  ['Ανοξείδωτο', 'stainless'],
+  ['Νεφροειδές', 'Kidney dish'],
+  ['Θυρεοειδούς', 'thyroid'],
+  ['Αγγειολαβίδα', 'Vascular clamp'],
+  ['Οστεοκόπτης', 'Bone cutter'],
+  ['Οστεολαβίδα', 'Bone rongeur'],
+  ['Ρίνη', 'Rasp'],
+  ['Οστών', 'bone'],
+  ['Ξέστρο', 'Curette'],
+  ['Σφύρα', 'Mallet'],
+  ['Σμίλη', 'Osteotome'],
+  ['Ανασπαστήρας', 'Elevator'],
+  ['Περιοστέου', 'periosteal'],
+  ['Οπτική', 'Telescope'],
+  ['Θήκη', 'Sheath'],
+  ['Αρθροσκοπίου', 'arthroscope'],
+  ['Σύλληψης', 'grasping'],
+  ['Διπολική', 'bipolar'],
+  ['Μικροχειρουργικής', 'microsurgical'],
+  ['Επισιοτομής', 'episiotomy'],
+  ['Κάτοπτρο', 'Speculum'],
+  ['Κόλπου', 'vaginal'],
+  ['Τραχήλου', 'cervical'],
+  ['Διαστολείς', 'Dilators'],
+  ['Μήτρας', 'uterine'],
+  ['Υστερόμετρο', 'Uterine sound'],
+  ['Υστεροσκόπιο', 'Hysteroscope'],
+  ['Οδηγός', 'Guide'],
+  ['Βελόνας', 'needle'],
+  ['Βελόνα', 'Needle'],
+  ['Ωοληψίας', 'oocyte retrieval'],
+  ['Λαπαροσκοπική', 'Laparoscopic'],
+  ['Λαπαροσκοπικό', 'Laparoscopic'],
+  ['Λαπαροσκοπικής', 'laparoscopic'],
+  ['Τροκάρ', 'Trocar'],
+  ['Κλιπσοβάτο', 'Clip applier'],
+  ['Ρεκτοσκοπίου', 'resectoscope'],
+  ['Ηλεκτρόδιο', 'Electrode'],
+  ['Αγκύλης', 'loop'],
+  ['Τραχείας', 'tracheal'],
+  ['Μονόδοντο', 'single-tooth'],
+  ['Ασκός', 'Bag'],
+  ['Αναζωογόνησης', 'resuscitation'],
+  ['Παιδικός', 'paediatric'],
+  ['Παιδικό', 'paediatric'],
+  ['Νεογνικός', 'neonatal'],
+  ['Μάσκα', 'Mask'],
+  ['Σιλικόνης', 'silicone'],
+  ['Βαλβίδα', 'Valve'],
+  ['Αποθέματος', 'reservoir'],
+  ['Λάμα', 'Blade'],
+  ['Λαρυγγοσκοπίου', 'laryngoscope'],
+  ['Βασικό', 'basic'],
+  ['Ορθοπεδικό', 'orthopaedic'],
+  ['Ισχίου', 'hip'],
+  ['Γόνατος', 'knee'],
+  ['Γυναικολογικής', 'gynaecological'],
+  ['Λαπαροτομίας', 'laparotomy'],
+  ['Νευροχειρουργικό', 'neurosurgical'],
+  ['Συρραφής', 'suture'],
+  ['Χολοκυστεκτομής', 'cholecystectomy'],
+  ['Ουρολογικό', 'urology'],
+  ['Υστεροσκόπησης', 'hysteroscopy'],
+  ['Αρθροσκόπησης', 'arthroscopy'],
+  ['Γενικής', 'general'],
+  ['Κρανιοτομίας', 'craniotomy'],
+  ['Τραχειοστομίας', 'tracheostomy'],
+  ['Εμβρυομεταφοράς', 'embryo transfer'],
+  ['Μικροεπεμβάσεων', 'minor procedures'],
+  ['Αγγειοχειρουργικό', 'vascular'],
+  ['Απόξεσης', 'D&C'],
+  ['Θυρεοειδεκτομής', 'thyroidectomy'],
+  ['Βιοψίας', 'biopsy'],
+  ['Αναρροφητήρας', 'Aspirator'],
+  ['Βλεννών', 'mucus'],
+  ['Μαστού', 'breast'],
+  ['Πλυντήριο', 'Washer'],
+  ['Πλάσμα', 'Plasma'],
+];
+
+/** Runs of words that read as one (checked before the single words). */
+const INSTRUMENT_RUNS: Array<[string, string]> = [
+  ['Λαβίδα Ανατομική', 'Dissecting forceps'],
+  ['Λαβίδα Χειρουργική', 'Surgical forceps'],
+  ['Αιμοστατική Λαβίδα', 'Haemostatic forceps'],
+  ['Άγκιστρο Ψηλάφησης', 'Probe hook'],
+  ['Ομφαλίου Λώρου', 'umbilical cord'],
+  ['Φυσιολογικού Τοκετού', 'normal delivery'],
+  ['Καισαρικής Τομής', 'caesarean section'],
+  ['Στοιχείο Εργασίας', 'Working element'],
+  ['Κλίβανος Ατμού', 'Steam Sterilizer'],
+  ['Κλίβανο Ατμού', 'Steam Sterilizer'],
+  ['Ορθοπεδική Σφύρα', 'Orthopaedic mallet'],
+];
+
 const phraseMap = new Map<string, string>();
 const wordMap = new Map<string, string>();
 // The built-in libraries already carry their own English; they are part of the glossary too.
@@ -212,6 +331,13 @@ const wordMap = new Map<string, string>();
 });
 PHRASES.forEach(([el, en]) => phraseMap.set(normalizeGreek(el), en));
 WORDS.forEach(([el, en]) => wordMap.set(normalizeGreek(el), en));
+INSTRUMENT_WORDS.forEach(([el, en]) => {
+  const key = normalizeGreek(el);
+  if (!wordMap.has(key)) wordMap.set(key, en);
+});
+const runMap = new Map(INSTRUMENT_RUNS.map(([el, en]) => [normalizeGreek(el), en]));
+// The library's sterilizers and washers, by their own English names.
+[...sterilizers, ...washers].forEach(item => phraseMap.set(normalizeGreek(item.el), item.en));
 
 const HEAD_NOUNS = new Set([
   'Ward',
@@ -224,6 +350,7 @@ const HEAD_NOUNS = new Set([
   'Room',
   'Rooms',
   'Centre',
+  'Set',
 ]);
 
 const hasGreek = (value: string) => /[Ͱ-Ͽἀ-῿]/.test(value);
@@ -237,7 +364,14 @@ export const translateToEnglish = (greek: string): string | undefined => {
   if (phrase) return phrase;
   const words = key.split(' ');
   const out: string[] = [];
-  for (const word of words) {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    const run = runMap.get(`${word} ${words[i + 1]}`);
+    if (run) {
+      out.push(run);
+      i++;
+      continue;
+    }
     if (!hasGreek(word)) {
       out.push(word);
       continue;
@@ -248,7 +382,8 @@ export const translateToEnglish = (greek: string): string | undefined => {
   }
   // Greek puts the head noun first ("Τμήμα Επειγόντων", "Κλινική Παίδων"); English puts it last.
   if (out.length > 1 && HEAD_NOUNS.has(out[0])) out.push(out.shift()!);
-  return out.join(' ').replace(/\s+/g, ' ').trim();
+  const english = out.join(' ').replace(/\s+/g, ' ').trim();
+  return english.charAt(0).toUpperCase() + english.slice(1);
 };
 
 /**

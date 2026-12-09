@@ -514,7 +514,8 @@ html body .trace-flow-round h4 span {
 }
 html body .trace-flow {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(min-content, 1fr));
+  overflow-x: auto;
   margin: 0;
   padding: 12px 8px;
   list-style: none;
@@ -524,7 +525,7 @@ html body .trace-flow-step {
   display: grid;
   align-content: start;
   gap: 6px;
-  min-width: 0;
+  min-width: min-content;
   padding: 0 10px 0 14px;
 }
 /* The stage's dot on one line through all stages. */
@@ -584,8 +585,12 @@ html body .trace-flow-event + .trace-flow-event {
   padding-top: 6px;
   border-top: 1px dashed var(--c-gray-90);
 }
+/* Words stay whole (no «παραλαμβάνο/ντα»): a stage widens to its longest word and the others give way. */
 html body .trace-flow-event > * {
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+}
+html body .trace-flow-event .trace-link {
+  white-space: nowrap;
 }
 html body .trace-flow-event b {
   color: var(--c-blue-15-2);
@@ -917,4 +922,37 @@ html body .trace-flow-role {
 html body .trace-flow-role i {
   color: var(--c-gray-45);
   font-style: normal;
+}
+/* On a phone the open patient's (or item's) card comes first, the list under it: it was after the whole list of
+   patients, so picking one meant scrolling past all of them to see it. */
+@media (max-width: 760px) {
+  html body .trace-split:has(> .trace-split-card > :not(.trace-split-empty)) > .trace-split-card {
+    order: -1;
+  }
+}
+/* What a patient got, on a phone: each line a small card of two columns (the item and its cycle above, when it was
+   used and the verdict below) instead of a table cut 200px past the right edge. */
+@media (max-width: 760px) {
+  html body .trace-table thead {
+    display: none;
+  }
+  html body .trace-table,
+  html body .trace-table tbody {
+    display: block;
+  }
+  html body .trace-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--c-gray-95);
+  }
+  html body .trace-table tbody tr:first-child {
+    border-top: 0;
+  }
+  html body .trace-table tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
 }

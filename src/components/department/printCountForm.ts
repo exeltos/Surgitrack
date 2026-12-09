@@ -1,6 +1,7 @@
+import {displayAssetName} from '../../core/demoNames';
 import type {PreparationRecord, SterilizationReleaseRecord} from '../../types/domain';
 import type {SurgicalCount} from '../../store/types';
-import {tr, trData} from '../../i18n';
+import {tr, trc, trData} from '../../i18n';
 import {formatExpiry, sterilizedOnOf} from '../../core/sterileExpiry';
 import {expirySymbolSvg, sterileSymbolSvg} from '../../core/sterileSymbols';
 import {code128Svg, openPrintWindow} from '../../modules/sterilization/printUtils';
@@ -48,7 +49,7 @@ export function countFormBody({asset, items, hospital, preparation, release, cou
   const partA = [
     meta(escapeHtml(tr('Τμήμα')), escapeHtml(trData(asset.department) || '—')),
     meta(
-      escapeHtml(tr('Σύνθεση')),
+      escapeHtml(trc('stage', 'Σύνθεση')),
       preparation ? `${escapeHtml(preparation.preparedByName)}<small>${escapeHtml(preparation.at)}</small>` : '—',
     ),
     meta(
@@ -71,7 +72,7 @@ export function countFormBody({asset, items, hospital, preparation, release, cou
   const rows = items
     .map(
       (item, index) =>
-        `<tr><td class="num">${index + 1}</td><td class="mono">${escapeHtml(item.barcode)}</td><td class="name">${escapeHtml(item.name)}</td><td>${escapeHtml(item.code || '')}</td><td class="chk">${box(true)}</td><td class="chk">${box(checked.has(item.id))}</td></tr>`,
+        `<tr><td class="num">${index + 1}</td><td class="mono">${escapeHtml(item.barcode)}</td><td class="name">${escapeHtml(displayAssetName(item.name))}</td><td>${escapeHtml(item.code || '')}</td><td class="chk">${box(true)}</td><td class="chk">${box(checked.has(item.id))}</td></tr>`,
     )
     .join('');
   const counted = items.filter(item => checked.has(item.id)).length;

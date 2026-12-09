@@ -24,15 +24,22 @@ const fill = () =>
     });
   });
 const rows = () => [...document.querySelectorAll('.bin-list li')];
+const empty = () => {
+  fireEvent.click(screen.getByRole('button', {name: /Άδειασμα κάδου/}));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', {name: 'Άδειασμα κάδου'}));
+};
 
 describe('BinPage', () => {
-  it('says the bin is empty with a picture', () => {
+  it("lists the sample's deletions, and says the bin is empty with a picture once emptied", () => {
     renderPage(<BinPage />, {path: '/bin'});
+    expect(rows()).toHaveLength(4);
+    empty();
     expect(screen.getByText('Ο Κάδος είναι άδειος')).toBeInTheDocument();
   });
 
   it('lists what was deleted, newest first, narrows by kind and search, and can be emptied', () => {
     renderPage(<BinPage />, {path: '/bin'});
+    empty();
     fill();
     expect(rows().map(r => r.querySelector('b')?.textContent)).toEqual(['ΣΕΤ ΔΟΚΙΜΗΣ', 'ΛΑΒΙΔΑ ΔΟΚΙΜΗΣ']);
     fireEvent.click(
@@ -44,8 +51,7 @@ describe('BinPage', () => {
       target: {value: 's009991'},
     });
     expect(rows()).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', {name: /Άδειασμα κάδου/}));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', {name: 'Άδειασμα κάδου'}));
+    empty();
     expect(screen.getByText('Ο Κάδος είναι άδειος')).toBeInTheDocument();
   });
 });

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import PageHeader from '../../components/ui/PageHeader';
 import {useEffect, useState} from 'react';
 import {useSearchParams} from 'react-router-dom';
@@ -118,11 +119,16 @@ export default function TraceabilityPage() {
     // A newly opened card starts at its head, not where the one before was scrolled to.
     const card = document.querySelector('.trace-split-card');
     if (card) card.scrollTop = 0;
+    // On a phone the card sits above the list (traceability.css): show the card, not the row far down the list.
+    if (window.matchMedia?.('(max-width: 760px)').matches) {
+      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({block: 'start'});
+      return;
+    }
     const row = document.querySelector('.trace-split-list .selected');
     if (row && 'scrollIntoView' in row) row.scrollIntoView({block: 'nearest'});
   }, [openId]);
   const traceTable = (): ExportTable => ({
-    title: tr('Ιχνηλάτηση · {0}', asset ? `${asset.barcode} ${asset.name}` : q.trim()),
+    title: tr('Ιχνηλάτηση · {0}', asset ? `${asset.barcode} ${displayAssetName(asset.name)}` : q.trim()),
     subtitle: tr('{0} κινήσεις', moves.length),
     headers: [
       tr('Ημερομηνία / ώρα'),
@@ -137,7 +143,7 @@ export default function TraceabilityPage() {
       .sort((a, b) => time(b.at) - time(a.at))
       .map(m => [
         m.at,
-        m.asset,
+        displayAssetName(m.asset),
         movementText(m.status),
         trData(m.from),
         trData(m.to),
@@ -158,7 +164,10 @@ export default function TraceabilityPage() {
       {/* The page's title, as on every other page; under it the tabs, or inside one of its cards (a Set or
           instrument found, a patient, a load) only «Πίσω» in their place, as «Πίσω στη λίστα» on the Set and
           instrument pages: to the previous step, or with nothing before it, to the tab's list. */}
-      <PageHeader title={tr('Ιχνηλάτηση')} />
+      <PageHeader
+        title={tr('Ιχνηλάτηση')}
+        description={tr('Η διαδρομή ενός Σετ ή εργαλείου, ενός ασθενούς ή ενός φορτίου κλιβάνου.')}
+      />
       {/* The tabs stay on every step; inside a found card (a Set or instrument, a patient, a load) «Πίσω» on their
           right goes to the previous step, or with nothing before it, to the tab's list. */}
       <div className="trace-tabs-row">
@@ -228,8 +237,8 @@ export default function TraceabilityPage() {
                   onChange={e => setQ(e.target.value)}
                   onKeyDown={suggest.onKeyDown}
                   onBlur={() => needle && commit(q)}
-                  placeholder={tr('Barcode (S..., T...) ή όνομα Σετ/εργαλείου')}
-                  aria-label={tr('Barcode (S..., T...) ή όνομα Σετ/εργαλείου')}
+                  placeholder={tr('Barcode ή όνομα Σετ/εργαλείου')}
+                  aria-label={tr('Barcode (S…, T…) ή όνομα Σετ/εργαλείου')}
                 />
               </div>
               <button className="asset-filter-toggle" type="submit">
@@ -271,7 +280,7 @@ export default function TraceabilityPage() {
                     <li key={x.id}>
                       <button type="button" onClick={() => commit(x.barcode)}>
                         <b className="mono trace-code">{x.barcode}</b>
-                        <span>{x.name}</span>
+                        <span>{displayAssetName(x.name)}</span>
                         <span>
                           {trData(x.department) || tr('Απόθεμα')} · {statusLabel(x.state)}
                         </span>
@@ -306,7 +315,7 @@ export default function TraceabilityPage() {
                             )}
                             {item.barcode}
                           </b>
-                          <span>{item.name}</span>
+                          <span>{displayAssetName(item.name)}</span>
                           <span title={movementText(status)}>{withoutLoadId(movementText(status))}</span>
                           <span>{at}</span>
                         </button>

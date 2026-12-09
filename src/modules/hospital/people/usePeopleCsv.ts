@@ -102,7 +102,7 @@ export function usePeopleCsv(
         (unsent
           ? L(
               ` ${unsent} email δεν στάλθηκαν: ανοίξτε τον χρήστη και πατήστε «Αντιγραφή συνδέσμου».`,
-              ` ${unsent} emails were not sent: open the user and press «Copy link».`,
+              ` ${unsent} emails were not sent: open the user and press “Copy link”.`,
             )
           : ''),
     });

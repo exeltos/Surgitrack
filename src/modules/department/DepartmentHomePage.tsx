@@ -1,7 +1,8 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {Gauge, Layers3, Wrench} from 'lucide-react';
-import {expiryAlerts, expiryStatus, formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
+import {expiryAlerts, expiryCountText, expiryStatus, formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
 import {presetPath} from '../../core/listMemory';
 import PageHeader from '../../components/ui/PageHeader';
 import {useSurgi} from '../../store/SurgiStore';
@@ -115,13 +116,17 @@ export default function DepartmentHomePage() {
     ? {title: tr('{0} έτοιμα για παραλαβή από την Αποστείρωση', ready), to: readyPath}
     : expiry.length
       ? {
-          title: expired
-            ? tr('{0} έληξαν · {1} λήγουν σύντομα', expired, expiry.length - expired)
-            : tr('{0} λήγουν σύντομα', expiry.length),
+          title: expiryCountText(expired, expiry.length - expired),
           to: '/expiry',
         }
       : openIssues.length
-        ? {title: tr('{0} ανοιχτές εκκρεμότητες', openIssues.length), to: issuesPath}
+        ? {
+            title:
+              openIssues.length === 1
+                ? tr('1 ανοιχτή εκκρεμότητα')
+                : tr('{0} ανοιχτές εκκρεμότητες', openIssues.length),
+            to: issuesPath,
+          }
         : undefined;
   const weekEvents = useMemo(
     () => movements.filter(m => isDispatch(m, dept) || m.to === dept).map(m => m.at),
@@ -252,7 +257,7 @@ export default function DepartmentHomePage() {
                               <Wrench size={15} aria-hidden="true" />
                             )}
                             <Link to={a.kind === 'SET' ? `/sets/${a.id}` : `/tools/${a.id}`}>
-                              <b>{a.name}</b>
+                              <b>{displayAssetName(a.name)}</b>
                               <small>{a.barcode}</small>
                             </Link>
                             <span className="dash-lives-track" aria-hidden="true">
@@ -290,7 +295,7 @@ export default function DepartmentHomePage() {
                           <Wrench size={15} aria-hidden="true" />
                         )}
                         <Link to={a.kind === 'SET' ? `/sets/${a.id}` : `/tools/${a.id}`}>
-                          <b>{a.name}</b>
+                          <b>{displayAssetName(a.name)}</b>
                           <small>{a.barcode}</small>
                         </Link>
                         <span className="dash-lives-track" aria-hidden="true">
@@ -333,7 +338,7 @@ export default function DepartmentHomePage() {
                         <Wrench size={15} aria-hidden="true" />
                       )}
                       <Link to={a.kind === 'SET' ? `/sets/${a.id}` : `/tools/${a.id}`}>
-                        <b>{a.name}</b>
+                        <b>{displayAssetName(a.name)}</b>
                         <small>{a.barcode}</small>
                       </Link>
                       <span className="dash-where-stage">{statusLabel(a.state)}</span>
@@ -393,8 +398,8 @@ export default function DepartmentHomePage() {
                   <li key={a.id} className={a.kind === 'SET' ? 'set' : 'tool'}>
                     <Link
                       to={a.kind === 'SET' ? `/sets/${a.id}` : `/tools/${a.id}`}
-                      title={`${a.name} · ${a.barcode}: ${a.uses}`}
-                      aria-label={`${a.name} ${a.barcode}: ${a.uses}`}
+                      title={`${displayAssetName(a.name)} · ${a.barcode}: ${a.uses}`}
+                      aria-label={`${displayAssetName(a.name)} ${a.barcode}: ${a.uses}`}
                     >
                       <b aria-hidden="true">{a.uses}</b>
                       <span className="dept-col" aria-hidden="true">
@@ -408,7 +413,7 @@ export default function DepartmentHomePage() {
               <ol className="dept-cols-names" aria-hidden="true">
                 {frequent.slice(0, 8).map(a => (
                   <li key={a.id}>
-                    <span>{a.name}</span>
+                    <span>{displayAssetName(a.name)}</span>
                     <small>{a.barcode}</small>
                   </li>
                 ))}

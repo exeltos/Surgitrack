@@ -58,7 +58,7 @@ export default function ScanCamera({
     const start = async () => {
       setError('');
       if (!navigator.mediaDevices?.getUserMedia) {
-        setError(tr('Η κάμερα δεν είναι διαθέσιμη εδώ. Πληκτρολογήστε το barcode ή χρησιμοποιήστε scanner.'));
+        setError(tr('Η κάμερα δεν είναι διαθέσιμη εδώ. Πληκτρολογήστε το barcode ή χρησιμοποιήστε σαρωτή.'));
         return;
       }
       try {

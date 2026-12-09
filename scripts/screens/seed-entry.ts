@@ -71,6 +71,9 @@ export function buildSeed(organizationId: string, scale = 1) {
     sterilizationCycles: store.sterilizationCycles || [],
     sterilizationReleases: store.sterilizationReleases || [],
     counts: store.counts || [],
+    recallCases: store.recallCases || [],
+    workflowCheckpoints: store.workflowCheckpoints || [],
+    recycleBin: store.recycleBin || [],
     library: [library],
   };
   const now = Date.now();

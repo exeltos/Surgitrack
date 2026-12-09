@@ -14,7 +14,10 @@ const wrapper = ({children}: {children: ReactNode}) => (
 const setup = () => {
   const {result} = renderHook(() => useSurgi(), {wrapper});
   const s = () => result.current;
-  const load = s().processLoads.find(l => l.kind === 'STERILIZATION' && l.status === 'AWAITING_RELEASE')!;
+  // A load of Sets waiting for release (the sample also has one with single instruments).
+  const load = s().processLoads.find(
+    l => l.kind === 'STERILIZATION' && l.status === 'AWAITING_RELEASE' && l.items.every(i => i.assetKind === 'SET'),
+  )!;
   const states = () => load.items.map(item => s().sets.find(x => x.id === item.assetId)?.state);
   const loadStatus = () => s().processLoads.find(l => l.id === load.id)?.status;
   const release = (decision: 'RELEASED' | 'REPROCESS') => {

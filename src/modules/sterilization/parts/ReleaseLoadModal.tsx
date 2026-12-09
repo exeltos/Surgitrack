@@ -1,9 +1,10 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useEffect, useState} from 'react';
 import {useHasModule} from '../../../data/cloud/modulesContext';
 import {useTestDeviceSync} from '../../devices/useTestDeviceSync';
 import {loadLabel} from '../../../core/loadLabel';
 import {Activity, Printer, TriangleAlert, ShieldCheck} from 'lucide-react';
-import {tr, trData} from '../../../i18n';
+import {tr, trc, trData} from '../../../i18n';
 import type {SterilizationPageState} from '../useSterilizationPage';
 
 /** Brings in the tests the connected test devices recorded, so a failure there stops the release (nothing shown). */
@@ -135,7 +136,7 @@ export default function ReleaseLoadModal({s}: {s: SterilizationPageState}) {
                           ? tr('Η μονάδα απαιτεί επιτυχή χημικό δείκτη.')
                           : releaseVerdict.reason === 'BIOLOGICAL_REQUIRED'
                             ? tr('Η μονάδα απαιτεί επιτυχή βιολογικό δείκτη.')
-                            : tr('Αρκεί ένας από τους δύο δείκτες: συμπλήρωσε τουλάχιστον έναν ως επιτυχή.')}
+                            : tr('Αρκεί ένας από τους δύο δείκτες: συμπληρώστε τουλάχιστον έναν ως επιτυχή.')}
                   </p>
                 </section>
                 <label className="cycle-note">
@@ -159,7 +160,7 @@ export default function ReleaseLoadModal({s}: {s: SterilizationPageState}) {
                     return (
                       <div key={key} className={isFailed ? 'failed' : ''}>
                         <span className="mono">{item.barcode}</span>
-                        <b>{item.assetName}</b>
+                        <b>{displayAssetName(item.assetName)}</b>
                         <small>{trData(item.department)}</small>
                         <button
                           type="button"
@@ -196,7 +197,7 @@ export default function ReleaseLoadModal({s}: {s: SterilizationPageState}) {
                 disabled={!releaseLoadReady || releasing <= 0}
                 onClick={() => completeLoadRelease('RELEASED', [...failed])}
               >
-                <ShieldCheck size={16} /> {tr('Αποδέσμευση φορτίου ·') + ' '}
+                <ShieldCheck size={16} /> {trc('action', 'Αποδέσμευση φορτίου') + ' · '}
                 {releasing}
               </button>
             </div>

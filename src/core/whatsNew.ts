@@ -20,7 +20,7 @@ export const releases: Release[] = [
       },
       {
         el: 'Οι ρυθμίσεις του νοσοκομείου (Βιβλιοθήκες, Ροή Αποστείρωσης, Ρόλοι & δικαιώματα, Ρυθμίσεις) είναι στο αριστερό μενού.',
-        en: 'The hospital’s settings (Libraries, Sterilization Flow, Roles & permissions, Settings) are in the left menu.',
+        en: 'The hospital’s settings (Libraries, Sterilization flow, Roles & permissions, Settings) are in the left menu.',
         permission: 'studio.manage',
       },
       {
@@ -38,8 +38,8 @@ export const releases: Release[] = [
         en: 'On tablets and phones lists, cards and forms fit without cut-off text.',
       },
       {
-        el: 'Το Κέντρο βοήθειας ξαναγράφτηκε ώστε να περιγράφει ακριβώς τις οθόνες, με νέες εικόνες και εγχειρίδια PDF.',
-        en: 'The Help Center was rewritten to match the screens exactly, with new pictures and PDF manuals.',
+        el: 'Το Κέντρο βοήθειας ξαναγράφτηκε ώστε να περιγράφει ακριβώς τις οθόνες, με νέες εικόνες.',
+        en: 'The help centre was rewritten to match the screens exactly, with new pictures.',
       },
     ],
   },
@@ -48,7 +48,7 @@ export const releases: Release[] = [
     date: '2026-10-09',
     notes: [
       {
-        el: 'Η Ιχνηλασιμότητα είναι πλέον στο μενού: όλη η πορεία ενός Set ή εργαλείου σε μία χρονογραμμή.',
+        el: 'Η Ιχνηλάτηση είναι πλέον στο μενού: όλη η πορεία ενός Σετ ή εργαλείου σε μία χρονογραμμή.',
         en: 'Traceability is now in the menu: the whole path of a Set or instrument on one timeline.',
         permission: 'traceability.view',
       },
@@ -71,8 +71,8 @@ export const releases: Release[] = [
         permission: 'issue.create',
       },
       {
-        el: 'Στις Εκκρεμότητες οι δείκτες είναι πάνω από τις καρτέλες· η λίστα ανοίγει άμεσα και με χιλιάδες εργαλεία.',
-        en: 'In Issues the figures sit above the tabs; the list opens at once even with thousands of instruments.',
+        el: 'Στις Εκκρεμότητες οι κάρτες με τους αριθμούς βρίσκονται πάνω από τις καρτέλες· η λίστα ανοίγει άμεσα και με χιλιάδες εργαλεία.',
+        en: 'In Issues the cards sit above the tabs; the list opens at once even with thousands of instruments.',
         permission: 'issue.view',
       },
       {

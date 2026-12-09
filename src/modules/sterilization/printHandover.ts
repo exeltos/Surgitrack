@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import type {DeliveryRecord, ReceiptRecord} from '../../types/domain';
 import {tr, trData} from '../../i18n';
 import {escapeHtml as esc} from '../../core/escapeHtml';
@@ -29,7 +30,7 @@ export function handoverSlipHtml(kind: HandoverKind, records: ReadonlyArray<Rece
       (r, i) => `<tr>
 <td class="num">${i + 1}</td>
 <td class="mono">${esc(r.barcode)}</td>
-<td class="name">${esc(r.assetName)}</td>
+<td class="name">${esc(displayAssetName(r.assetName))}</td>
 <td>${esc(r.assetKind === 'SET' ? tr('Σετ') : tr('Εργαλείο'))}</td>
 ${withCount ? `<td class="qty${'expected' in r && r.expected && (r.actual ?? r.expected) < r.expected ? ' no' : ''}">${esc(counted(r) || '—')}</td>` : ''}
 <td>${esc(r.note || ('checkNote' in r && r.checkNote) || '')}</td>

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {shortCycleNumber} from '../../core/cycleNumber';
 import type {ProcessLoadRecord} from '../../types/domain';
 import {personDepartment, personName} from '../../core/personName';
@@ -100,7 +101,7 @@ export function releaseFormBody({
   const rows = items
     .map(
       (item, index) =>
-        `<tr${item.failed ? ' class="failed"' : ''}><td class="num">${index + 1}</td><td class="mono">${escapeHtml(item.barcode)}</td><td class="name">${escapeHtml(item.name)}</td><td>${escapeHtml(item.kind === 'SET' ? tr('Σετ') : tr('Εργαλείο'))}</td><td>${escapeHtml(trData(item.department) || '—')}</td><td class="dates">${item.failed ? `<b class="failed">${escapeHtml(tr('Αποτυχία · επανεπεξεργασία'))}</b>` : item.sterileUntil ? sterileDatesHtml(item.sterilizedOn, item.sterileUntil) : escapeHtml(item.shelfLifeMonths ? tr('{0} μήνες', item.shelfLifeMonths) : '')}</td><td class="chk">${box(false)}</td></tr>`,
+        `<tr${item.failed ? ' class="failed"' : ''}><td class="num">${index + 1}</td><td class="mono">${escapeHtml(item.barcode)}</td><td class="name">${escapeHtml(displayAssetName(item.name))}</td><td>${escapeHtml(item.kind === 'SET' ? tr('Σετ') : tr('Εργαλείο'))}</td><td>${escapeHtml(trData(item.department) || '—')}</td><td class="dates">${item.failed ? `<b class="failed">${escapeHtml(tr('Αποτυχία · επανεπεξεργασία'))}</b>` : item.sterileUntil ? sterileDatesHtml(item.sterilizedOn, item.sterileUntil) : escapeHtml(item.shelfLifeMonths ? tr('{0} μήνες', item.shelfLifeMonths) : '')}</td><td class="chk">${box(false)}</td></tr>`,
     )
     .join('');
   const decided = released?.decision;

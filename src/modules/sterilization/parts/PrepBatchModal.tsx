@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {ArrowRight, Check, CheckCircle2, Clock3, Flame, Layers3, Printer, TriangleAlert, UserCheck} from 'lucide-react';
 import {tr, trData} from '../../../i18n';
 import {formatDateTime} from '../../../core/displayDate';
@@ -96,7 +97,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
               <p>
                 <strong>{tr('Ένας έλεγχος για όλα')}</strong>
                 {' · '}
-                {tr('κάθε εργαλείο καταγράφεται χωριστά στο ιστορικό του και πάει προς κλιβανισμό.')}
+                {tr('κάθε εργαλείο καταγράφεται χωριστά στο ιστορικό του και προχωρά προς αποστείρωση.')}
               </p>
             </div>
           </div>
@@ -119,7 +120,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
               </div>
               <section className="prep-card-section prep-quality-section">
                 <div className="prep-process-checks">
-                  <strong>{tr('Έλεγχοι πριν τον κλιβανισμό')}</strong>
+                  <strong>{tr('Έλεγχοι πριν από την αποστείρωση')}</strong>
                   <small className="prep-batch-hint">{tr('Ισχύουν για όλα τα επιλεγμένα εργαλεία.')}</small>
                   {checks
                     .filter(c => c.shown)
@@ -204,7 +205,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
                       </label>
                       <div className="prep-tool-main">
                         <span className="mono">{tool.barcode}</span>
-                        <strong>{tool.name}</strong>
+                        <strong>{displayAssetName(tool.name)}</strong>
                         <small>
                           {blocked
                             ? tr('Ανοικτή αναφορά · γίνεται χωριστά')
@@ -248,7 +249,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
             </label>
             <button onClick={closeBatchPrep}>{tr('Ακύρωση')}</button>
             <button className="primary" disabled={!batchPrepReady} onClick={completeBatchPrep}>
-              <Flame size={16} /> {tr('Ολοκλήρωση · Προς κλιβανισμό')} ({n})
+              <Flame size={16} /> {tr('Ολοκλήρωση · Προς αποστείρωση')} ({n})
             </button>
           </div>
         </div>
@@ -258,7 +259,7 @@ export default function PrepBatchModal({s}: {s: SterilizationPageState}) {
           <div className="tool-issue-card prep-manage-card prep-batch-detail" onMouseDown={e => e.stopPropagation()}>
             <span className="eyebrow">{tr('Λεπτομέρειες εργαλείου')}</span>
             <h3>
-              {batchPrepDetail.barcode} · {batchPrepDetail.name}
+              {batchPrepDetail.barcode} · {displayAssetName(batchPrepDetail.name)}
             </h3>
             <div className="prep-manage-summary">
               <span>

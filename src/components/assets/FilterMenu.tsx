@@ -101,7 +101,7 @@ export default function FilterMenu({filters, align = 'right'}: {filters: SelectF
               disabled={!activeFilters}
               onClick={() => filters.forEach(filter => filter.onChange(''))}
             >
-              {L('Καθαρισμός φίλτρων', 'Clear filters')}
+              {L('Εκκαθάριση φίλτρων', 'Clear filters')}
             </button>
             <button type="button" className="primary" onClick={() => setOpen(false)}>
               {L('Εντάξει', 'Done')}

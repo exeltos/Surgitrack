@@ -90,14 +90,14 @@ describe('service worker', () => {
 
   it('never stores a one-time link: pages are kept under a fixed key, not their address', async () => {
     await sw.send(`${ORIGIN}/index.html?st_token=secret&type=invite`, {mode: 'navigate'});
-    const keys = [...sw.stores.get('surgitrack-v1')!.keys()];
+    const keys = [...sw.stores.get('surgitrack-v2')!.keys()];
     expect(keys).toEqual([`${ORIGIN}/index.html`]);
   });
 
   it('does not store error pages', async () => {
     sw.network.status = 500;
     await sw.send(`${ORIGIN}/index.html`, {mode: 'navigate'});
-    expect(sw.stores.get('surgitrack-v1')?.size ?? 0).toBe(0);
+    expect(sw.stores.get('surgitrack-v2')?.size ?? 0).toBe(0);
   });
 
   it('serves built files from the device after the first time', async () => {
@@ -108,11 +108,11 @@ describe('service worker', () => {
     expect(sw.network.calls).toEqual([]);
   });
 
-  it('leaves everything else alone: other sites (Supabase), writes, the PDF manuals', async () => {
+  it('leaves everything else alone: other sites (Supabase), writes, other files', async () => {
     expect(await sw.send('https://project.supabase.co/rest/v1/sets')).toBeUndefined();
     expect(await sw.send(`${ORIGIN}/assets/main-abc123.js`, {method: 'POST'})).toBeUndefined();
-    expect(await sw.send(`${ORIGIN}/manuals/SurgiTrack-manual-el.pdf`, {mode: 'navigate'})).toBeUndefined();
-    expect(await sw.send(`${ORIGIN}/manuals/SurgiTrack-manual-el.pdf`)).toBeUndefined();
+    expect(await sw.send(`${ORIGIN}/docs/leaflet.pdf`, {mode: 'navigate'})).toBeUndefined();
+    expect(await sw.send(`${ORIGIN}/docs/leaflet.pdf`)).toBeUndefined();
     expect(await sw.send(`${ORIGIN}/api/anything`)).toBeUndefined();
     expect(sw.network.calls).toEqual([]);
   });
@@ -137,11 +137,11 @@ describe('service worker', () => {
     await warm([
       `${ORIGIN}/index.html?st_token=secret&st_link=invite`,
       'https://project.supabase.co/rest/v1/sets',
-      `${ORIGIN}/manuals/SurgiTrack-manual-el.pdf`,
+      `${ORIGIN}/docs/leaflet.pdf`,
       'not an address',
     ]);
     expect(sw.network.calls).toEqual([`${ORIGIN}/index.html`]);
-    expect([...sw.stores.get('surgitrack-v1')!.keys()]).toEqual([`${ORIGIN}/index.html`]);
+    expect([...sw.stores.get('surgitrack-v2')!.keys()]).toEqual([`${ORIGIN}/index.html`]);
   });
 
   it('ignores any other message', async () => {

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useState} from 'react';
 import {Undo2} from 'lucide-react';
 import {useSurgi} from '../../../store/SurgiStore';
@@ -45,7 +46,7 @@ export default function StageReturnModal({
           <div>
             <h3>{tr('Επιστροφή σε στάδιο ή στο τμήμα')}</h3>
             <p>
-              {asset.barcode} · {trData(asset.name)}.{' '}
+              {asset.barcode} · {displayAssetName(asset.name)}.{' '}
               {tr('Η κίνηση καταγράφεται στο ιστορικό με την αιτιολογία και μπορεί να αναιρεθεί.')}
             </p>
           </div>

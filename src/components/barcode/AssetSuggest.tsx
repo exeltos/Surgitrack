@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo, useState, type KeyboardEvent} from 'react';
 import {useSurgi} from '../../store/SurgiStore';
 import {tr, trData} from '../../i18n';
@@ -112,7 +113,7 @@ export function useAssetSuggest(query: string, onPick: (barcode: string) => void
             onClick={() => pick(asset)}
           >
             <b>{asset.barcode}</b>
-            <span>{asset.name}</span>
+            <span>{displayAssetName(asset.name)}</span>
             <small>{[asset.code, trData(asset.department)].filter(Boolean).join(' · ')}</small>
           </button>
         </li>

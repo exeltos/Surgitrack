@@ -982,6 +982,11 @@ html body .scan-fab {
   html body .content {
     padding-bottom: 88px;
   }
+  /* A Set's or an instrument's card scrolls inside itself (past the page's room): the same room at its end, so its
+     last rows and the tabs of its lists can come up from under the button. */
+  html body .content .asset-workbench-grid {
+    padding-bottom: 88px;
+  }
 }
 
 /* Department stations: send to Sterilization (with the count), pickup, fault report. */

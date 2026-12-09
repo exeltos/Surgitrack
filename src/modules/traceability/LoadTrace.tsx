@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import {Flame, Search, TriangleAlert} from 'lucide-react';
 import InfoList, {Missing, SplitEmpty} from './InfoList';
@@ -121,8 +122,9 @@ export default function LoadTrace({
                     aria-current={l.id === loadId ? 'true' : undefined}
                     onClick={() => onOpen(l.id)}
                   >
+                    {/* The cycle number first: it is what is looked for, and a long sterilizer name is what gets cut. */}
                     <b>
-                      {l.equipment} · #{shortCycleNumber(l.cycleNumber)}
+                      #{shortCycleNumber(l.cycleNumber)} · {l.equipment}
                     </b>
                     <i className={`trace-tone ${LOAD_STATUS[l.status].tone}`}>{tr(LOAD_STATUS[l.status].label)}</i>
                     <span>
@@ -332,7 +334,7 @@ function LoadView({
                     <button type="button" className="trace-link mono" onClick={() => onItem(item.barcode)}>
                       {item.barcode}
                     </button>
-                    <small>{item.assetName}</small>
+                    <small>{displayAssetName(item.assetName)}</small>
                   </td>
                   {notReleased && (
                     <td>

@@ -13,6 +13,9 @@ export const setSampleDataMark = (on: boolean) => {
   marked = on;
 };
 
+/** True while the open hospital holds sample data (a Demo hospital or a prospect's evaluation Demo). */
+export const isSampleData = () => marked;
+
 /** The table with "DEMO" in its title and a line saying the data are sample data. */
 export const markTable = (table: ExportTable): ExportTable =>
   marked

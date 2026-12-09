@@ -23,8 +23,8 @@ export type ColorTapeGroup = 'SOLID' | 'STRIPED' | 'LABEL' | 'PATTERN' | 'NUMBER
 export const MAX_MARKER_TAPES = 3;
 
 export const colorTapeGroups: Array<{id: ColorTapeGroup; el: string; en: string}> = [
-  {id: 'SOLID', el: 'Μονόχρωμες', en: 'Solid colors'},
-  {id: 'STRIPED', el: 'Δίχρωμες / τρίχρωμες', en: 'Two / three colors'},
+  {id: 'SOLID', el: 'Μονόχρωμες', en: 'Solid colours'},
+  {id: 'STRIPED', el: 'Δίχρωμες / τρίχρωμες', en: 'Two / three colours'},
   {id: 'LABEL', el: 'Με ένδειξη τμήματος', en: 'With department label'},
   {id: 'PATTERN', el: 'Με σχέδιο', en: 'With pattern'},
   {id: 'NUMBER', el: 'Με αριθμό / γράμμα', en: 'With number / letter'},

@@ -90,7 +90,9 @@ export default function RoleSwitcher({home = '/'}: {home?: string} = {}) {
           title={L('Προβολή ως ρόλος ή τμήμα', 'View as role or department')}
           aria-label={L('Προβολή ως', 'View as')}
         >
-          {ownerInHospital && <option value="OWNER">{L('Owner (εσείς)', 'Owner (you)')}</option>}
+          {ownerInHospital && (
+            <option value="OWNER">{L('Διαχειριστής πλατφόρμας (εσείς)', 'Platform owner (you)')}</option>
+          )}
           {(['ADMIN', 'STERILIZATION_SUPERVISOR', 'STERILIZATION', 'VIEWER'] as const).map(kind => (
             <option key={kind} value={kind}>
               {L(hospitalRoleNames[kind].el, hospitalRoleNames[kind].en)}

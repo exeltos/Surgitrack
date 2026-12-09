@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useState} from 'react';
 import {ChevronRight, Search} from 'lucide-react';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
@@ -38,7 +39,7 @@ export default function ListsStation({onStations}: {onStations: () => void}) {
     const members = set ? tools.filter(item => item.setId === set.id) : [];
     return (
       <ScanScreen
-        title={asset.name}
+        title={displayAssetName(asset.name)}
         subtitle={<span className="mono">{asset.barcode}</span>}
         backLabel={tr('Λίστες')}
         onBack={() => setOpen(null)}
@@ -118,7 +119,7 @@ export default function ListsStation({onStations}: {onStations: () => void}) {
               <button type="button" onClick={() => setOpen({kind: tab === 'SETS' ? 'SET' : 'TOOL', id: item.id})}>
                 <AssetTypeIcon kind={tab === 'SETS' ? 'SET' : 'TOOL'} size={18} />
                 <span>
-                  <b>{item.name}</b>
+                  <b>{displayAssetName(item.name)}</b>
                   <small>
                     <span className="mono">{item.barcode}</span> · {statusLabel(item.state)}
                     {role !== 'DEPARTMENT' && item.department ? ` · ${trData(item.department)}` : ''}

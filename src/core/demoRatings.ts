@@ -63,7 +63,7 @@ export function summarizeRatings(demos: DemoAccount[]) {
 export const RATING_PARTS = [
   {key: 'sterilization', el: 'Ροή Αποστείρωσης', en: 'Sterilization workflow'},
   {key: 'department', el: 'Τμήματα', en: 'Departments'},
-  {key: 'traceability', el: 'Ιχνηλασιμότητα', en: 'Traceability'},
+  {key: 'traceability', el: 'Ιχνηλάτηση', en: 'Traceability'},
   {key: 'reports', el: 'Αναφορές', en: 'Reports'},
   {key: 'users', el: 'Χρήστες', en: 'Users'},
   {key: 'other', el: 'Άλλες οθόνες', en: 'Other screens'},

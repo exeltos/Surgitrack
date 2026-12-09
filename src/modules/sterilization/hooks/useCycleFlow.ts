@@ -93,7 +93,7 @@ export function useCycleFlow(
       resolveIssues(
         prepResolvedShortageIssues.map(i => i.id),
         prepAcceptedDeviation
-          ? 'Η έλλειψη έγινε αποδεκτή τεκμηριωμένα και το Set προωθήθηκε με απόκλιση.'
+          ? 'Η έλλειψη έγινε αποδεκτή τεκμηριωμένα και το Σετ προωθήθηκε με απόκλιση.'
           : 'Η σύνθεση αποκαταστάθηκε πριν την προώθηση.',
       );
     // Open reports kept as they are («Παραμονή ως έχει»): recorded as a deviation of this preparation.

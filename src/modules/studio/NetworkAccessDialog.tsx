@@ -139,7 +139,10 @@ export default function NetworkAccessDialog({
         </header>
         <div className="studio-drawer-form">
           <small className="studio-field-hint">
-            {L('Ο owner μπαίνει πάντα από παντού.', 'The owner always gets in from anywhere.')}
+            {L(
+              'Ο διαχειριστής πλατφόρμας μπαίνει πάντα από παντού.',
+              'The platform owner always gets in from anywhere.',
+            )}
           </small>
           <fieldset className="studio-plan">
             <legend>{L('Λειτουργία', 'Mode')}</legend>
@@ -237,8 +240,8 @@ export default function NetworkAccessDialog({
               {state === 'ready' && !editing && !exempt.length && (
                 <small>
                   {L(
-                    'Καμία εξαίρεση. Μπαίνει μόνο ο owner από παντού.',
-                    'No exceptions. Only the owner gets in from anywhere.',
+                    'Καμία εξαίρεση. Μπαίνει μόνο ο διαχειριστής πλατφόρμας από παντού.',
+                    'No exceptions. Only the platform owner gets in from anywhere.',
                   )}
                 </small>
               )}

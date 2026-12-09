@@ -637,6 +637,7 @@ html body .asset-workbench-sidebar .usage-left.warn-text {
 /* An instrument of a Set with an open issue: a small red chip that says so, not a bare dot. */
 html body .set-tool-state .issue-chip {
   flex: 0 0 auto;
+  justify-self: start;
   padding: 0 7px;
   border-radius: 999px;
   background: var(--st-red-soft, var(--c-gray-95-2));

@@ -302,7 +302,7 @@ export default function CloudWorkspaceGate({children}: {children: (workspace: Cl
         <div>
           <button onClick={() => void load()}>{lang === 'el' ? 'Δοκιμή ξανά' : 'Try again'}</button>
           <button onClick={exitWorkspace}>
-            {lang === 'el' ? 'Επιστροφή στη Διαχείριση' : 'Back to Platform Admin'}
+            {lang === 'el' ? 'Επιστροφή στη Διαχείριση' : 'Back to platform administration'}
           </button>
         </div>
       </>

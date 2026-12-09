@@ -147,7 +147,7 @@ export default function OwnerDashboard({
         icon: UserX,
         text: L(
           `${r.org.name}: δεν έχει ενεργό Διαχειριστή νοσοκομείου${r.waiting.length ? ' (η πρόσκληση δεν έχει γίνει αποδεκτή ακόμα)' : ''}.`,
-          `${r.org.name}: has no active hospital admin${r.waiting.length ? ' (the invitation is not accepted yet)' : ''}.`,
+          `${r.org.name}: has no active hospital administrator${r.waiting.length ? ' (the invitation is not accepted yet)' : ''}.`,
         ),
         action: L('Χρήστες', 'Users'),
         run: () => onOpenUsers(r.org.id),
@@ -285,7 +285,12 @@ export default function OwnerDashboard({
                 <SortTh label={L('Νοσοκομείο', 'Hospital')} sortKey="name" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={L('Κατάσταση', 'Status')} sortKey="status" sort={order.sort} onSort={order.toggle} />
                 <SortTh label={L('Χρήστες', 'Users')} sortKey="users" sort={order.sort} onSort={order.toggle} />
-                <SortTh label={L('Διαχειριστής', 'Admin')} sortKey="admins" sort={order.sort} onSort={order.toggle} />
+                <SortTh
+                  label={L('Διαχειριστής', 'Administrator')}
+                  sortKey="admins"
+                  sort={order.sort}
+                  onSort={order.toggle}
+                />
                 <SortTh label={L('Αιτήματα', 'Requests')} sortKey="requests" sort={order.sort} onSort={order.toggle} />
                 <th />
               </tr>
@@ -316,7 +321,7 @@ export default function OwnerDashboard({
                     {r.active}
                     <span className="muted"> / {r.users}</span>
                   </td>
-                  <td data-label={L('Διαχειριστής', 'Admin')}>
+                  <td data-label={L('Διαχειριστής', 'Administrator')}>
                     {r.admins ? '✓' : <span className="owner-missing">{L('Λείπει', 'Missing')}</span>}
                   </td>
                   <td data-label={L('Αιτήματα', 'Requests')}>{r.requests || '—'}</td>

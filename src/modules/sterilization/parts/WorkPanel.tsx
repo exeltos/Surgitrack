@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {shortCycleNumber} from '../../../core/cycleNumber';
 import {useHasModule} from '../../../data/cloud/modulesContext';
 import {statusLabel} from '../../../components/ui/statusLabel';
@@ -27,7 +28,7 @@ import {
   Activity,
   RotateCcw,
 } from 'lucide-react';
-import {tr, trData} from '../../../i18n';
+import {tr, trc, trData} from '../../../i18n';
 import type {SterilizationPageState} from '../useSterilizationPage';
 import type {SterilizationRow} from '../sterilizationTypes';
 import SterilizerLoads from './SterilizerLoads';
@@ -146,7 +147,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
     const sets = kinds.filter(kind => kind === 'SET').length;
     const tools = kinds.length - sets;
     return [
-      sets ? tr('{0} Σετ', sets) : '',
+      sets === 1 ? tr('1 Σετ') : sets ? tr('{0} Σετ', sets) : '',
       tools === 1 ? tr('{0} εργαλείο', tools) : tools ? tr('{0} εργαλεία', tools) : '',
     ]
       .filter(Boolean)
@@ -177,7 +178,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                 <button
                   className="primary compact"
                   title={tr(
-                    'Γρήγορη φυσική παραλαβή · δήλωση εμφανής απόκλισης · προαιρετική καταμέτρηση βάσει πολιτικής.',
+                    'Γρήγορη φυσική παραλαβή · δήλωση εμφανούς απόκλισης · προαιρετική καταμέτρηση βάσει πολιτικής.',
                   )}
                   onClick={() => openReceiptBatch()}
                 >
@@ -216,7 +217,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
           )}
           {queue === 'PACKAGING' && (
             <span className="ster-hint">
-              {tr('Έλεγχος αποστειρωμένης συσκευασίας, σήμανσης και δείκτη πριν τον κύκλο.')}
+              {tr('Έλεγχος συσκευασίας αποστείρωσης, σήμανσης και δείκτη πριν τον κύκλο.')}
             </span>
           )}
           {queue === 'PROCESS' && processing.length > 0 && (
@@ -260,7 +261,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
       {queue === 'RELEASE' && recallCases.some(item => item.status === 'OPEN') && (
         <details className="released-loads" open>
           <summary>
-            {tr('Ενεργές ανακλήσεις ·') + ' '}
+            {tr('Ενεργές ανακλήσεις') + ' · '}
             {recallCases.filter(item => item.status === 'OPEN').length}
           </summary>
           <div>
@@ -412,6 +413,8 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                       <b>{trData(item.department) || tr('Χωρίς τμήμα')}</b>
                       <small>{contentOf(item.items.map(x => x.kind))}</small>
                     </span>
+                    {/* One button hierarchy in every stage: the row's own action is the filled «primary compact», a
+                        group's «… όλων» is the outline «app-button-secondary ster-group-action». */}
                     {queue === 'INCOMING' ? (
                       <button
                         className="app-button app-button-secondary ster-group-action"
@@ -420,7 +423,10 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                         <ScanBarcode size={15} /> {tr('Παραλαβή όλων')}
                       </button>
                     ) : (
-                      <button className="primary compact" onClick={() => openDeliveryBatch(item.department)}>
+                      <button
+                        className="app-button app-button-secondary ster-group-action"
+                        onClick={() => openDeliveryBatch(item.department)}
+                      >
                         <UserRoundCheck size={15} /> {tr('Παράδοση όλων')}
                       </button>
                     )}
@@ -459,7 +465,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                         </Link>
                       </div>
                       <Link to={detail} className="ster-asset-name">
-                        {x.name}
+                        {displayAssetName(x.name)}
                       </Link>
                     </div>
                   </div>
@@ -553,7 +559,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                   <div className="ster-row-action">
                     {queue === 'INCOMING' ? (
                       <button className="primary compact" onClick={() => openReceipt(x.kind, x)}>
-                        <CheckCircle2 size={15} /> {tr('Παραλαβή')}
+                        <CheckCircle2 size={15} /> {trc('action', 'Παραλαβή')}
                       </button>
                     ) : queue === 'WASHING' ? (
                       // Loaded from the header button with the ticked items; washing without a washer only where
@@ -601,7 +607,7 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                         <PackageCheck size={15} /> {tr('Έλεγχος αποθήκευσης')}
                       </button>
                     ) : (
-                      <button className="compact ster-row-deliver" onClick={() => openDelivery(x.kind, x)}>
+                      <button className="primary compact" onClick={() => openDelivery(x.kind, x)}>
                         <UserRoundCheck size={15} /> {tr('Παράδοση')}
                       </button>
                     )}

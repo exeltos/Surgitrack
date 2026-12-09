@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {isNoCode} from '../../core/toolCode';
 import {useLibraries} from '../../core/LibraryStore';
 import {useEffect, useState} from 'react';
@@ -176,7 +177,7 @@ export default function AssetWorkbenchSidebar({
           <AssetTypeIcon kind={kind} maxUses={asset.maxUses} wearCheck={tool?.wearCheck} framed size={19} />
           <div>
             <span className="eyebrow">{kind === 'SET' ? tr('Καρτέλα Σετ') : tr('Καρτέλα εργαλείου')}</span>
-            <h1>{asset.name}</h1>
+            <h1>{displayAssetName(asset.name)}</h1>
             {/* The code is shown under the name only when it says something else. */}
             {asset.code &&
               asset.code.trim().toLowerCase() !== asset.name.trim().toLowerCase() &&
@@ -449,7 +450,7 @@ export default function AssetWorkbenchSidebar({
                   onChange={e => setDraft(c => ({...c, multiUse: e.target.value === 'MANY'}))}
                 >
                   <option value="ONE">{tr('Μία')}</option>
-                  <option value="MANY">{tr('Πολλές (π.χ. clips) · ερώτηση στην αποστολή')}</option>
+                  <option value="MANY">{tr('Πολλές (π.χ. κλιπ) · ερώτηση στην αποστολή')}</option>
                 </select>
               </dd>
             </div>
@@ -458,7 +459,7 @@ export default function AssetWorkbenchSidebar({
             tool?.multiUse && (
               <div className="asset-usage-field">
                 <dt>{tr('Χρήσεις ανά χειρουργείο')}</dt>
-                <dd>{tr('Πολλές (π.χ. clips) · ερώτηση στην αποστολή')}</dd>
+                <dd>{tr('Πολλές (π.χ. κλιπ) · ερώτηση στην αποστολή')}</dd>
               </div>
             )
           ))}

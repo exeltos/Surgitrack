@@ -234,7 +234,7 @@ export function useReceiptFlow(
       setReceiptBatchScanFeedback({
         type: 'ERROR',
         message: tr(
-          'Η τρέχουσα μαζική παραλαβή αφορά το {0}. Ολοκλήρωσέ την πριν παραλάβεις αντικείμενα από {1}.',
+          'Η τρέχουσα μαζική παραλαβή αφορά το {0}. Ολοκληρώστε την πριν παραλάβετε αντικείμενα από {1}.',
           trData(receiptBatchDepartment),
           trData(item.department),
         ),
@@ -330,7 +330,7 @@ export function useReceiptFlow(
     if (visibleDeviation && !receiptDeviationRecorded) {
       void tellUser(
         tr('Λείπει η καταγραφή απόκλισης'),
-        tr('Κατέγραψε πρώτα την εμφανή απόκλιση με αναφορά στο Σετ ή στο συγκεκριμένο εργαλείο.'),
+        tr('Καταγράψτε πρώτα την εμφανή απόκλιση με αναφορά στο Σετ ή στο συγκεκριμένο εργαλείο.'),
       );
       return;
     }

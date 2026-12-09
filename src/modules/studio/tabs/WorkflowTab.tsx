@@ -209,7 +209,7 @@ export default function WorkflowTab({s, only}: {s: StudioPageState; only?: FlowG
                       <span>
                         {L(
                           'Ο καθαρισμός γίνεται με φόρτωση πλυντηρίου: καταγράφονται πλυντήριο, κύκλος και πρόγραμμα για κάθε αντικείμενο.',
-                          'Washing goes through a washer load: the washer, cycle and program are recorded for every item.',
+                          'Washing goes through a washer load: the washer, cycle and programme are recorded for every item.',
                         )}
                       </span>
                     </div>
@@ -304,7 +304,7 @@ export default function WorkflowTab({s, only}: {s: StudioPageState; only?: FlowG
                         <option value="OPTIONAL">{L('Κατά περίπτωση', 'As required')}</option>
                         <option value="REQUIRED">{L('Υποχρεωτικός', 'Required')}</option>
                         <option value="NOT_REQUIRED">
-                          {L('Δεν χρησιμοποιείται ως release gate', 'Not a release gate')}
+                          {L('Δεν χρησιμοποιείται ως έλεγχος αποδέσμευσης', 'Not used as a release check')}
                         </option>
                       </select>
                     </label>

@@ -162,7 +162,7 @@ export function DeviceEditor({
             <small>
               {L(
                 'Τα αποτελέσματα της συσκευής καταγράφονται στις δοκιμές του εξοπλισμού που διαλέγετε. Το πρόγραμμα που στέλνει η συσκευή πρέπει να περιέχει το όνομα της δοκιμής: για κλίβανο «Bowie-Dick», «Leak test» ή «Bio», για πλυντήριο «Soil test», «Protein» ή «Spray».',
-                'The device’s results are recorded in the tests of the equipment you choose. The program the device sends must contain the test’s name: for a sterilizer “Bowie-Dick”, “Leak test” or “Bio”, for a washer “Soil test”, “Protein” or “Spray”.',
+                'The device’s results are recorded in the tests of the equipment you choose. The programme the device sends must contain the test’s name: for a sterilizer “Bowie-Dick”, “Leak test” or “Bio”, for a washer “Soil test”, “Protein” or “Spray”.',
               )}
             </small>
           </label>
@@ -312,7 +312,7 @@ function ReadingPreview({L, drafts}: {L: Lang; drafts: ReadingDraft[]}) {
         <thead>
           <tr>
             <th>{L('Κύκλος', 'Cycle')}</th>
-            <th>{L('Πρόγραμμα', 'Program')}</th>
+            <th>{L('Πρόγραμμα', 'Programme')}</th>
             <th>{L('Αποτέλεσμα', 'Result')}</th>
             <th>°C</th>
             <th>bar</th>

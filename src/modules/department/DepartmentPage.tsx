@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import AssetFilterBar from '../../components/assets/AssetFilterBar';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import ExpiryBadge from '../../components/ui/ExpiryBadge';
@@ -13,6 +14,7 @@ import {presetPath, useRememberedState} from '../../core/listMemory';
 import QuickFilters from '../../components/ui/QuickFilters';
 import ColorMarker from '../../components/assets/ColorMarker';
 import {effectiveToolMarker} from '../../core/colorTapes';
+import DownloadMenu from '../../components/ui/DownloadMenu';
 
 type Category = 'SETS' | 'TOOLS';
 type StatusFilter = 'ALL' | 'IN_DEPARTMENT' | 'STERILIZATION' | 'READY';
@@ -55,6 +57,7 @@ export default function DepartmentPage() {
     viewing ? setViewedCategory(next) : navigate(next === 'TOOLS' ? '/department/tools' : '/department');
   const [statusFilter, setStatusFilter] = useRememberedState<StatusFilter>('statusFilter', 'ALL');
   const [query, setQuery] = useRememberedState('query', '');
+  const [specialty, setSpecialty] = useRememberedState('specialty', '');
   const [lastOpened, setLastOpened] = useState(lastOpenedKey);
   const highlightedRef = useRef<HTMLElement | null>(null);
 
@@ -77,7 +80,27 @@ export default function DepartmentPage() {
   const ready = sourceItems.filter(item => item.asset.state === 'READY_FOR_PICKUP').length;
   const inSterilization = sourceItems.filter(item => IN_STERILIZATION_STATES.includes(item.asset.state)).length;
   const atDepartment = sourceItems.filter(item => item.asset.state === 'IN_DEPARTMENT').length;
-  const openIssues = issues.filter(issue => issue.department === dept && issue.status === 'OPEN').length;
+  // The open issues of what this page lists (an issue names its Set or instrument by barcode first). On the Sets page a
+  // problem reported on an instrument inside one of the Sets counts too (as on the Set card).
+  // A replaced label keeps its old barcode in legacyBarcodes, and an issue keeps naming the old one.
+  const listedBarcodes = new Set<string>();
+  const addCodes = (item: {barcode: string; legacyBarcodes?: string[]}) => {
+    for (const code of [item.barcode, ...(item.legacyBarcodes || [])]) listedBarcodes.add(code.toUpperCase());
+  };
+  for (const item of sourceItems) addCodes(item.asset);
+  if (category === 'SETS') {
+    const setIds = new Set(departmentSets.map(set => set.id));
+    for (const tool of tools) if (tool.setId && setIds.has(tool.setId)) addCodes(tool);
+  }
+  const openIssues = issues.filter(
+    issue =>
+      issue.department === dept &&
+      issue.status === 'OPEN' &&
+      listedBarcodes.has(issue.asset.split(' · ')[0].trim().toUpperCase()),
+  ).length;
+  const specialties = [...new Set(sourceItems.map(item => item.asset.specialty?.trim()).filter(Boolean))].sort((a, b) =>
+    a!.localeCompare(b!, 'el'),
+  ) as string[];
   const visibleItems = sourceItems.filter(item => {
     const stateOk =
       statusFilter === 'ALL' ||
@@ -86,16 +109,25 @@ export default function DepartmentPage() {
       (statusFilter === 'READY' && item.asset.state === 'READY_FOR_PICKUP');
     const haystack =
       `${item.asset.name} ${item.asset.code} ${item.asset.barcode} ${item.asset.specialty} ${(item.asset as Tool).manufacturer || ''}`.toLowerCase();
-    return stateOk && haystack.includes(query.trim().toLowerCase());
+    const specialtyOk = !specialty || item.asset.specialty?.trim() === specialty;
+    return stateOk && specialtyOk && haystack.includes(query.trim().toLowerCase());
   });
+  const stateText = (state: string) =>
+    IN_STERILIZATION_STATES.includes(state)
+      ? `${tr('Σε αποστείρωση')} · ${sterilizationStage(state)}`
+      : tr(departmentStateLabel[state] || state);
+  const pageTitle = category === 'TOOLS' ? tr('Μεμονωμένα εργαλεία') : tr('Σετ εργαλείων');
 
   return (
     <div className="department-workspace">
       <header className="department-header">
         <div>
           <span className="eyebrow">{category === 'TOOLS' ? tr('ΜΕΜΟΝΩΜΕΝΑ ΕΡΓΑΛΕΙΑ') : tr('ΣΕΤ ΕΡΓΑΛΕΙΩΝ')}</span>
-          <h1>{trData(dept)}</h1>
+          {/* The page's name as its menu entry says it; the department leads the line under it. Viewing a department
+              from the Overview, its name is the title (the tabs below choose Sets or instruments). */}
+          <h1>{viewing ? trData(dept) : pageTitle}</h1>
           <p>
+            {viewing ? '' : `${trData(dept)} · `}
             {category === 'TOOLS'
               ? tr('Τα μεμονωμένα εργαλεία του τμήματος, και η αποστολή στην Αποστείρωση.')
               : tr('Τα Σετ του τμήματος, και η αποστολή στην Αποστείρωση.')}
@@ -175,17 +207,62 @@ export default function DepartmentPage() {
           </button>
         </div>
       )}
-      {/* The search on the bar every list has, above the list. */}
-      <AssetFilterBar query={query} onQueryChange={setQuery} placeholder={tr('Ονομασία, κωδικός ή barcode...')} />
+      {/* The bar every list has, above the list: search · Φίλτρα · Λήψη. */}
+      <AssetFilterBar
+        query={query}
+        onQueryChange={setQuery}
+        placeholder={tr('Ονομασία, κωδικός ή barcode…')}
+        filters={[
+          {
+            key: 'specialty',
+            label: tr('Ειδικότητα'),
+            value: specialty,
+            placeholder: tr('Όλες οι ειδικότητες'),
+            options: specialties.map(value => ({value, label: trData(value)})),
+            onChange: setSpecialty,
+          },
+        ]}
+        extra={
+          <DownloadMenu
+            disabled={!visibleItems.length}
+            table={() => ({
+              title: `${pageTitle} · ${trData(dept)}`,
+              headers: [
+                tr('Ονομασία'),
+                'Barcode',
+                tr('Κωδικός'),
+                tr('Ειδικότητα'),
+                tr('Κατάσταση'),
+                tr('Λήξη'),
+                tr('Χρήσεις'),
+              ],
+              rows: visibleItems.map(({asset}) => [
+                displayAssetName(asset.name),
+                asset.barcode,
+                asset.code || '',
+                trData(asset.specialty),
+                stateText(asset.state),
+                asset.sterileUntil && (STERILE_STATES as readonly string[]).includes(asset.state)
+                  ? formatExpiry(asset.sterileUntil)
+                  : '',
+                asset.maxUses ? `${asset.uses || 0} / ${asset.maxUses}` : '',
+              ]),
+            })}
+          />
+        }
+      />
       <section className="department-assets-panel">
-        <div className="department-list-head" aria-hidden="true">
-          <span />
-          <span>{tr('Ονομασία')}</span>
-          <span>{tr('Κατάσταση')}</span>
-          <span>{tr('Λήξη')}</span>
-          <span>{tr('Χρήσεις')}</span>
-          <span />
-        </div>
+        {/* The column titles only over rows. */}
+        {visibleItems.length > 0 && (
+          <div className="department-list-head" aria-hidden="true">
+            <span />
+            <span>{tr('Ονομασία')}</span>
+            <span>{tr('Κατάσταση')}</span>
+            <span>{tr('Λήξη')}</span>
+            <span>{tr('Χρήσεις')}</span>
+            <span />
+          </div>
+        )}
         <div
           className="department-asset-list"
           role="region"
@@ -224,7 +301,7 @@ export default function DepartmentPage() {
                     />
                     <div className="department-asset-identity">
                       <strong>
-                        {asset.name}{' '}
+                        {displayAssetName(asset.name)}{' '}
                         <ColorMarker
                           size="sm"
                           tapes={
@@ -306,8 +383,22 @@ export default function DepartmentPage() {
           ) : (
             <div className="department-empty">
               <ClipboardList size={28} />
-              <strong>{tr('Δεν υπάρχουν εγγραφές με αυτά τα φίλτρα.')}</strong>
-              <span>{tr('Άλλαξε κατηγορία, κατάσταση ή αναζήτηση.')}</span>
+              {/* Why it is empty: nothing registered yet, or nothing that matches the choices. */}
+              {sourceItems.length === 0 ? (
+                <>
+                  <strong>
+                    {category === 'TOOLS'
+                      ? tr('Το τμήμα δεν έχει ακόμα μεμονωμένα εργαλεία.')
+                      : tr('Το τμήμα δεν έχει ακόμα Σετ.')}
+                  </strong>
+                  <span>{tr('Εμφανίζονται εδώ μόλις καταχωριστούν στο τμήμα.')}</span>
+                </>
+              ) : (
+                <>
+                  <strong>{tr('Δεν υπάρχουν εγγραφές με αυτά τα φίλτρα.')}</strong>
+                  <span>{tr('Αλλάξτε κατηγορία, κατάσταση ή αναζήτηση.')}</span>
+                </>
+              )}
             </div>
           )}
         </div>

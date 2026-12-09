@@ -354,7 +354,7 @@ async function main() {
       await modal.locator('.prep-select-all-row').click();
       await modal.getByText('Ακεραιότητα & λειτουργικότητα').click();
       await modal.getByText('Σύνθεση & συναρμολόγηση').click();
-      await modal.getByRole('button', {name: 'Ολοκλήρωση · Προς κλιβανισμό'}).click();
+      await modal.getByRole('button', {name: 'Ολοκλήρωση · Προς αποστείρωση'}).click();
       await saved(sterilization);
       expectEqual(row('instrument_sets', setId).state, 'IN_PACKAGING', 'state saved');
     });
@@ -554,7 +554,13 @@ async function main() {
     });
 
     await step('A failed indicator sends the whole load back', async () => {
-      const load = db.process_loads.find(l => l.kind === 'STERILIZATION' && l.status === 'AWAITING_RELEASE');
+      // A load of Sets (the sample also has one with single instruments).
+      const load = db.process_loads.find(
+        l =>
+          l.kind === 'STERILIZATION' &&
+          l.status === 'AWAITING_RELEASE' &&
+          (l.items || []).every(i => i.assetKind === 'SET'),
+      );
       if (!load) throw new Error('no load awaiting release');
       const ids = load.items.map(i => i.assetId);
       const {page} = sterilization;
@@ -638,8 +644,8 @@ async function main() {
       await page.getByRole('button', {name: 'Παραγγελία αγοράς'}).click();
       const dialog = page.getByRole('dialog', {name: 'Νέα παραγγελία αγοράς'});
       await dialog.getByText(lost.code).first().waitFor();
-      await dialog.getByRole('button', {name: 'Καταχώρηση παραγγελίας'}).click();
-      await page.getByRole('button', {name: 'Καταχώρηση', exact: true}).click();
+      await dialog.getByRole('button', {name: 'Καταχώριση παραγγελίας'}).click();
+      await page.getByRole('button', {name: 'Καταχώριση', exact: true}).click();
       await saved(admin);
       const added = db.purchase_orders.filter(o => !before.has(o.id));
       expectEqual(added.length, 1, 'new purchase orders');

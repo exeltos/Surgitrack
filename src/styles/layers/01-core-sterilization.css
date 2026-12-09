@@ -881,11 +881,12 @@ td {
   font-weight: 650;
   cursor: pointer;
 }
+/* The sign-in and sign-up main button in the app's teal primary, as every other main button. */
 .auth-primary {
   height: 42px;
   border: 0;
   border-radius: 9px;
-  background: var(--c-blue-25-2);
+  background: var(--c-cyan-25);
   color: var(--c-white);
   font-weight: 650;
   font-size: 12px;
@@ -893,7 +894,7 @@ td {
   margin-top: 2px;
 }
 .auth-primary:hover {
-  background: var(--c-blue-20-4);
+  background: var(--c-cyan-20-4);
 }
 .auth-back {
   display: inline-flex;
@@ -1219,7 +1220,6 @@ td {
   cursor: pointer;
 }
 .modal-actions .primary:disabled {
-  opacity: 0.45;
   cursor: not-allowed;
 }
 @media (max-width: 1100px) {
@@ -1614,7 +1614,6 @@ td {
 /* The receipt body scrolls as one workspace while header/actions remain fixed. */
 .receipt-card-modal {
   overflow-y: auto !important;
-  scrollbar-gutter: stable;
 }
 .receipt-card-modal > .identity-section,
 .receipt-card-modal > .receipt-set-tools,
@@ -1676,7 +1675,8 @@ td {
   }
 }
 
-/* v0.12 Receipt refinement: fixed header/footer + scrollable body */
+/* v0.12 Receipt refinement: fixed header/footer + scrollable body. The card itself never scrolls, so it keeps no
+   room for a scroll bar (that left an empty strip down the right edge of every workflow dialog). */
 .receipt-card-modal {
   overflow: hidden !important;
 }
@@ -2221,7 +2221,6 @@ td {
   box-shadow: none;
 }
 .prep-workspace-modal > .modal-actions .primary:disabled {
-  opacity: 0.48;
   cursor: not-allowed;
 }
 @media (max-width: 1100px) {

@@ -342,3 +342,76 @@ html body .tools-list-workspace:has(.bin-list, .bin-empty-panel) .quick-filters 
 html body .tools-list-workspace:has(.bin-list) .asset-filter-bar {
   margin-bottom: 12px;
 }
+
+/* Tab bars on a phone: one line that scrolls sideways (they wrapped to two or three lines and cut the last tab), with a
+   white fade at the right edge while more tabs lie past it. The fade is a sticky last item: at the end of the row it
+   only adds room after the last tab, and on a row that fits it sits on empty space. */
+@media (max-width: 760px) {
+  html
+    body
+    :is(
+      .name-check-tabs,
+      .asset-detail-tabs,
+      .hospital-tabs,
+      .department-category-tabs,
+      .reports-categories,
+      .studio-tabs,
+      .settings-categories
+    )[class] {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  html
+    body
+    :is(
+      .name-check-tabs,
+      .asset-detail-tabs,
+      .hospital-tabs,
+      .department-category-tabs,
+      .reports-categories,
+      .studio-tabs,
+      .settings-categories
+    )[class]::-webkit-scrollbar {
+    display: none;
+  }
+  html
+    body
+    :is(
+      .name-check-tabs,
+      .asset-detail-tabs,
+      .hospital-tabs,
+      .department-category-tabs,
+      .reports-categories,
+      .studio-tabs,
+      .settings-categories
+    )[class]
+    > :is(button, a) {
+    flex: none;
+    white-space: nowrap;
+  }
+  html
+    body
+    :is(
+      .name-check-tabs,
+      .asset-detail-tabs,
+      .hospital-tabs,
+      .department-category-tabs,
+      .reports-categories,
+      .studio-tabs,
+      .settings-categories
+    )[class]::after {
+    content: '';
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    flex: 0 0 28px;
+    align-self: stretch;
+    margin-left: -8px;
+    background: linear-gradient(to right, rgba(255, 255, 255, 0), var(--c-white));
+    pointer-events: none;
+  }
+}

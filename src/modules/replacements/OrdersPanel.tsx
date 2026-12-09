@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {codeLabel} from '../../core/toolCode';
 import {useState} from 'react';
 import {ClipboardList, PackageCheck, Plus, Printer} from 'lucide-react';
@@ -6,7 +7,7 @@ import type {PurchaseOrder} from '../../types/domain';
 import {isReceivable} from '../../core/purchaseReceipt';
 import {pieces} from './pieces';
 import {orderStatusLabel} from './replacementPrint';
-import {tr} from '../../i18n';
+import {tr, trData} from '../../i18n';
 
 /** The purchase orders, newest first, with their status and print. */
 export default function OrdersPanel({
@@ -66,11 +67,11 @@ export default function OrdersPanel({
                   <tr key={`${line.code}-${line.name}`}>
                     <td className="mono">{codeLabel(line.code)}</td>
                     <td>
-                      <strong>{line.name}</strong>
+                      <strong>{displayAssetName(line.name)}</strong>
                       <small>{line.manufacturer || ''}</small>
                     </td>
                     <td className="qty">{line.received ? `${line.received}/${line.quantity}` : line.quantity}</td>
-                    <td>{line.reason}</td>
+                    <td>{trData(line.reason)}</td>
                     <td className="mono barcodes">{line.barcodes.join(', ')}</td>
                   </tr>
                 ))}

@@ -82,7 +82,7 @@ export default function LoadStation({onStations}: {onStations: () => void}) {
               s.completeLoad();
             }}
           >
-            {tr('Έναρξη κύκλου ·') + ' '}
+            {tr('Έναρξη κύκλου') + ' · '}
             {items.length}
           </button>
         }
@@ -222,7 +222,7 @@ export default function LoadStation({onStations}: {onStations: () => void}) {
       <ScanItemList
         items={items}
         onRemove={item => s.toggleLoadAsset(`${item.kind}:${item.id}`)}
-        empty={tr('Σκανάρετε τα Σετ και τα εργαλεία που μπαίνουν στον κλίβανο.')}
+        empty={tr('Σαρώστε τα Σετ και τα εργαλεία που μπαίνουν στον κλίβανο.')}
       />
     </ScanScreen>
   );

@@ -1,6 +1,6 @@
 import {shortCycleNumber} from '../../core/cycleNumber';
 import {movementKindOf, movementText, type MovementKind} from '../../core/movementText';
-import {tr, trData} from '../../i18n';
+import {tr, trc, trData} from '../../i18n';
 import type {Movement} from '../../types/domain';
 import {time, type CycleEntry, type Round} from './traceModel';
 import {usesShown} from '../../core/usageHistory';
@@ -19,7 +19,7 @@ const STAGES: Array<{key: string; label: string; kinds: MovementKind[]}> = [
   {key: 'receive', label: 'Παραλαβή', kinds: ['RECEIVE']},
   {key: 'wash', label: 'Καθαρισμός', kinds: ['WASH']},
   {key: 'prep', label: 'Σύνθεση', kinds: ['PREP']},
-  {key: 'cycle', label: 'Κλίβανος', kinds: ['CYCLE']},
+  {key: 'cycle', label: 'Φόρτωση', kinds: ['CYCLE']},
   {key: 'release', label: 'Αποδέσμευση', kinds: ['RELEASE']},
   {key: 'delivery', label: 'Παράδοση', kinds: ['DELIVERY']},
   {key: 'patient', label: 'Ασθενής', kinds: []},
@@ -122,7 +122,7 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
                 const empty = !moves.length && !cycle && !released;
                 return (
                   <li key={stage.key} className={`trace-flow-step ${stage.key}${empty ? ' is-empty' : ''}`}>
-                    <strong>{tr(stage.label)}</strong>
+                    <strong>{trc('stage', stage.label)}</strong>
                     {empty && <span className="trace-flow-none">—</span>}
                     {cycle && <CycleStep cycle={cycle} people={loadPeople} onLoad={onLoad} />}
                     {released && (

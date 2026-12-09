@@ -27,9 +27,13 @@ describe('Replacing an instrument from its report', () => {
   it('shows where the same instrument is, and one from Stock takes its place in the Set', async () => {
     const {replacementItems} = await import('../../../core/replacements');
     const {sets, movements} = await import('../../../data/demo');
-    // A damaged instrument in a Set, with the same one waiting in Stock.
+    // A damaged instrument in a Set back in its department, with the same one waiting in Stock.
     const item = replacementItems({tools, retiredTools: [], sets, issues, movements, purchaseOrders: []}).find(
-      i => i.reason === 'DAMAGED' && i.tool.setId && i.stock.length,
+      i =>
+        i.reason === 'DAMAGED' &&
+        i.tool.setId &&
+        i.stock.length &&
+        sets.find(set => set.id === i.tool.setId)?.state === 'IN_DEPARTMENT',
     )!;
     renderPage(<ToolDetailPage />, {
       path: `/tools/${item.tool.id}`,

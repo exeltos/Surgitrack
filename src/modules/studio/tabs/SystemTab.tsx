@@ -183,7 +183,7 @@ export default function SystemTab({s}: {s: StudioPageState}) {
                     <small>
                       {L(
                         'Το κουμπί «Οδηγός οθόνης» στην πάνω μπάρα: τι κάνει η οθόνη και τα πρώτα βήματα, όποτε τον ζητήσει ο χρήστης. Για τα τμήματα, την Αποστείρωση και τον διαχειριστή του νοσοκομείου.',
-                        'The «Screen guide» button in the top bar: what the screen does and the first steps, whenever the user asks. For departments, Sterilization and the hospital admin.',
+                        'The “Screen guide” button in the top bar: what the screen does and the first steps, whenever the user asks. For departments, Sterilization and the hospital administrator.',
                       )}
                     </small>
                   </label>

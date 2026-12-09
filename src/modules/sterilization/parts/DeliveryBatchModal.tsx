@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useEffect, useState} from 'react';
 import DeliveryMismatch from './DeliveryMismatch';
 import {loadLabel} from '../../../core/loadLabel';
@@ -125,7 +126,7 @@ export default function DeliveryBatchModal({s}: {s: SterilizationPageState}) {
                           <div>
                             <span>
                               <b className="mono">{item.barcode}</b>
-                              <strong>{item.name}</strong>
+                              <strong>{displayAssetName(item.name)}</strong>
                             </span>
                             <small>
                               {trData(item.department)} ·{' '}
@@ -193,7 +194,7 @@ export default function DeliveryBatchModal({s}: {s: SterilizationPageState}) {
                 disabled={!deliverySelectedAssets.length || !deliveryBatchReceiverAllowed}
                 onClick={completeDeliveryBatch}
               >
-                <UserRoundCheck size={16} /> {tr('Ολοκλήρωση παράδοσης ·') + ' '}
+                <UserRoundCheck size={16} /> {tr('Ολοκλήρωση παράδοσης') + ' · '}
                 {deliverySelectedAssets.length}
               </button>
             </div>

@@ -136,7 +136,7 @@ export default function BinPage() {
         ok: true,
         text:
           entry.kind === 'DEVICE'
-            ? tr('Η συσκευή «{0}» επανήλθε. Δημιούργησε νέο κλειδί δικτύου από τη σελίδα Συσκευές.', entry.label)
+            ? tr('Η συσκευή «{0}» επανήλθε. Δημιουργήστε νέο κλειδί δικτύου από τη σελίδα Συσκευές.', entry.label)
             : tr('Έγινε επαναφορά: {0}.', entry.label),
       });
     } catch (e) {

@@ -384,13 +384,17 @@ export default function UsersSection({s}: {s: PeopleState}) {
                             </>
                           )}
                           {r.email}
+                          {/* Each part stays whole on its line; the department in the line's own font. */}
                           {r.department_id && (
                             <>
                               {' '}
-                              · {L('ζήτησε', 'asked for')} <b>{departmentName(r.department_id)}</b>
+                              ·{' '}
+                              <span className="hospital-request-part">
+                                {L('ζήτησε', 'asked for')} {departmentName(r.department_id)}
+                              </span>
                             </>
                           )}{' '}
-                          · {date(r.requested_at)}
+                          · <span className="hospital-request-part">{date(r.requested_at)}</span>
                         </small>
                       </div>
                       <label>
@@ -598,7 +602,7 @@ export default function UsersSection({s}: {s: PeopleState}) {
                     <small>
                       {L(
                         'Πατήστε «Προσθήκη χρήστη» για να προσθέσετε τον πρώτο.',
-                        'Press «Add user» to add the first one.',
+                        'Press “Add user” to add the first one.',
                       )}
                     </small>
                   )}

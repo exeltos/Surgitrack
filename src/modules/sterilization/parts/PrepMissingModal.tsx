@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {CheckCircle2, TriangleAlert, ArrowRight} from 'lucide-react';
 import {tr} from '../../../i18n';
 import type {SterilizationPageState} from '../useSterilizationPage';
@@ -28,7 +29,7 @@ export default function PrepMissingModal({s}: {s: SterilizationPageState}) {
         <div className="nested-modal-backdrop" onMouseDown={closePrepManage}>
           <div className="tool-issue-card prep-manage-card" onMouseDown={e => e.stopPropagation()}>
             <span className="eyebrow">{tr('Διαχείριση έλλειψης')}</span>
-            <h3>{prepManageMissing.name}</h3>
+            <h3>{displayAssetName(prepManageMissing.name)}</h3>
             <div className="prep-manage-summary">
               <span>
                 {prepManageMissing.code === SET_SHORTAGE_CODE

@@ -2090,7 +2090,9 @@ h4.load-details-count small {
 .equipment-rows tr.out .row-name b {
   color: var(--st-muted);
 }
-.equipment-rows .row-phase.out {
+/* Out of service: the same red pill on Sterilizers and in the daily tests. */
+.equipment-rows .row-phase.out,
+.ster-tests-standing.out {
   background: var(--c-red-95, var(--c-amber-95));
   color: var(--c-red-40);
 }
@@ -2350,12 +2352,6 @@ html body .ster-tests-card footer {
   display: block;
   color: var(--st-muted);
   font-size: 11.5px;
-}
-.equipment-detail-workspace .equipment-test-bad {
-  color: var(--c-red-40);
-}
-.equipment-detail-workspace .equipment-test-due {
-  color: var(--c-orange-40);
 }
 .load-test-due {
   color: var(--c-orange-40);
@@ -2874,23 +2870,6 @@ html body .sterilization-workspace .ster-load-group small {
     grid-column: span 2;
   }
 }
-/* Delivery: one light button per row; the department's block above carries the strong «Παράδοση όλων». */
-html body .sterilization-workspace .ster-row-deliver {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 6px 12px;
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid var(--c-gray-90);
-  background: var(--c-white);
-  color: var(--c-cyan-20);
-}
-html body .sterilization-workspace .ster-row-deliver:hover {
-  border-color: var(--c-cyan-60);
-}
 /* Dialogs as tall as their content: on a short window the content scrolls and the buttons stay in view. */
 html body .workflow-checkpoint-modal > .workflow-checkpoint-body,
 html body .workflow-modal-delivery > .workflow-modal-body {
@@ -3235,8 +3214,8 @@ html body .sent-note {
   background: var(--c-red-85);
   color: var(--c-red-35);
 }
-/* A department's heading in Receipt and Delivery: the department, what it sent, and «… όλων» as a plain button (the
-   rows keep the strong one). */
+/* A department's heading in Receipt and Delivery: the department, what it sent, and «… όλων» as a plain (outline)
+   button; in every stage the rows keep the strong (filled) one. */
 html body .sterilization-workspace .ster-load-group .ster-group-action {
   min-height: 32px;
   padding: 0 12px;
@@ -3530,4 +3509,81 @@ html body .prep-batch-modal .prep-actions .prep-batch-print {
 }
 html body .prep-batch-modal .prep-process-checks {
   margin: 0 0 4px;
+}
+
+/* Composition: the side column fits the screen without scrolling; the look stays as it is, only the name line keeps
+   to one row (the instrument count is in the summary right below) and the prints keep only their two buttons. */
+html body .prep-workspace-modal .prep-control-panel .prep-meta-line {
+  flex-wrap: nowrap;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-meta-line > span:nth-child(3) {
+  display: none;
+}
+html body .prep-workspace-modal .prep-control-panel .prep-side-prints .prep-section-head {
+  display: none;
+}
+/* The side column ends level with the list: the checks card takes up the free height, the prints sit at the bottom. */
+html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
+  flex: 1 0 auto;
+}
+/* Release on a phone: the four buttons sit in two rows of two, all inside the dialog (Cancel and Print above, Reject
+   and Release below), so the load can always be released (the footer was held at one row, 58px, and hid the rest). */
+@media (max-width: 760px) {
+  html body .receipt-card-modal.load-release-modal > .modal-actions.release-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+  html body .receipt-card-modal.load-release-modal > .modal-actions.release-actions > button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    justify-content: center;
+  }
+}
+/* Sterilizers on a phone: the two columns of a card share its width (the «Τώρα» column kept a computer's 220px and ran
+   past the card's edge); the cycle line and the state wrap inside it. */
+@media (max-width: 760px) {
+  html body .sterilizer-rows tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  html body .sterilizer-rows .row-cycle {
+    min-width: 0;
+  }
+  html body .sterilizer-rows .row-phase {
+    white-space: normal;
+  }
+  html body .sterilizer-rows td:first-child .row-name {
+    white-space: normal;
+  }
+}
+/* Receipt and the other workflow dialogs on a phone: the lines under the title wrap inside the dialog (where it comes
+   from, the time and who sent it were cut at the right edge). */
+@media (max-width: 760px) {
+  html body .receipt-card-modal > .receipt-card-head > div {
+    min-width: 0;
+  }
+  html body .receipt-card-head .sent-by {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+/* Release on a phone: each item of the load is its code and whole name on one line, the department and «Αποτυχία»
+   under them; names break between words, not inside them («ΝΕΥΡΟΧΕΙΡΟΥΡ / ΓΙΚΟ»). */
+@media (max-width: 760px) {
+  html body .load-release-modal .load-manifest > div {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 10px;
+  }
+  html body .load-release-modal .load-manifest > div b {
+    grid-column: 2 / -1;
+    overflow-wrap: break-word;
+  }
+  html body .load-release-modal .load-manifest > div small {
+    grid-column: 1 / 3;
+  }
+  html body .load-release-modal .load-manifest > div > .release-item-fail {
+    grid-column: 3;
+  }
 }

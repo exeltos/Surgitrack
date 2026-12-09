@@ -148,7 +148,7 @@ export function usePurchaseActions(
           status: tr('Παραγγελία αντικατάστασης {0}', number),
           by: currentUser.name,
         });
-    notify(tr('Καταχωρήθηκε η παραγγελία {0}.', number));
+    notify(tr('Καταχωρίστηκε η παραγγελία {0}.', number));
     return number;
   };
   /**

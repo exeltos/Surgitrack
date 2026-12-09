@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useState} from 'react';
 import {Camera, Trash2, TriangleAlert} from 'lucide-react';
 import type {BarcodeFeedback} from '../../../components/barcode/BarcodeCapture';
@@ -37,7 +38,7 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
       setFeedback({type: 'ERROR', message: tr('{0} δεν βρέθηκε στο μητρώο.', barcode)});
       return;
     }
-    const label = `${item.asset.barcode} · ${item.asset.name}`;
+    const label = `${item.asset.barcode} · ${displayAssetName(item.asset.name)}`;
     if (role === 'DEPARTMENT' && departmentOf(item, sets) !== currentUser.department) {
       setFeedback({type: 'ERROR', message: tr('{0}: ανήκει σε άλλο τμήμα.', label)});
       return;
@@ -54,7 +55,7 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
     return (
       <ScanScreen title={tr('Αναφορά βλάβης')} backLabel={tr('Αρχική')} onBack={onStations}>
         <ScanDone
-          title={tr('Η αναφορά καταχωρήθηκε')}
+          title={tr('Η αναφορά καταχωρίστηκε')}
           text={done}
           again={tr('Νέα αναφορά')}
           onAgain={() => {
@@ -70,7 +71,7 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
     return (
       <ScanScreen
         title={tr('Αναφορά βλάβης')}
-        subtitle={tr('Σκανάρετε το εργαλείο ή το Σετ με το πρόβλημα.')}
+        subtitle={tr('Σαρώστε το εργαλείο ή το Σετ με το πρόβλημα.')}
         backLabel={tr('Αρχική')}
         onBack={onStations}
       >
@@ -107,19 +108,19 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
   const save = () => {
     if (kind === 'SET') reportSetIssue(asset.id, [...picked], type, note.trim(), photos, SOURCE);
     else reportIssue(asset.id, type, note.trim(), SOURCE, photos);
-    setDone(`${asset.barcode} · ${asset.name} · ${trData(type)}`);
+    setDone(`${asset.barcode} · ${displayAssetName(asset.name)} · ${trData(type)}`);
     setFound(null);
   };
 
   return (
     <ScanScreen
-      title={kind === 'SET' ? tr('Αναφορά Σετ') : tr('Αναφορά εργαλείου')}
-      subtitle={`${asset.barcode} · ${asset.name}`}
+      title={kind === 'SET' ? tr('Αναφορά προβλήματος Σετ') : tr('Αναφορά προβλήματος εργαλείου')}
+      subtitle={`${asset.barcode} · ${displayAssetName(asset.name)}`}
       backLabel={tr('Σάρωση')}
       onBack={() => setFound(null)}
       footer={
         <button type="button" className="scan-primary" disabled={busy} onClick={save}>
-          <TriangleAlert size={18} /> {tr('Καταχώρηση αναφοράς')}
+          <TriangleAlert size={18} /> {tr('Καταχώριση αναφοράς')}
         </button>
       }
     >
@@ -143,7 +144,7 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
               <label key={tool.id} className={picked.has(tool.id) ? 'on' : ''}>
                 <input type="checkbox" checked={picked.has(tool.id)} onChange={() => togglePick(tool.id)} />
                 <span>
-                  <b>{tool.name}</b>
+                  <b>{displayAssetName(tool.name)}</b>
                   <small className="mono">{tool.barcode}</small>
                 </span>
               </label>
@@ -158,8 +159,8 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
           onChange={e => setNote(e.target.value)}
           placeholder={
             kind === 'SET'
-              ? tr('Περιέγραψε το πρόβλημα που αφορά το Σετ…')
-              : tr('Περιέγραψε τι διαπιστώθηκε στο εργαλείο…')
+              ? tr('Περιγράψτε το πρόβλημα που αφορά το Σετ…')
+              : tr('Περιγράψτε τι διαπιστώθηκε στο εργαλείο…')
           }
         />
       </label>

@@ -17,7 +17,7 @@ export default function InfoList({label, rows}: {label: string; rows: Array<{lab
 }
 
 /** A card whose fact was never recorded: said, not left out, so every card keeps its place. */
-export const Missing = () => <span className="trace-missing">{tr('Λείπει καταχώρηση')}</span>;
+export const Missing = () => <span className="trace-missing">{tr('Λείπει καταχώριση')}</span>;
 
 /** The empty side of a split, before anything is picked: a picture and what to do. */
 export function SplitEmpty({icon: Icon, title, text}: {icon: LucideIcon; title: string; text: string}) {

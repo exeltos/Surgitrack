@@ -49,9 +49,7 @@ export default function AssetFilterBar({
               onSubmitQuery(query);
             }
           }}
-          placeholder={
-            placeholder || L('Αναζήτηση με ονομασία, κωδικό ή barcode...', 'Search by name, code or barcode...')
-          }
+          placeholder={placeholder || L('Αναζήτηση με ονομασία, κωδικό ή barcode…', 'Search by name, code or barcode…')}
         />
       </div>
       <FilterMenu filters={filters} />
@@ -61,11 +59,11 @@ export default function AssetFilterBar({
           type="button"
           className="asset-filter-clear"
           onClick={clear}
-          title={L('Καθαρισμός αναζήτησης και φίλτρων', 'Clear search and filters')}
-          aria-label={L('Καθαρισμός αναζήτησης και φίλτρων', 'Clear search and filters')}
+          title={L('Εκκαθάριση αναζήτησης και φίλτρων', 'Clear search and filters')}
+          aria-label={L('Εκκαθάριση αναζήτησης και φίλτρων', 'Clear search and filters')}
         >
           <X size={15} />
-          <span>{L('Καθαρισμός', 'Clear')}</span>
+          <span>{L('Εκκαθάριση', 'Clear')}</span>
         </button>
       )}
     </div>

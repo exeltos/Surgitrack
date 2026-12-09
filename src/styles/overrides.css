@@ -2570,6 +2570,14 @@ html body .replacements > section {
   display: flex;
   flex-direction: column;
 }
+/* Inside Εκκρεμότητες the replacements and orders tabs keep the same spacing as the problems tab: 12px under the tabs,
+   8px under the counters and under the search bar (the extra 10px gap made the two tabs look different). */
+html body .replacements.embedded {
+  gap: 0;
+}
+html body .replacements.embedded > .asset-filter-bar {
+  margin-bottom: 8px;
+}
 html body .replacements-fixed th.col-status {
   width: 190px;
 }
@@ -2799,7 +2807,6 @@ html body .sidebar .sidebar-bin .sidebar-bin-icon {
   position: relative;
   display: inline-flex;
   flex: none;
-  margin-right: 4px;
   overflow: visible;
 }
 html body .sidebar-bin-count {
@@ -3048,6 +3055,10 @@ html body .movement-clean-error {
 /* Issues: columns sized by name (the photos column comes and goes); actions read as words. */
 html body .issues-fixed th.col-status {
   width: 150px;
+}
+/* The state's title over its values, on the left, also when it is the last column (no actions column). */
+html body .issues-fixed :is(th, td).col-status {
+  text-align: left;
 }
 html body .issues-fixed .issue-actions-row {
   justify-content: flex-end;
@@ -3796,6 +3807,8 @@ html body .scan-search:focus-within,
 .studio-setting-input:focus-within,
 .asset-manage-target:focus-within,
 .asset-filter-panel select:focus-visible,
+.studio-drawer-form input:focus-visible,
+.studio-drawer-form select:focus-visible,
 .tool-issue-card select:focus-visible,
 .tool-issue-card textarea:focus-visible,
 .prep-note-field textarea:focus-visible {
@@ -4953,4 +4966,14 @@ html body .asset-filter-bar .asset-filter-search input {
 /* «Καθαρισμός» on the bar readable (its pale grey failed the contrast check). */
 html body .asset-filter-bar .asset-filter-clear {
   color: var(--c-blue-25);
+}
+/* A disabled main button: grey with dark-grey text, readable, instead of white on pale teal. */
+html body .app-button-primary:disabled,
+html body button.primary:disabled {
+  opacity: 1;
+  filter: none;
+  border-color: var(--c-gray-90);
+  background: var(--c-gray-90);
+  color: var(--st-muted);
+  box-shadow: none;
 }

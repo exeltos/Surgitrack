@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useContext, useState, type ReactNode} from 'react';
 import {ScanStationLook} from './scanLook';
 import {ArrowLeft, CheckCircle2, FileDown, FlaskConical, Plus, X} from 'lucide-react';
@@ -78,7 +79,7 @@ export function ScanItemList({
           />
           <span>
             <b>
-              <span className="mono">{item.barcode}</span> · {item.name}
+              <span className="mono">{item.barcode}</span> · {displayAssetName(item.name)}
             </b>
             <small>
               {item.kind === 'SET' ? tr('Σετ') : tr('Μεμονωμένο εργαλείο')} ·{' '}
@@ -192,7 +193,7 @@ export function SetContents({
             >
               <span className="scan-form-num">{index + 1}</span>
               <span className="scan-form-name">
-                <b>{line.name}</b>
+                <b>{displayAssetName(line.name)}</b>
                 <small>
                   {line.code}
                   {line.manufacturer !== '—' ? ` · ${line.manufacturer}` : ''}
@@ -282,7 +283,7 @@ export function DemoWaiting({items, onPick}: {items: DemoItem[]; onPick: (barcod
       <h2 className="scan-section">
         <FlaskConical size={16} /> {tr('Demo · σε αναμονή')} <span>{items.length}</span>
       </h2>
-      <p>{tr('Χωρίς ετικέτες: πατήστε ένα για να μπει σαν σκαναρισμένο.')}</p>
+      <p>{tr('Χωρίς ετικέτες: πατήστε ένα για να μπει σαν σαρωμένο.')}</p>
       <ul>
         {(all ? items : items.slice(0, DEMO_SHOWN)).map(item => (
           <li key={`${item.kind}:${item.id}`}>
@@ -295,7 +296,7 @@ export function DemoWaiting({items, onPick}: {items: DemoItem[]; onPick: (barcod
               />
               <span className="scan-demo-text">
                 <b>
-                  <span className="mono">{item.barcode}</span> · {item.name}
+                  <span className="mono">{item.barcode}</span> · {displayAssetName(item.name)}
                 </b>
                 {item.department && <small>{trData(item.department)}</small>}
               </span>
@@ -340,7 +341,7 @@ export function ScanWaiting({items, onPick}: {items: DemoItem[]; onPick: (barcod
               size={16}
             />
             <span>
-              <b>{item.name}</b>
+              <b>{displayAssetName(item.name)}</b>
               <small>
                 <span className="mono">{item.barcode}</span>
                 {item.department ? ` · ${trData(item.department)}` : ''}

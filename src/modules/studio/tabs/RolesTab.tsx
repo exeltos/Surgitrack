@@ -90,7 +90,7 @@ export default function RolesTab({s}: {s: StudioPageState}) {
                   <span>
                     {L(
                       'Με λουκέτο: προστατευμένο, δεν αλλάζει · τα υπόλοιπα αλλάζουν με «Αποθήκευση».',
-                      'With a padlock: protected, cannot change · change the others, then «Save».',
+                      'With a padlock: protected, cannot change · change the others, then “Save”.',
                     )}
                   </span>
                   {/* The two roles whose limits hold whatever is ticked: said once, under the legend. */}

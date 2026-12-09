@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {
   CheckCircle2,
   ClipboardList,
@@ -206,7 +207,15 @@ export default function IssuesPage() {
   const goToOrders = () => setParams({tab: 'orders'});
   return (
     <div className="tools-list-workspace">
-      <PageHeader eyebrow={tr('Παρακολούθηση')} title={tr('Εκκρεμότητες')} />
+      <PageHeader
+        eyebrow={tr('Παρακολούθηση')}
+        title={tr('Εκκρεμότητες')}
+        description={
+          withReplacements || withOrders
+            ? tr('Προβλήματα Σετ και εργαλείων, αποσύρσεις, αντικαταστάσεις και παραγγελίες.')
+            : tr('Τα προβλήματα των Σετ και των εργαλείων, μέχρι την επίλυσή τους.')
+        }
+      />
       {/* The records in the middle, with the whole height; beside them, on the right, the instruments out of order
           (the same on every tab), each opening the instruments to replace by it. */}
       <div className="issues-layout solo">
@@ -254,7 +263,7 @@ export default function IssuesPage() {
               <AssetFilterBar
                 query={q}
                 onQueryChange={setQ}
-                placeholder={tr('Εργαλείο/Σετ, barcode, τύπος ή σημείωση...')}
+                placeholder={tr('Εργαλείο/Σετ, barcode, τύπος ή σημείωση…')}
                 filters={[
                   ...(role === 'DEPARTMENT'
                     ? []
@@ -349,10 +358,10 @@ export default function IssuesPage() {
                             <td>
                               {subject(i).to ? (
                                 <Link className="issue-asset" to={subject(i).to!}>
-                                  {i.asset}
+                                  {displayAssetName(i.asset)}
                                 </Link>
                               ) : (
-                                <strong className="issue-asset">{i.asset}</strong>
+                                <strong className="issue-asset">{displayAssetName(i.asset)}</strong>
                               )}
                               <small className="row-sub">
                                 {i.type && (
@@ -387,7 +396,7 @@ export default function IssuesPage() {
                                 )}
                               </td>
                             )}
-                            <td>
+                            <td className="col-status">
                               {/* An open issue says how long it has waited (orange after a week); a resolved one says so. */}
                               {lead.status === 'OPEN' ? (
                                 <span className={`issue-age${isOld(lead) ? ' old' : ''}`}>
@@ -497,9 +506,9 @@ export default function IssuesPage() {
           onClose={() => setOrdering(null)}
           onSave={(lines, details) =>
             ask({
-              title: tr('Καταχώρηση παραγγελίας;'),
+              title: tr('Καταχώριση παραγγελίας;'),
               message: tr('{0} είδη, {1}.', lines.length, pieces(lines.reduce((sum, line) => sum + line.quantity, 0))),
-              confirmLabel: tr('Καταχώρηση'),
+              confirmLabel: tr('Καταχώριση'),
               onConfirm: () => {
                 const number = createPurchaseOrder(lines, details);
                 setOrdering(null);

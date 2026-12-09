@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import AppButton from '../../components/ui/AppButton';
 import ReportTypeField from '../../components/assets/ReportTypeField';
@@ -30,7 +31,7 @@ export function ToolReportModal({
           <div>
             <h2>{tr('Νέα αναφορά')}</h2>
             <p>
-              {tool.barcode} · {tool.name}
+              {tool.barcode} · {displayAssetName(tool.name)}
             </p>
           </div>
         </header>
@@ -49,7 +50,7 @@ export function ToolReportModal({
                 rows={3}
                 value={reportNote}
                 onChange={e => setReportNote(e.target.value)}
-                placeholder={tr('Περιγραφή συμβάντος...')}
+                placeholder={tr('Περιγραφή συμβάντος…')}
               />
             </label>
             <ReportPhotoField photos={reportPhotos} onChange={setReportPhotos} />
@@ -58,7 +59,7 @@ export function ToolReportModal({
         <footer>
           <AppButton onClick={onClose}>{tr('Ακύρωση')}</AppButton>
           <AppButton variant="primary" onClick={() => onSubmit(reportType, reportNote, reportPhotos)}>
-            {tr('Καταχώρηση αναφοράς')}
+            {tr('Καταχώριση αναφοράς')}
           </AppButton>
         </footer>
       </div>

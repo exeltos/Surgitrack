@@ -26,7 +26,7 @@ describe('Sets', () => {
   it('finds a Set by barcode', () => {
     renderPage(<SetsPage />, {path: '/sets'});
     const barcode = within(rows()[1]).getByRole('link', {name: /^S\d+$/}).textContent!;
-    fireEvent.change(screen.getByPlaceholderText('Όνομα Σετ, κωδικός ή barcode...'), {target: {value: barcode}});
+    fireEvent.change(screen.getByPlaceholderText('Όνομα Σετ, κωδικός ή barcode…'), {target: {value: barcode}});
     expect(rows()).toHaveLength(1);
     expect(within(rows()[0]).getByRole('link', {name: barcode})).toBeInTheDocument();
   });
@@ -61,7 +61,7 @@ describe('Sets', () => {
 
   it('says so when nothing matches', () => {
     renderPage(<SetsPage />, {path: '/sets'});
-    fireEvent.change(screen.getByPlaceholderText('Όνομα Σετ, κωδικός ή barcode...'), {
+    fireEvent.change(screen.getByPlaceholderText('Όνομα Σετ, κωδικός ή barcode…'), {
       target: {value: 'ΔΕΝ-ΥΠΑΡΧΕΙ-ΤΕΤΟΙΟ'},
     });
     expect(rows()).toHaveLength(0);

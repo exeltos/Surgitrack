@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import {Route} from 'lucide-react';
 import {useUndoneMovements} from '../../components/assets/useUndoneMovements';
@@ -84,7 +85,7 @@ export default function PatientUses({
     rows: filtered.map(m => [
       m.at,
       m.patientCode || '',
-      m.asset,
+      displayAssetName(m.asset),
       movementText(m.status),
       trData(m.from),
       trData(m.to),
@@ -150,7 +151,7 @@ export default function PatientUses({
           <div className="ledger-empty">
             <Route size={28} />
             <strong>{tr('Δεν βρέθηκαν καταγραφές με κωδικό ασθενούς')}</strong>
-            <span>{tr('Άλλαξε τον κωδικό ή τις ημερομηνίες.')}</span>
+            <span>{tr('Αλλάξτε τον κωδικό ή τις ημερομηνίες.')}</span>
           </div>
         )}
       </section>

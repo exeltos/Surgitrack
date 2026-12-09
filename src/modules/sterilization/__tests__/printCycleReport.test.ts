@@ -46,7 +46,7 @@ describe('cycleReportBody', () => {
   it('shows the release when the load has been released', () => {
     const html = cycleReportBody({
       load: loadWith('PASS'),
-      release: {at: '09/11/2026 11:00', by: 'Αριστείδης', decision: 'RELEASED'},
+      release: {at: '09/11/2026 11:00', by: 'Σπύρος', decision: 'RELEASED'},
     });
     expect(html).toContain('Αποδεσμεύτηκε · 09/11/2026 11:00');
   });

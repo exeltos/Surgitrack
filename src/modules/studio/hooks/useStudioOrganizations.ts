@@ -95,7 +95,7 @@ export function useStudioOrganizations(p: ReturnType<typeof useStudioState> & Re
           setCloudError(
             L(
               'Το νοσοκομείο και ο λογαριασμός του Διαχειριστή δημιουργήθηκαν, αλλά το email δεν στάλθηκε. Ανοίξτε τον στο «Χρήστες» και πατήστε «Αντιγραφή συνδέσμου».',
-              "The hospital and its admin's account were created, but the email was not sent. Open them in «Users» and press «Copy link».",
+              "The hospital and its administrator's account were created, but the email was not sent. Open them in “Users” and press “Copy link”.",
             ),
           );
         await loadCloudUsers();

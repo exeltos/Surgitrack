@@ -19,6 +19,7 @@ import BackLink from '../../components/ui/BackLink';
 import DownloadMenu from '../../components/ui/DownloadMenu';
 import {
   connectionLabel,
+  outOfServiceLabel,
   deviceKindLabel,
   type Device,
   type DeviceReading,
@@ -127,7 +128,7 @@ export default function EquipmentDetails({
       L('Έναρξη', 'Start'),
       L('Λήξη', 'End'),
       L('Κύκλος', 'Cycle'),
-      L('Πρόγραμμα', 'Program'),
+      L('Πρόγραμμα', 'Programme'),
       L('Αποτέλεσμα', 'Result'),
       L('Μέγ. θερμοκρασία (°C)', 'Max temperature (°C)'),
       L('Μέγ. πίεση (bar)', 'Max pressure (bar)'),
@@ -152,9 +153,7 @@ export default function EquipmentDetails({
   const stateOf = row.load
     ? L('Σε λειτουργία', 'Running')
     : row.outOfService
-      ? row.outOfService.reason === 'BREAKDOWN'
-        ? L('Εκτός λειτουργίας · βλάβη', 'Out of service · breakdown')
-        : L('Εκτός λειτουργίας · συντήρηση', 'Out of service · maintenance')
+      ? L(outOfServiceLabel[row.outOfService.reason].el, outOfServiceLabel[row.outOfService.reason].en)
       : device && !device.active
         ? L('Ανενεργή', 'Inactive')
         : L('Ελεύθερος', 'Free');
@@ -342,7 +341,7 @@ export default function EquipmentDetails({
                     <th>{L('Τελευταία', 'Last')}</th>
                     <th>{L('Αποτέλεσμα', 'Result')}</th>
                     <th>{L('Από', 'By')}</th>
-                    <th>{L('Επόμενη', 'Next')}</th>
+                    <th>{L('Κατάσταση', 'Status')}</th>
                     <th>
                       <span className="sr-only">{L('Ενέργειες', 'Actions')}</span>
                     </th>
@@ -361,8 +360,8 @@ export default function EquipmentDetails({
                           <b>{L(kind.el, kind.en)}</b>
                           <small>{L(kind.hint.el, kind.hint.en)}</small>
                         </td>
-                        <td>{standing.last?.at || '—'}</td>
-                        <td>
+                        <td data-label={L('Τελευταία', 'Last')}>{standing.last?.at || '—'}</td>
+                        <td data-label={L('Αποτέλεσμα', 'Result')}>
                           {standing.last ? (
                             <span className={`device-result ${standing.last.result === 'PASS' ? 'pass' : 'fail'}`}>
                               {standing.last.result === 'PASS' ? L('Επιτυχία', 'Pass') : L('Αποτυχία', 'Fail')}
@@ -372,18 +371,19 @@ export default function EquipmentDetails({
                           )}
                           {standing.last?.note && <small>{standing.last.note}</small>}
                         </td>
-                        <td>
+                        <td data-label={L('Από', 'By')}>
                           {standing.last?.id.startsWith('dev-')
                             ? L('Συσκευή: ', 'Device: ') + standing.last.by
                             : standing.last?.by || '—'}
                         </td>
-                        <td>
+                        <td data-label={L('Κατάσταση', 'Status')}>
+                          {/* The same pill as the result beside it. */}
                           {standing.failed ? (
-                            <b className="equipment-test-bad">{L('Επανάληψη', 'Repeat')}</b>
+                            <span className="device-result fail">{L('Επανάληψη', 'Repeat')}</span>
                           ) : standing.due ? (
-                            <b className="equipment-test-due">{L('Εκκρεμεί', 'Due')}</b>
+                            <span className="device-result due">{L('Εκκρεμεί', 'Due')}</span>
                           ) : (
-                            <span className="muted">{L('Εντάξει', 'Up to date')}</span>
+                            <span className="device-result pass">{L('Εντάξει', 'Up to date')}</span>
                           )}
                         </td>
                         <td className="row-actions">
@@ -509,7 +509,7 @@ export default function EquipmentDetails({
                           onSort={cycles.toggle}
                         />
                         <SortTh
-                          label={L('Πρόγραμμα', 'Program')}
+                          label={L('Πρόγραμμα', 'Programme')}
                           sortKey="program"
                           sort={cycles.sort}
                           onSort={cycles.toggle}
@@ -552,7 +552,7 @@ export default function EquipmentDetails({
                         <tr key={r.id}>
                           <td>{when(r.startedAt || r.createdAt)}</td>
                           <td className="mono">{r.cycleNumber}</td>
-                          <td data-label={L('Πρόγραμμα', 'Program')}>{r.program || '—'}</td>
+                          <td data-label={L('Πρόγραμμα', 'Programme')}>{r.program || '—'}</td>
                           <td>
                             <span className={`device-result ${r.result.toLowerCase()}`}>
                               {resultLabel(L, r.result)}

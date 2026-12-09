@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useEffect, useMemo, useState} from 'react';
 import {Link} from 'react-router-dom';
 import {
@@ -11,7 +12,7 @@ import {
   Plus,
   TriangleAlert,
 } from 'lucide-react';
-import {expiryAlerts, formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
+import {expiryAlerts, expiryCountText, formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
 import PageHeader from '../../components/ui/PageHeader';
 import {useSurgi} from '../../store/SurgiStore';
 import {workflowStageState} from '../../core/workflow';
@@ -141,7 +142,7 @@ export default function HospitalOverviewPage() {
         .sort((a, b) => b.stamp - a.stamp || a.index - b.index),
     [movements],
   );
-  // Only the stages this hospital runs (Studio › Sterilization Flow); the sterilizer stage shows what waits
+  // Only the stages this hospital runs (Studio › Sterilization flow); the sterilizer stage shows what waits
   // to be loaded and what is in the sterilizer now.
   const inSterilizer = new Set(
     processLoads
@@ -186,12 +187,7 @@ export default function HospitalOverviewPage() {
       key: 'expiry',
       tone: expired ? 'bad' : 'warn',
       count: expiry.length,
-      title: expired
-        ? L(
-            `${expired} έληξαν · ${expiry.length - expired} λήγουν σύντομα`,
-            `${expired} expired · ${expiry.length - expired} expiring soon`,
-          )
-        : L(`${expiry.length} λήγουν σύντομα`, `${expiry.length} expiring soon`),
+      title: expiryCountText(expired, expiry.length - expired),
       note: expiry
         .slice(0, 2)
         .map(e => `${e.barcode} (${formatExpiry(e.sterileUntil).slice(0, 5)})`)
@@ -237,7 +233,7 @@ export default function HospitalOverviewPage() {
       ),
       note: lowStock
         .slice(0, 3)
-        .map(r => r.name)
+        .map(r => displayAssetName(r.name))
         .join(' · '),
       to: '/stock?view=minimums',
     });
@@ -335,7 +331,7 @@ export default function HospitalOverviewPage() {
   const changeLabel = (c: EquipmentChange) => {
     const first = c.moves[0];
     if (c.kind === 'NEW') {
-      if (/^Δημιουργία (Set|από )/.test(c.head)) return L('Νέο Σετ', 'New Set');
+      if (/^Δημιουργία (Set|Σετ|από )/.test(c.head)) return L('Νέο Σετ', 'New Set');
       if (c.head.startsWith('Επαναφορά')) return L('Επαναφορά από τον Κάδο', 'Restored from the bin');
       if (c.head.startsWith('Αρχική καταχώριση')) return L('Καταχώριση από Excel', 'Entered from Excel');
       if (c.head.startsWith('Παραλαβή παραγγελίας'))
@@ -348,7 +344,7 @@ export default function HospitalOverviewPage() {
   };
   const changeTitle = (c: EquipmentChange) =>
     c.moves.length === 1
-      ? c.moves[0].asset
+      ? displayAssetName(c.moves[0].asset)
       : c.moves[0].assetKind === 'SET'
         ? L(`${c.moves.length} Σετ`, `${c.moves.length} Sets`)
         : L(`${c.moves.length} εργαλεία`, `${c.moves.length} instruments`);
@@ -629,7 +625,7 @@ export default function HospitalOverviewPage() {
                     <Icon size={15} />
                     <Link
                       to={(c.moves.length === 1 && assetPath(first.asset)) || '/movements'}
-                      title={c.moves.length > 1 ? c.moves.map(m => m.asset).join('\n') : undefined}
+                      title={c.moves.length > 1 ? c.moves.map(m => displayAssetName(m.asset)).join('\n') : undefined}
                     >
                       <b>{changeTitle(c)}</b>
                       <small>
@@ -655,7 +651,7 @@ export default function HospitalOverviewPage() {
                 <li key={m.id}>
                   <History size={15} />
                   <Link to={assetPath(m.asset) || '/movements'}>
-                    <b>{m.asset}</b>
+                    <b>{displayAssetName(m.asset)}</b>
                     <small>
                       {plainStatus(movementText(m.status))} · {trData(m.from)} → {trData(m.to)} · {m.at}
                     </small>

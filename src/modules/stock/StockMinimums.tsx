@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {codeLabel} from '../../core/toolCode';
 import {SortTh} from '../../components/ui/SortHeader';
 import {useTableSort} from '../../components/ui/useTableSort';
@@ -154,7 +155,7 @@ export default function StockMinimums() {
               {order.rows.map(r => (
                 <tr key={r.key}>
                   <td>
-                    <strong>{r.name}</strong>
+                    <strong>{displayAssetName(r.name)}</strong>
                     <small className="stock-min-sub">
                       {codeLabel(r.code)}
                       {r.manufacturer ? ` · ${r.manufacturer}` : ''}
@@ -209,9 +210,9 @@ export default function StockMinimums() {
           onClose={() => setOrdering(null)}
           onSave={(lines, details) =>
             ask({
-              title: tr('Καταχώρηση παραγγελίας;'),
+              title: tr('Καταχώριση παραγγελίας;'),
               message: tr('{0} είδη, {1}.', lines.length, pieces(lines.reduce((sum, line) => sum + line.quantity, 0))),
-              confirmLabel: tr('Καταχώρηση'),
+              confirmLabel: tr('Καταχώριση'),
               onConfirm: () => {
                 const number = createPurchaseOrder(lines, details);
                 setOrdering(null);

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import SentBy from './SentBy';
 import type {UIEvent} from 'react';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
@@ -148,7 +149,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
               <div>
                 <span>{tr('ΣΥΝΘΕΣΗ & ΠΡΟΕΤΟΙΜΑΣΙΑ')}</span>
                 <h2>
-                  {prepDraft.asset.barcode} · {prepDraft.asset.name}
+                  {prepDraft.asset.barcode} · {displayAssetName(prepDraft.asset.name)}
                 </h2>
                 <p>
                   {prepDraft.asset.department && (
@@ -157,7 +158,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                       {' · '}
                     </>
                   )}
-                  {tr('Έλεγχος φυσικών εργαλείων μετά το πλύσιμο και πριν τον κλιβανισμό.')}
+                  {tr('Έλεγχος φυσικών εργαλείων μετά τον καθαρισμό και πριν από την αποστείρωση.')}
                   <SentBy barcode={prepDraft.asset.barcode} />
                 </p>
               </div>
@@ -184,7 +185,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                   <div className="prep-section-head">
                     <div>
                       <strong>{tr('Έλεγχος & προετοιμασία')}</strong>
-                      <span>{tr('Τεκμηρίωση πριν από συσκευασία και κλιβανισμό.')}</span>
+                      <span>{tr('Τεκμηρίωση πριν από τη συσκευασία και την αποστείρωση.')}</span>
                     </div>
                   </div>
                   <div className="prep-check-summary">
@@ -205,8 +206,12 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                     <div className="prep-block-warning">
                       <TriangleAlert size={16} />
                       <span>
-                        {tr('Υπάρχουν') + ' '}
-                        {prepBlockingIssues.length} {tr('εκκρεμότητες που απαιτούν ενέργεια πριν την προώθηση.')}
+                        {prepBlockingIssues.length === 1
+                          ? tr('Υπάρχει 1 εκκρεμότητα που απαιτεί ενέργεια πριν την προώθηση.')
+                          : tr(
+                              'Υπάρχουν {0} εκκρεμότητες που απαιτούν ενέργεια πριν την προώθηση.',
+                              prepBlockingIssues.length,
+                            )}
                       </span>
                       <small className="prep-block-hint">
                         {tr('Οι γραμμές με χρώμα στη λίστα δείχνουν τι χρειάζεται ενέργεια· πατήστε «Αντιμετώπιση».')}
@@ -224,7 +229,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                     </div>
                   )}
                   <div className="prep-process-checks">
-                    <strong>{tr('Έλεγχοι πριν τον κλιβανισμό')}</strong>
+                    <strong>{tr('Έλεγχοι πριν από την αποστείρωση')}</strong>
                     {!stageEnabled('WASHING') && (
                       <label>
                         <input
@@ -450,7 +455,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                               </div>
                               <div className="prep-tool-main">
                                 <span className="mono">—</span>
-                                <strong>{req.name}</strong>
+                                <strong>{displayAssetName(req.name)}</strong>
                                 <small>
                                   {req.code === SET_SHORTAGE_CODE
                                     ? tr('Το Σετ έχει {0} από {1} εργαλεία', prepTools.length, req.quantity)
@@ -524,7 +529,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                             )}
                             <div className="prep-tool-main">
                               <span className="mono">{t.barcode}</span>
-                              <strong>{t.name}</strong>
+                              <strong>{displayAssetName(t.name)}</strong>
                               <small>
                                 {t.manufacturer} · {t.code}
                                 {t.serialNumber ? ` · S/N ${t.serialNumber}` : ''}
@@ -598,7 +603,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                       </label>
                       <div className="prep-tool-main">
                         <span className="mono">{prepDraft.asset.barcode}</span>
-                        <strong>{prepDraft.asset.name}</strong>
+                        <strong>{displayAssetName(prepDraft.asset.name)}</strong>
                         <small>
                           {prepDraft.asset.manufacturer} · {prepDraft.asset.code}
                         </small>
@@ -626,7 +631,7 @@ export default function PreparationModal({s}: {s: SterilizationPageState}) {
                 disabled={!prepReadyForProcess}
                 onClick={() => moveToProcess(prepDraft.kind, prepDraft.asset.id)}
               >
-                <Flame size={16} /> {tr('Ολοκλήρωση · Προς κλιβανισμό')}
+                <Flame size={16} /> {tr('Ολοκλήρωση · Προς αποστείρωση')}
               </button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useNavigate} from 'react-router-dom';
 import {CalendarClock, Gauge, PackageCheck, TriangleAlert, UserPlus, X} from 'lucide-react';
 import type {Issue, SetAsset, Tool} from '../../types/domain';
@@ -78,7 +79,7 @@ export default function NotificationPanel({
               <PackageCheck size={17} />
               <span>
                 <strong>
-                  {a.barcode} · {a.name}
+                  {a.barcode} · {displayAssetName(a.name)}
                 </strong>
                 <small>
                   {lang === 'el' ? 'Έτοιμο για παραλαβή από την Αποστείρωση' : 'Ready for pickup from Sterilization'}
@@ -97,7 +98,7 @@ export default function NotificationPanel({
             >
               <TriangleAlert size={17} />
               <span>
-                <strong>{i.asset}</strong>
+                <strong>{displayAssetName(i.asset)}</strong>
                 <small>{trData(i.type)}</small>
               </span>
             </button>
@@ -132,7 +133,7 @@ export default function NotificationPanel({
               <Gauge size={17} />
               <span>
                 <strong>
-                  {a.barcode} · {a.name}
+                  {a.barcode} · {displayAssetName(a.name)}
                 </strong>
                 <small>{lang === 'el' ? `${a.remaining} χρήσεις απομένουν` : `${a.remaining} uses remaining`}</small>
               </span>
@@ -170,7 +171,7 @@ export default function NotificationPanel({
           {expiryNotices.length > 0 && (
             <div className="notification-list">
               <span className="notification-group">
-                {lang === 'el' ? 'Λήξη αποστείρωσης' : 'Sterile expiry'} · {expiryNotices.length}
+                {lang === 'el' ? 'Λήξη αποστείρωσης' : 'Sterility expiry'} · {expiryNotices.length}
               </span>
               {expiryNotices.slice(0, 6).map(e => (
                 <button
@@ -199,7 +200,7 @@ export default function NotificationPanel({
                   <Gauge size={17} />
                   <span>
                     <strong>
-                      {t.barcode} · {t.name}
+                      {t.barcode} · {displayAssetName(t.name)}
                     </strong>
                     <small>
                       {lang === 'el'
@@ -230,7 +231,7 @@ export default function NotificationPanel({
                 >
                   <TriangleAlert size={17} />
                   <span>
-                    <strong>{i.asset}</strong>
+                    <strong>{displayAssetName(i.asset)}</strong>
                     <small>
                       {trData(i.type)} · {trData(i.department)} · {i.created}
                     </small>
@@ -256,7 +257,7 @@ export default function NotificationPanel({
                   <Gauge size={17} />
                   <span>
                     <strong>
-                      {a.barcode} · {a.name}
+                      {a.barcode} · {displayAssetName(a.name)}
                     </strong>
                     <small>
                       {lang === 'el'

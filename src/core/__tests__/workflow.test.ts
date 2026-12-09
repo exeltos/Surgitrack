@@ -112,6 +112,31 @@ describe('stage names', () => {
     expect(upgraded.stages.find(stage => stage.id === 'WASHING')?.labelEl).toBe('Καθαρισμός');
   });
 
+  it('gives a description and checks still in an earlier default wording the current one, in both languages', () => {
+    const saved = {
+      ...defaultSterilizationWorkflow,
+      stages: defaultSterilizationWorkflow.stages.map(stage =>
+        stage.id === 'RECEIPT'
+          ? {
+              ...stage,
+              descriptionEl: 'Φυσική παραλαβή, αλυσίδα παράδοσης και δήλωση τυχόν εμφανής απόκλισης.',
+              descriptionEn: 'Physical receipt.',
+              checksEl: ['Ταυτοποίηση παραδίδοντα', 'Επιβεβαίωση εμφανής απόκλισης'],
+            }
+          : stage.id === 'PREPARATION'
+            ? {...stage, checksEn: ['Function check', 'Composition verification']}
+            : stage,
+      ),
+    };
+    const upgraded = upgradeWorkflowLabels(saved);
+    const fresh = (id: string) => defaultSterilizationWorkflow.stages.find(stage => stage.id === id)!;
+    const receipt = upgraded.stages.find(stage => stage.id === 'RECEIPT')!;
+    expect(receipt.descriptionEl).toBe(fresh('RECEIPT').descriptionEl);
+    expect(receipt.descriptionEn).toBe(fresh('RECEIPT').descriptionEn);
+    expect(receipt.checksEl).toEqual(fresh('RECEIPT').checksEl);
+    expect(upgraded.stages.find(stage => stage.id === 'PREPARATION')!.checksEn).toEqual(fresh('PREPARATION').checksEn);
+  });
+
   it('keeps a name the hospital gave the stage itself', () => {
     const upgraded = upgradeWorkflowLabels(withLabel('WASHING', 'Πλυντήρια'));
     expect(upgraded.stages.find(stage => stage.id === 'WASHING')?.labelEl).toBe('Πλυντήρια');

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {useState} from 'react';
 import {CheckCircle2, ChevronRight, Clock3, TriangleAlert} from 'lucide-react';
 import {expiryStatus, formatExpiry} from '../../../core/sterileExpiry';
@@ -47,7 +48,7 @@ export default function LookupStation({onStations}: {onStations: () => void}) {
       });
       return;
     }
-    setFeedback({type: 'OK', message: `${barcode} · ${(set || tool)!.name}`});
+    setFeedback({type: 'OK', message: `${barcode} · ${displayAssetName((set || tool)!.name)}`});
     setFound(set ? {kind: 'SET', id: set.id} : {kind: 'TOOL', id: tool!.id});
   };
 
@@ -89,7 +90,7 @@ export default function LookupStation({onStations}: {onStations: () => void}) {
   return (
     <ScanScreen
       title={tr('Αναζήτηση')}
-      subtitle={tr('Σκανάρετε ένα Σετ ή εργαλείο: πού είναι, τι έγινε.')}
+      subtitle={tr('Σαρώστε ένα Σετ ή εργαλείο: πού είναι, τι έγινε.')}
       backLabel={tr('Αρχική')}
       onBack={onStations}
     >
@@ -106,7 +107,7 @@ export default function LookupStation({onStations}: {onStations: () => void}) {
             <AssetTypeIcon kind={found.kind} maxUses={tool?.maxUses} wearCheck={tool?.wearCheck} size={20} framed />
             <span>
               <small className="mono">{asset.barcode}</small>
-              <b>{asset.name}</b>
+              <b>{displayAssetName(asset.name)}</b>
             </span>
           </header>
           {verdict && (

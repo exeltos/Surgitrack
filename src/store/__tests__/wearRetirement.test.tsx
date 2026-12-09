@@ -42,13 +42,15 @@ describe('a deleted report put back from the bin', () => {
 
   it('comes back as it was, without naming the admin as its writer', () => {
     const {result} = renderHook(() => useSurgi(), {wrapper});
-    const old = result.current.issues.find(i => !i.reportedBy)!;
+    // A report written by a department nurse, deleted and put back by the admin.
+    const old = result.current.issues.find(i => i.reportedBy && i.department !== 'Κεντρική Αποστείρωση')!;
+    const binned = new Set(result.current.recycleBin.map(e => e.id));
     act(() => result.current.deleteIssue(old.id, 'Διπλή'));
-    const entry = result.current.recycleBin.find(e => e.kind === 'ISSUE')!;
+    const entry = result.current.recycleBin.find(e => e.kind === 'ISSUE' && !binned.has(e.id))!;
     act(() => {
       result.current.restoreFromBin(entry.id);
     });
-    expect(result.current.issues.find(i => i.id === old.id)?.reportedBy).toBeUndefined();
+    expect(result.current.issues.find(i => i.id === old.id)?.reportedBy).toBe(old.reportedBy);
   });
 });
 

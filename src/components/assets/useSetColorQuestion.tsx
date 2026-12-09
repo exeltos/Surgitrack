@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState, type ReactNode} from 'react';
 import {Palette} from 'lucide-react';
 import AppButton from '../ui/AppButton';
@@ -67,7 +68,7 @@ export function useSetColorQuestion(): {
           {pending.conflicts.map(({tool, tapes}) => (
             <div key={tool.id}>
               <span>
-                <b className="mono">{tool.barcode}</b> {tool.name}
+                <b className="mono">{tool.barcode}</b> {displayAssetName(tool.name)}
               </span>
               <ColorMarker tapes={tapes} />
             </div>

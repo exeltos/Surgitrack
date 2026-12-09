@@ -32,7 +32,7 @@ import {itemTestsState} from '../../core/equipmentTests';
 import {sendSimulatedCycle, simulatedDeviceName} from '../../data/cloud/simulatedDevice';
 import {takeSnapshot} from '../../core/movementUndo';
 import {AUTO_END_NOTE, autoEndAt, openCycleOn} from '../../core/cycleEnd';
-import {tr} from '../../i18n';
+import {tr, quoted} from '../../i18n';
 import type {useSurgiSession} from './useSurgiSession';
 import type {useSurgiRecords} from './useSurgiRecords';
 import type {useSurgiHelpers} from './useSurgiHelpers';
@@ -73,7 +73,7 @@ export function useLoadActions(
   // A load in a notice: its sterilizer and cycle, not its id (see loadLabel).
   const named = (loadId: string) => {
     const load = processLoads.find(item => item.id === loadId);
-    return load ? `«${loadLabel(load)}»` : loadId;
+    return load ? quoted(loadLabel(load)) : loadId;
   };
 
   const createProcessLoad = (payload: CreateProcessLoadPayload) => {
@@ -175,7 +175,7 @@ export function useLoadActions(
         };
         setProcessLoads(list => [failed, ...list]);
         notify(
-          tr('Το φορτίο {0} απέτυχε: τα αντικείμενα μένουν στον καθαρισμό για νέα πλύση.', `«${loadLabel(payload)}»`),
+          tr('Το φορτίο {0} απέτυχε: τα αντικείμενα μένουν στον καθαρισμό για νέα πλύση.', quoted(loadLabel(payload))),
           true,
         );
         return failed;
@@ -235,7 +235,7 @@ export function useLoadActions(
         completedAt: now,
       };
       setProcessLoads(list => [record, ...list]);
-      notify(tr('Το φορτίο {0} ολοκληρώθηκε για {1} αντικείμενα.', `«${loadLabel(payload)}»`, items.length));
+      notify(tr('Το φορτίο {0} ολοκληρώθηκε για {1} αντικείμενα.', quoted(loadLabel(payload)), items.length));
       return record;
     }
     // A load stays "in the sterilizer" until its cycle ends; a cycle taken from a connected device has ended.
@@ -273,15 +273,15 @@ export function useLoadActions(
         }),
       );
       notify(
-        tr('Το φορτίο {0} μπήκε στον κλίβανο {1}.', `«${tr('κύκλος {0}', payload.cycleNumber)}»`, payload.equipment),
+        tr('Το φορτίο {0} μπήκε στον κλίβανο {1}.', quoted(tr('κύκλος {0}', payload.cycleNumber)), payload.equipment),
       );
       return record;
     }
     recordCycleResult(record, refs, deviceFailed ? 'FAILED' : 'PASSED', now);
     notify(
       deviceFailed
-        ? tr('Το φορτίο {0} απέτυχε και επέστρεψε σε επανεπεξεργασία.', `«${loadLabel(payload)}»`)
-        : tr('Το φορτίο {0} ολοκληρώθηκε και αναμένει αποδέσμευση.', `«${loadLabel(payload)}»`),
+        ? tr('Το φορτίο {0} απέτυχε και επέστρεψε σε επανεπεξεργασία.', quoted(loadLabel(payload)))
+        : tr('Το φορτίο {0} ολοκληρώθηκε και αναμένει αποδέσμευση.', quoted(loadLabel(payload))),
       deviceFailed,
     );
     return record;

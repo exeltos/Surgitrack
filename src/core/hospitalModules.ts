@@ -65,9 +65,9 @@ export const HOSPITAL_MODULES: Array<{
     el: 'Χειροκίνητη καταγραφή χρήσεων',
     en: 'Manual use records',
     descriptionEl:
-      'Ο διαχειριστής του νοσοκομείου και ο προϊστάμενος Αποστείρωσης προσθέτουν ή διορθώνουν με το χέρι τις χρήσεις που έχουν γίνει, και στη δημιουργία εργαλείου. Ξεχωριστό από τον ορισμό των ορίων χρήσεων.',
+      'Ο διαχειριστής του νοσοκομείου και ο Προϊστάμενος Αποστείρωσης προσθέτουν ή διορθώνουν με το χέρι τις χρήσεις που έχουν γίνει, και στη δημιουργία εργαλείου. Ξεχωριστό από τον ορισμό των ορίων χρήσεων.',
     descriptionEn:
-      'The hospital admin and the Sterilization supervisor add or correct by hand the uses already made, also when creating an instrument. Separate from setting the usage limits.',
+      'The hospital administrator and the Sterilization supervisor add or correct by hand the uses already made, also when creating an instrument. Separate from setting the usage limits.',
   },
 ];
 

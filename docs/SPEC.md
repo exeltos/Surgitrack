@@ -245,7 +245,7 @@ audit, security definer functions), accessibility (axe on every route for two ro
 ## 11. Content and help
 
 An in-app Help Center with a section per screen (summary, audience, chapters, step by step, checks, tip) and a
-glossary, in both languages; the PDF manual is generated from it with screenshots (`npm run manual`).
+glossary, in both languages. There is no separate PDF manual: the Help Center is the user guide.
 
 ## 12. Building it: order and acceptance
 
@@ -258,7 +258,7 @@ glossary, in both languages; the PDF manual is generated from it with screenshot
 7. Offline-first sync with conflict handling.
 8. Studio, users & departments, signup links and approvals.
 9. Platform owner, Demo hospitals, trials.
-10. Help Center, manual, accessibility and the CI gates above.
+10. Help Center, accessibility and the CI gates above.
 
 Acceptance, at minimum:
 

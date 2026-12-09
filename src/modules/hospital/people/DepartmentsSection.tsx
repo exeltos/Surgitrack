@@ -63,7 +63,7 @@ export default function DepartmentsSection({s}: {s: PeopleState}) {
               <small>
                 {L(
                   'Εμφανίζονται στη φόρμα εγγραφής, στα Σετ, στα εργαλεία και στην ιχνηλάτηση. Στην αποστολή προς Αποστείρωση: «Καταμέτρηση» μετρά και υπογράφει τα εργαλεία, «Κωδ. ασθενούς» τον κάνει υποχρεωτικό. Το τμήμα της Αποστείρωσης έχει κωδικό STER.',
-                  'Shown on the signup form, on Sets, instruments and traceability. When sending to Sterilization: «Count» counts and signs the instruments, «Patient code» makes it required. The Sterilization department has the code STER.',
+                  'Shown on the signup form, on Sets, instruments and traceability. When sending to Sterilization: “Count” counts and signs the instruments, “Patient code” makes it required. The Sterilization department has the code STER.',
                 )}
               </small>
             </div>

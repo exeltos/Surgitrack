@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {isPlatformOwner} from '../../core/platformOnly';
 import {ListEmpty} from '../../components/ui/EmptyState';
 import {useBrowseList} from '../../core/browseList';
@@ -112,7 +113,7 @@ export default function ToolsPage() {
   return (
     <div className="tools-list-workspace">
       <PageHeader
-        title={tr('Εργαλεία')}
+        title={tr('Όλα τα εργαλεία')}
         description={tr('Όλα τα φυσικά εργαλεία: σε απόθεμα, σε σετ ή μεμονωμένα.')}
         actions={
           can('asset.create') ? (
@@ -173,7 +174,7 @@ export default function ToolsPage() {
         <AssetFilterBar
           query={q}
           onQueryChange={setQ}
-          placeholder={tr('Ονομασία, κωδικός, barcode, serial...')}
+          placeholder={tr('Ονομασία, κωδικός, barcode, σειριακός αριθμός…')}
           filters={[
             {
               key: 'department',
@@ -314,7 +315,7 @@ export default function ToolsPage() {
                         <AssetTypeIcon kind="TOOL" maxUses={t.maxUses} wearCheck={t.wearCheck} framed size={15} />
                         <span>
                           <Link className="row-title-link" to={`/tools/${t.id}`}>
-                            {t.name}
+                            {displayAssetName(t.name)}
                           </Link>
                           <ColorMarker tapes={effectiveToolMarker(t, set)} size="sm" />
                           <small className="row-sub">
@@ -336,7 +337,7 @@ export default function ToolsPage() {
                       {t.mode === 'SET_MEMBER' && set ? (
                         <>
                           <Link className="row-title-link tools-place-set" to={`/sets/${set.id}`}>
-                            {set.name}
+                            {displayAssetName(set.name)}
                           </Link>
                           <small className="row-sub mono">{set.barcode}</small>
                         </>

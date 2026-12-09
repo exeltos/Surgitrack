@@ -81,7 +81,7 @@ const STERILIZATION: GuideStep[] = [
   {
     key: 'trace',
     to: '/traceability',
-    title: {el: 'Ιχνηλασιμότητα', en: 'Traceability'},
+    title: {el: 'Ιχνηλάτηση', en: 'Traceability'},
     text: {
       el: 'Αναζητήστε ένα Σετ ή έναν ασθενή και δείτε όλη τη διαδρομή του.',
       en: 'Look up a Set or a patient and see its whole path.',
@@ -145,7 +145,7 @@ const DEPARTMENT: GuideStep[] = [
   {
     key: 'issue',
     to: '/issues',
-    title: {el: 'Αναφορά ζητήματος', en: 'Report an issue'},
+    title: {el: 'Αναφορά προβλήματος', en: 'Report a problem'},
     text: {
       el: 'Αναφέρετε ένα φθαρμένο ή ελλείπον εργαλείο.',
       en: 'Report a worn or missing instrument.',

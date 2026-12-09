@@ -43,8 +43,8 @@ export function ListEmpty({
     <EmptyState
       icon={<SearchX size={22} />}
       title={tr('Κανένα αποτέλεσμα')}
-      description={tr('Τίποτα δεν ταιριάζει στην αναζήτηση ή στα φίλτρα. Δοκίμασε να τα αλλάξεις ή να τα καθαρίσεις.')}
-      actions={<AppButton onClick={onClear}>{tr('Καθαρισμός φίλτρων')}</AppButton>}
+      description={tr('Τίποτα δεν ταιριάζει στην αναζήτηση ή στα φίλτρα. Δοκιμάστε να τα αλλάξετε ή να τα καθαρίσετε.')}
+      actions={<AppButton onClick={onClear}>{tr('Εκκαθάριση φίλτρων')}</AppButton>}
     />
   );
 }

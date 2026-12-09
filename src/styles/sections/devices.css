@@ -50,6 +50,10 @@
   background: var(--st-red-soft, var(--c-gray-95-2));
   color: var(--st-red, var(--c-red-45));
 }
+.device-result.due {
+  background: var(--st-amber-soft);
+  color: var(--c-orange-40);
+}
 .devices-info {
   color: var(--st-ink, var(--c-blue-20));
 }
@@ -229,4 +233,43 @@ html body .equipment-tests .row-actions button {
 }
 html body .equipment-tests .row-actions button:hover {
   border-color: var(--c-cyan-60);
+}
+/* A sterilizer's tests on a phone: each test a short card, its name and how often across the top, then the last
+   date, result, who and status with their labels, wrapping inside the card (the table ran past the right edge). */
+@media (max-width: 760px) {
+  html body .equipment-detail-workspace .equipment-tests thead {
+    display: none;
+  }
+  html body .equipment-detail-workspace .equipment-tests,
+  html body .equipment-detail-workspace .equipment-tests tbody {
+    display: block;
+  }
+  html body .equipment-detail-workspace .equipment-tests tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    padding: 10px 2px;
+    border-bottom: 1px solid var(--c-gray-95);
+  }
+  html body .equipment-detail-workspace .equipment-tests tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  html body .equipment-detail-workspace .equipment-tests tbody td:first-child {
+    flex: 1 1 100%;
+  }
+  html body .equipment-detail-workspace .equipment-tests tbody td:first-child small {
+    display: inline;
+    margin-left: 6px;
+  }
+  html body .equipment-detail-workspace .equipment-tests tbody td[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--st-muted);
+    font-size: 11.5px;
+  }
+  html body .equipment-detail-workspace .equipment-tests tbody td.row-actions:empty {
+    display: none;
+  }
 }

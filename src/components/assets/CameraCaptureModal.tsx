@@ -30,7 +30,9 @@ export default function CameraCaptureModal({onCapture, onClose}: Props) {
       }
     } catch {
       setError(
-        tr('Δεν ήταν δυνατή η πρόσβαση στην κάμερα. Έλεγξε την άδεια κάμερας του browser ή χρησιμοποίησε Upload.'),
+        tr(
+          'Δεν ήταν δυνατή η πρόσβαση στην κάμερα. Ελέγξτε την άδεια κάμερας του browser ή ανεβάστε φωτογραφίες από τη συσκευή.',
+        ),
       );
     }
   };

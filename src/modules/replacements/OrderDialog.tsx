@@ -187,7 +187,7 @@ export default function OrderDialog({
             disabled={!total}
             onClick={() => onSave(lines, {supplier, note})}
           >
-            {tr('Καταχώρηση παραγγελίας')}
+            {tr('Καταχώριση παραγγελίας')}
           </AppButton>
         </footer>
       </div>

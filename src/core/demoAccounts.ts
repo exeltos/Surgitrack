@@ -1,5 +1,5 @@
 /**
- * Evaluation Demos: a prospect's own Demo hospital, opened by the platform owner from Studio. These
+ * Evaluation demos: a prospect's own Demo hospital, opened by the platform owner from Studio. These
  * helpers say where each Demo stands; the database and the demo-account function do the work.
  */
 import {trialDaysLeft} from './trial';

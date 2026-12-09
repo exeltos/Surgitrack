@@ -59,7 +59,7 @@ export default function ReceiveStation({onStations}: {onStations: () => void}) {
               setStep('DONE');
             }}
           >
-            {tr('Ολοκλήρωση παραλαβής ·') + ' '}
+            {tr('Ολοκλήρωση παραλαβής') + ' · '}
             {items.length}
           </button>
         }
@@ -161,7 +161,7 @@ export default function ReceiveStation({onStations}: {onStations: () => void}) {
       <ScanItemList
         items={items}
         onRemove={s.toggleReceiptBatchAsset}
-        empty={tr('Σκανάρετε τα Σετ και τα εργαλεία που φέρνει το τμήμα.')}
+        empty={tr('Σαρώστε τα Σετ και τα εργαλεία που φέρνει το τμήμα.')}
       />
       <UndispatchedReceipt s={s} />
     </ScanScreen>

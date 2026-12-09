@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import type {CSSProperties, ReactNode} from 'react';
 import {useMemo, useState} from 'react';
 import {Link, useSearchParams} from 'react-router-dom';
@@ -31,7 +32,7 @@ import {isReceivable} from '../../core/purchaseReceipt';
 import {useConfirm} from '../../components/ui/useConfirm';
 import {pieces} from './pieces';
 import {purchaseOrderHtml, replacementListHtml} from './replacementPrint';
-import {tr, trData} from '../../i18n';
+import {tr, trData, quoted} from '../../i18n';
 import QuickFilters from '../../components/ui/QuickFilters';
 
 type Tab = 'ITEMS' | 'ORDERS';
@@ -190,7 +191,7 @@ export default function ReplacementsPage({
     reason && tr(REASON_LABEL[reason as ReplacementReason]),
     stock && tr(stock === 'YES' ? 'Υπάρχει στο απόθεμα' : 'Δεν υπάρχει στο απόθεμα'),
     department && trData(department),
-    q && `«${query.trim()}»`,
+    q && quoted(query.trim()),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -254,10 +255,10 @@ export default function ReplacementsPage({
     ],
     rows: target.map(item => [
       item.tool.barcode,
-      item.tool.name,
+      displayAssetName(item.tool.name),
       item.tool.code || '',
       item.tool.manufacturer || '',
-      item.set ? `${item.set.barcode} · ${item.set.name}` : '',
+      item.set ? `${item.set.barcode} · ${displayAssetName(item.set.name)}` : '',
       trData(item.department || ''),
       tr(REASON_LABEL[item.reason]),
       item.since || '',
@@ -392,7 +393,7 @@ export default function ReplacementsPage({
                   </AppButton>
                 )}
                 <button type="button" className="replacements-clear" onClick={() => setSelected(new Set())}>
-                  <X size={14} /> {tr('Καθαρισμός επιλογής')}
+                  <X size={14} /> {tr('Εκκαθάριση επιλογής')}
                 </button>
               </div>
             )}
@@ -467,8 +468,8 @@ export default function ReplacementsPage({
                           </td>
                         )}
                         <td>
-                          <strong title={item.tool.name}>
-                            <Link to={`/tools/${item.tool.id}`}>{item.tool.name}</Link>
+                          <strong title={displayAssetName(item.tool.name)}>
+                            <Link to={`/tools/${item.tool.id}`}>{displayAssetName(item.tool.name)}</Link>
                           </strong>
                           <small>
                             <span className="mono">{item.tool.barcode}</span>
@@ -481,9 +482,9 @@ export default function ReplacementsPage({
                             <Link
                               className="replacement-set"
                               to={`/sets/${item.set.id}`}
-                              title={`${item.set.barcode} · ${item.set.name}`}
+                              title={`${item.set.barcode} · ${displayAssetName(item.set.name)}`}
                             >
-                              <b className="mono">{item.set.barcode}</b> {item.set.name}
+                              <b className="mono">{item.set.barcode}</b> {displayAssetName(item.set.name)}
                             </Link>
                           ) : (
                             '—'
@@ -635,9 +636,9 @@ export default function ReplacementsPage({
           onClose={() => setOrdering(null)}
           onSave={(lines, details) =>
             ask({
-              title: tr('Καταχώρηση παραγγελίας;'),
+              title: tr('Καταχώριση παραγγελίας;'),
               message: tr('{0} είδη, {1}.', lines.length, pieces(lines.reduce((sum, line) => sum + line.quantity, 0))),
-              confirmLabel: tr('Καταχώρηση'),
+              confirmLabel: tr('Καταχώριση'),
               onConfirm: () => {
                 const number = store.createPurchaseOrder(lines, details);
                 setOrdering(null);

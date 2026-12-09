@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {parseDisplayDate} from '../../../core/displayDate';
-import {tr, trData} from '../../../i18n';
+import {tr, trc, trData} from '../../../i18n';
 import {useSurgi} from '../../../store/SurgiStore';
 import {useSterilizationPage} from '../../sterilization/useSterilizationPage';
 import {ScanScreen} from '../ScanParts';
@@ -51,13 +51,13 @@ export default function ReportStation({onStations}: {onStations: () => void}) {
 
   const stages = [
     {label: tr('Αναμονή παραλαβής'), count: s.incoming.length},
-    {label: tr('Καθαρισμός'), count: s.washing.length},
-    {label: tr('Σύνθεση'), count: s.preparation.length},
+    {label: trc('stage', 'Καθαρισμός'), count: s.washing.length},
+    {label: trc('stage', 'Σύνθεση'), count: s.preparation.length},
     {label: tr('Συσκευασία'), count: s.packaging.length},
     {label: tr('Για φόρτωση'), count: s.processing.length},
     {label: tr('Στον κλίβανο'), count: s.inSterilizer.length},
     {label: tr('Αναμονή αποδέσμευσης'), count: s.awaitingRelease.length},
-    {label: tr('Αποθήκευση'), count: s.storage.length},
+    {label: trc('stage', 'Αποθήκευση'), count: s.storage.length},
     {label: tr('Έτοιμα για παράδοση'), count: s.ready.length},
   ];
   const most = Math.max(1, ...stages.map(stage => stage.count));

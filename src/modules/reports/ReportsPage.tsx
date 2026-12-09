@@ -184,7 +184,13 @@ export default function ReportsPage() {
     return {
       ...built,
       rows: built.rows.filter(row => {
-        if (needle && !built.columns.some(c => cellText(c.key, row[c.key]).toLowerCase().includes(needle)))
+        // A name matches as stored too (the Demo's English shows it translated).
+        if (
+          needle &&
+          !built.columns.some(c =>
+            [cellText(c.key, row[c.key]), String(row[c.key] ?? '')].some(text => text.toLowerCase().includes(needle)),
+          )
+        )
           return false;
         if (!dateKey || (!dateFrom && !dateTo)) return true;
         const at = parseDisplayDate(String(row[dateKey] ?? ''));
@@ -711,7 +717,7 @@ export default function ReportsPage() {
                 <div className="reports-empty">
                   <FileText size={30} />
                   <strong>{tr('Δεν υπάρχουν αποτελέσματα')}</strong>
-                  <span>{tr('Άλλαξε τα φίλτρα ή επίλεξε διαφορετική αναφορά.')}</span>
+                  <span>{tr('Αλλάξτε τα φίλτρα ή επιλέξτε διαφορετική αναφορά.')}</span>
                 </div>
               )}
             </div>

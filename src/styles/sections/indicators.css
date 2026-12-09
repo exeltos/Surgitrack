@@ -35,6 +35,11 @@
 .ind-board > .ind-panel:only-child {
   grid-column: 1 / -1;
 }
+/* The workload's heat map ends with its legend: its panel is as tall as the map, not the whole row. */
+.ind-board-load > .ind-panel-wide {
+  align-self: start;
+  max-height: 100%;
+}
 .ind-panel > .ind-rows,
 .ind-panel > .ind-heat-wrap {
   flex: 1 1 auto;
@@ -408,4 +413,35 @@ a.ind-fact:hover .ind-fact-go {
 }
 .indicators .ind-heat tbody th {
   padding-right: 8px;
+}
+/* The heat map on a phone: all 24 hours fit the card in smaller squares (it was cut at about 10:00, with nothing to
+   show it scrolled); the legend wraps whole, its «έως …» on a line of its own. */
+@media (max-width: 760px) {
+  .indicators .ind-heat {
+    min-width: 0;
+    border-spacing: 2px;
+    font-size: 10px;
+  }
+  .indicators .ind-heat thead th:first-child,
+  .indicators .ind-heat tbody th {
+    width: 30px;
+  }
+  .indicators .ind-heat thead th {
+    min-width: 0;
+    overflow: visible;
+  }
+  .indicators .ind-heat td {
+    height: 16px;
+    border-radius: 3px;
+  }
+  .indicators .ind-heat tbody th {
+    padding-right: 4px;
+  }
+  .ind-legend {
+    flex-wrap: wrap;
+    margin-left: 32px;
+  }
+  .ind-legend .ind-legend-max {
+    flex-basis: 100%;
+  }
 }

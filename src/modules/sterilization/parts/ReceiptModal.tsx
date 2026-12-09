@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {codeLabel} from '../../../core/toolCode';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
 import {CheckCircle2, TriangleAlert, UserRoundCheck, X, IdCard} from 'lucide-react';
@@ -56,7 +57,7 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
               />
               <div>
                 <h2>
-                  {receiptDraft.asset.barcode} · {receiptDraft.asset.name}
+                  {receiptDraft.asset.barcode} · {displayAssetName(receiptDraft.asset.name)}
                 </h2>
                 {/* Where it comes from, when and who receives it: one line instead of a card of four boxes. */}
                 <p className="receipt-meta">
@@ -165,9 +166,9 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                       <TriangleAlert size={16} />
                       <span>
                         {receiptDeviationRecorded
-                          ? tr('Η εμφανής απόκλιση έχει καταγραφεί. Μπορείς να ολοκληρώσεις την παραλαβή.')
+                          ? tr('Η εμφανής απόκλιση έχει καταγραφεί. Μπορείτε να ολοκληρώσετε την παραλαβή.')
                           : tr(
-                              'Απαιτείται καταγραφή: χρησιμοποίησε «Αναφορά Σετ» ή «Αναφορά» στο συγκεκριμένο εργαλείο.',
+                              'Απαιτείται καταγραφή: χρησιμοποιήστε «Αναφορά προβλήματος Σετ» ή «Αναφορά» στο συγκεκριμένο εργαλείο.',
                             )}
                       </span>
                     </div>
@@ -256,7 +257,7 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                             openIssueReport('SET', receiptDraft.asset.id, 'Αποστείρωση · κατά την παραλαβή')
                           }
                         >
-                          <TriangleAlert size={14} /> {tr('Αναφορά Σετ')}
+                          <TriangleAlert size={14} /> {tr('Αναφορά προβλήματος Σετ')}
                         </button>
                       </div>
                     </div>
@@ -285,7 +286,7 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                               <span className="mono receipt-tool-barcode">{t.barcode}</span>
                               <span className="receipt-tool-code">{codeLabel(t.code)}</span>
                               <div className="receipt-tool-name">
-                                <strong>{t.name}</strong>
+                                <strong>{displayAssetName(t.name)}</strong>
                                 {t.serialNumber && <small>S/N {t.serialNumber}</small>}
                                 {t.maxUses && (
                                   <small>
@@ -355,7 +356,7 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                             <span className="mono receipt-tool-barcode">{t.barcode}</span>
                             <span className="receipt-tool-code">{codeLabel(t.code)}</span>
                             <div className="receipt-tool-name">
-                              <strong>{t.name}</strong>
+                              <strong>{displayAssetName(t.name)}</strong>
                               {t.serialNumber && <small>S/N {t.serialNumber}</small>}
                               {t.maxUses && (
                                 <small>

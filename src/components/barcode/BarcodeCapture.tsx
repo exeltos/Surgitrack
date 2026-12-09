@@ -62,7 +62,7 @@ export default function BarcodeCapture({
     stopCamera();
     try {
       if (!navigator.mediaDevices?.getUserMedia) {
-        setCameraError(tr('Η κάμερα δεν υποστηρίζεται εδώ. Χρησιμοποίησε χειροκίνητη εισαγωγή ή scanner υπολογιστή.'));
+        setCameraError(tr('Η κάμερα δεν υποστηρίζεται εδώ. Χρησιμοποιήστε χειροκίνητη εισαγωγή ή σαρωτή υπολογιστή.'));
         return;
       }
       const stream = await navigator.mediaDevices.getUserMedia({

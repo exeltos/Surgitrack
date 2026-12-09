@@ -1,6 +1,7 @@
+import {displayAssetName} from '../../core/demoNames';
 import {shortCycleNumber} from '../../core/cycleNumber';
 import type {ProcessLoadRecord} from '../../types/domain';
-import {tr, trData} from '../../i18n';
+import {tr, trc, trData} from '../../i18n';
 import {DEFAULT_LABEL_SETTINGS, type LabelSettings} from '../../core/libraryTypes';
 import {MIN_HOLD_PRESSURE, planFor, type CycleData, type CycleProblem} from '../../core/cycleSimulator';
 import {code128Svg, openPrintWindow} from './printUtils';
@@ -72,7 +73,7 @@ export function cycleReportBody({load, hospital, release, label: labelSettings}:
     [tr('Κύκλος'), shortCycleNumber(load.cycleNumber)],
     [tr('Πρόγραμμα'), data.program],
     [tr('Έναρξη'), data.startedAt],
-    [tr('Λήξη'), data.endedAt],
+    [trc('cycle', 'Λήξη'), data.endedAt],
     [tr('Πηγή δεδομένων'), simulated ? tr('Προσομοίωση') : tr('Συσκευή')],
     [tr('Μονάδα'), hospital || '—'],
     [tr('Φορτίο'), load.id],
@@ -109,7 +110,7 @@ export function cycleReportBody({load, hospital, release, label: labelSettings}:
   const items = load.items
     .map(
       (item, index) =>
-        `<tr><td class="num">${index + 1}</td><td class="mono">${escapeHtml(item.barcode)}</td><td class="name">${escapeHtml(item.assetName)}</td><td>${escapeHtml(item.assetKind === 'SET' ? tr('Σετ') : tr('Εργαλείο'))}</td><td>${escapeHtml(trData(item.department) || '—')}</td></tr>`,
+        `<tr><td class="num">${index + 1}</td><td class="mono">${escapeHtml(item.barcode)}</td><td class="name">${escapeHtml(displayAssetName(item.assetName))}</td><td>${escapeHtml(item.assetKind === 'SET' ? tr('Σετ') : tr('Εργαλείο'))}</td><td>${escapeHtml(trData(item.department) || '—')}</td></tr>`,
     )
     .join('');
   return `<style>

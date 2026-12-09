@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {AssetItemHistory} from '../traceability/ItemHistory';
 import {useState} from 'react';
 import BrowseArrows from '../../components/assets/BrowseArrows';
@@ -252,7 +253,7 @@ export default function ToolDetailPage() {
         <AssetWorkbenchSidebar
           kind="TOOL"
           asset={tool}
-          setName={set ? `${set.barcode} · ${set.name}` : undefined}
+          setName={set ? `${set.barcode} · ${displayAssetName(set.name)}` : undefined}
           setDepartment={trData(set?.department)}
           memberOf={tool.mode === 'SET_MEMBER' ? set : undefined}
           onPhotos={() => setPhotosOpen(true)}
@@ -368,7 +369,7 @@ export default function ToolDetailPage() {
                       <span>
                         <small>{tr('Ανήκει στο Σετ')}</small>
                         <strong>
-                          {set.barcode} · {set.name}
+                          {set.barcode} · {displayAssetName(set.name)}
                         </strong>
                       </span>
                     </Link>
@@ -403,7 +404,7 @@ export default function ToolDetailPage() {
               <div>
                 <h2>{tr('Φωτογραφίες Εργαλείου')}</h2>
                 <p>
-                  {tool.barcode} · {tool.name}
+                  {tool.barcode} · {displayAssetName(tool.name)}
                 </p>
               </div>
             </header>
@@ -470,12 +471,12 @@ export default function ToolDetailPage() {
           message={
             set
               ? tr(
-                  'Το {0} διαγράφεται και αφαιρείται από τη σύνθεση του {1}. Θα μείνει στον Κάδο για 30 ημέρες και μπορείς να το επαναφέρεις. Θέλεις να συνεχίσεις;',
+                  'Το {0} διαγράφεται και αφαιρείται από τη σύνθεση του {1}. Θα μείνει στον Κάδο για 30 ημέρες και μπορείτε να το επαναφέρετε. Θέλετε να συνεχίσετε;',
                   tool.barcode,
                   set.barcode,
                 )
               : tr(
-                  'Το {0} διαγράφεται. Θα μείνει στον Κάδο για 30 ημέρες και μπορείς να το επαναφέρεις. Θέλεις να συνεχίσεις;',
+                  'Το {0} διαγράφεται. Θα μείνει στον Κάδο για 30 ημέρες και μπορείτε να το επαναφέρετε. Θέλετε να συνεχίσετε;',
                   tool.barcode,
                 )
           }
@@ -507,7 +508,7 @@ export default function ToolDetailPage() {
               ask({
                 title: tr('Δήλωση απώλειας;'),
                 message: tr(
-                  'Το {0} δηλώνεται ως χαμένο και αφαιρείται από το Σετ του. Μπορείς να το επαναφέρεις αν βρεθεί.',
+                  'Το {0} δηλώνεται ως χαμένο και αφαιρείται από το Σετ του. Μπορείτε να το επαναφέρετε αν βρεθεί.',
                   tool.barcode,
                 ),
                 confirmLabel: tr('Δήλωση απώλειας'),
@@ -529,7 +530,7 @@ export default function ToolDetailPage() {
       {markerOpen && (
         <ColorMarkerPicker
           kind="TOOL"
-          title={`${tool.barcode} · ${tool.name}`}
+          title={`${tool.barcode} · ${displayAssetName(tool.name)}`}
           value={{mode: tool.colorMode, tapes: tool.colorTapes || []}}
           parentTapes={set?.colorTapes}
           inSet={tool.mode === 'SET_MEMBER' && !!set}

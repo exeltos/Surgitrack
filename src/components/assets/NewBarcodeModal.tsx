@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useState} from 'react';
 import {Barcode} from 'lucide-react';
 import AppButton from '../ui/AppButton';
@@ -40,7 +41,7 @@ export default function NewBarcodeModal({
         <header>
           <div>
             <span className="eyebrow">{tr('Νέο barcode')}</span>
-            <h2>{asset.name}</h2>
+            <h2>{displayAssetName(asset.name)}</h2>
           </div>
         </header>
         <div className="new-barcode-swap">

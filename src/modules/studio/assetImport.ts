@@ -56,7 +56,7 @@ export const IMPORT_FIELDS: ReadonlyArray<{
     el: 'Κωδικός εργαλείου',
     en: 'Instrument code',
     hintEl: 'Κωδικός κατασκευαστή ή καταλόγου',
-    hintEn: 'Manufacturer or catalog code',
+    hintEn: 'Manufacturer or catalogue code',
     aliases: ['κωδικοσ', 'κωδικοσεργαλειου', 'code', 'toolcode', 'ref', 'catalog', 'catalogno', 'κωδ'],
   },
   {

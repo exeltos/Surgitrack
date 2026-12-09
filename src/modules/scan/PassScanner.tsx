@@ -7,7 +7,7 @@ import {useScanAnswers} from './useScanAnswers';
 
 const REASON_TEXT = {
   invalid: 'Το QR δεν αναγνωρίστηκε.',
-  invalid_pass: 'Το QR έληξε ή χρησιμοποιήθηκε. Ζητήστε να ανανεωθεί και σκανάρετε ξανά.',
+  invalid_pass: 'Το QR έληξε ή χρησιμοποιήθηκε. Ζητήστε να ανανεωθεί και σαρώστε ξανά.',
   locked: 'Πολλές αποτυχημένες προσπάθειες. Δοκιμάστε ξανά σε 15 λεπτά.',
   same_user: 'Υπογράφει το άλλο πρόσωπο της παράδοσης, όχι ο συνδεδεμένος χρήστης.',
   unavailable: 'Η επιβεβαίωση δεν είναι διαθέσιμη. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.',
@@ -32,7 +32,7 @@ export default function PassScanner({
     if (busy) return;
     const pass = passFromScan(scanned);
     if (!pass) {
-      setFeedback({type: 'ERROR', message: tr('Σκανάρετε το QR από το κινητό του άλλου προσώπου («Το QR μου»).')});
+      setFeedback({type: 'ERROR', message: tr('Σαρώστε το QR από το κινητό του άλλου προσώπου («Το QR μου»).')});
       return;
     }
     setBusy(true);

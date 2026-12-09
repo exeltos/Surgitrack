@@ -1,4 +1,5 @@
 import {Activity, Boxes, CalendarClock, Flame, FileText, PenLine, Wrench} from 'lucide-react';
+import {displayAssetName} from '../../core/demoNames';
 import {escapeHtml} from '../../core/escapeHtml';
 import {getI18nLang, tr, trData} from '../../i18n';
 import {parseDisplayDate} from '../../core/displayDate';
@@ -86,7 +87,7 @@ export const reports: Array<{
   {
     id: 'usage',
     group: 'EQUIPMENT',
-    purpose: 'Για να προλάβεις εργαλεία που φτάνουν στο όριο χρήσεων.',
+    purpose: 'Για να προλάβετε εργαλεία που φτάνουν στο όριο χρήσεων.',
     title: 'Χρήσεις & αποσύρσεις',
     tab: 'Χρήσεις',
     description: 'Υπόλοιπο χρήσεων, κρίσιμα όρια και εργαλεία που τέθηκαν εκτός χρήσης.',
@@ -104,7 +105,7 @@ export const reports: Array<{
   {
     id: 'expiry',
     group: 'STERILIZATION',
-    purpose: 'Για να ξανα-αποστειρώσεις πριν λήξει ό,τι είναι στα ράφια.',
+    purpose: 'Για να επανεπεξεργαστείτε ό,τι είναι στα ράφια πριν λήξει.',
     title: 'Λήξεις αποστείρωσης',
     tab: 'Λήξεις',
     description: 'Αποστειρωμένα Σετ και εργαλεία με διάρκεια και ημερομηνία λήξης.',
@@ -113,7 +114,7 @@ export const reports: Array<{
   {
     id: 'handovers',
     group: 'HANDOVER',
-    purpose: 'Για να δεις ποιος παρέδωσε σε ποιον και ποιες υπογραφές λείπουν.',
+    purpose: 'Για να δείτε ποιος παρέδωσε σε ποιον και ποιες υπογραφές λείπουν.',
     title: 'Παραδόσεις & παραλαβές',
     tab: 'Παραδόσεις & παραλαβές',
     description: 'Ποιος παρέδωσε σε ποιον, και αν ο άλλος υπέγραψε με τον δικό του κωδικό.',
@@ -133,9 +134,11 @@ export const TRANSLATED_COLUMNS = new Set([
   'to',
   'reason',
 ]);
+/** Report cells holding a Set or instrument name (in the Demo's English, translated: see core/demoNames). */
+const NAME_COLUMNS = new Set(['name', 'asset']);
 export const cellText = (key: string, value: unknown) => {
   const text = String(value ?? '—');
-  return TRANSLATED_COLUMNS.has(key) ? trData(text) : text;
+  return TRANSLATED_COLUMNS.has(key) ? trData(text) : NAME_COLUMNS.has(key) ? displayAssetName(text) : text;
 };
 
 export function genericReportHtml(

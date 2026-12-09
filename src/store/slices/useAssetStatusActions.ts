@@ -165,11 +165,11 @@ export function useAssetStatusActions(
       assetKind: kind,
       from: a.department || 'Απόθεμα',
       to: target,
-      status: a.department ? 'Αλλαγή τμήματος' : 'Καταχώρηση σε τμήμα',
+      status: a.department ? 'Αλλαγή τμήματος' : 'Καταχώριση σε τμήμα',
       by: currentUser.name,
       note: note || undefined,
     });
-    notify(tr('{0}: καταχωρήθηκε στο τμήμα {1}.', a.barcode, trData(target)));
+    notify(tr('{0}: καταχωρίστηκε στο τμήμα {1}.', a.barcode, trData(target)));
   };
   /** Sends a whole Set to service: it leaves circulation until it comes back. */
   const sendSetToService = (id: string, note = '') => {

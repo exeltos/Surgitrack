@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {statusLabel} from '../../components/ui/statusLabel';
 import {SortTh} from '../../components/ui/SortHeader';
 import {useTableSort} from '../../components/ui/useTableSort';
@@ -80,7 +81,7 @@ export default function SterileExpiryPage() {
         <AssetFilterBar
           query={q}
           onQueryChange={setQ}
-          placeholder={tr('Ονομασία ή barcode...')}
+          placeholder={tr('Ονομασία ή barcode…')}
           filters={
             own
               ? []
@@ -162,7 +163,7 @@ export default function SterileExpiryPage() {
                         <AssetTypeIcon kind={item.kind} framed size={15} />
                         <span>
                           <Link className="row-title-link" to={to}>
-                            {item.name}
+                            {displayAssetName(item.name)}
                           </Link>
                           <small className="row-sub">
                             <span className="mono registry-row-barcode">{item.barcode}</span>
@@ -172,12 +173,8 @@ export default function SterileExpiryPage() {
                     </td>
                     {!departmentUser && <td className="col-dept">{trData(item.department) || '—'}</td>}
                     <td className="col-place">
-                      {/* Where it is matters only when it asks for something; «Στο τμήμα» is the usual case. */}
-                      {item.assetState === 'IN_DEPARTMENT' ? (
-                        <span className="expiry-place-plain">{statusLabel(item.assetState)}</span>
-                      ) : (
-                        <StatusBadge value={item.assetState} />
-                      )}
+                      {/* Where it is, as the same pill as on Sets, for every row. */}
+                      <StatusBadge value={item.assetState} />
                     </td>
                     <td className="col-until" data-label={tr('Λήξη')}>
                       {formatExpiry(item.sterileUntil)}
@@ -212,7 +209,7 @@ export default function SterileExpiryPage() {
         <p className="expiry-rest-note">
           {tr('Τα υπόλοιπα {0} είναι εντός ορίου.', all.length - shown.length)}{' '}
           <button type="button" className="expiry-rest-link" onClick={() => setView('ALL')}>
-            {tr('Δες όλα')}
+            {tr('Δείτε όλα')}
           </button>
         </p>
       )}

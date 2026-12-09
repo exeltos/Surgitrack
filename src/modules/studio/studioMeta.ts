@@ -52,16 +52,17 @@ export const roles: Array<{id: UserRole; el: string; en: string; descriptionEl: 
     el: 'Αποστείρωση',
     en: 'Sterilization',
     descriptionEl:
-      'Παραλαβή, έλεγχος, σύνθεση, κλιβανισμός και παράδοση. Ο Προϊστάμενος, που ορίζει ο διαχειριστής νοσοκομείου, καταχωρεί εργαλεία και Σετ, αλλάζει τη σύνθεσή τους και διαχειρίζεται το Service.',
+      'Παραλαβή, έλεγχος, σύνθεση, αποστείρωση και παράδοση. Ο Προϊστάμενος Αποστείρωσης, που ορίζει ο διαχειριστής νοσοκομείου, καταχωρίζει εργαλεία και Σετ, αλλάζει τη σύνθεσή τους και διαχειρίζεται το Service.',
     descriptionEn:
-      'Receipt, inspection, assembly, sterilization and delivery. The supervisor, named by the hospital admin, registers instruments and Sets, changes their composition and handles service.',
+      'Receipt, inspection, assembly, sterilization and delivery. The Sterilization supervisor, named by the hospital administrator, registers instruments and Sets, changes their contents and handles Service.',
   },
   {
     id: 'DEPARTMENT',
     el: 'Τμήμα',
     en: 'Department',
-    descriptionEl: 'Προβολή των assets του τμήματος, αναφορές και ηλεκτρονική αποστολή προς Αποστείρωση.',
-    descriptionEn: 'View department assets, report issues and electronically dispatch to Sterilization.',
+    descriptionEl: 'Προβολή των Σετ και εργαλείων του τμήματος, αναφορές και ηλεκτρονική αποστολή προς Αποστείρωση.',
+    descriptionEn:
+      "View the department's Sets and instruments, report issues and dispatch electronically to Sterilization.",
   },
   {
     id: 'VIEWER',
@@ -75,9 +76,9 @@ export const roles: Array<{id: UserRole; el: string; en: string; descriptionEl: 
 ];
 
 export const permissionGroupMeta: Record<PermissionGroup, {el: string; en: string}> = {
-  ASSETS: {el: 'Σετ, εργαλεία & Απόθεμα', en: 'Assets & Stock'},
+  ASSETS: {el: 'Σετ, εργαλεία & Απόθεμα', en: 'Sets, instruments & Stock'},
   WORKFLOW: {el: 'Ροές εργασίας', en: 'Workflow'},
-  TRACEABILITY: {el: 'Ιχνηλασιμότητα & Αναφορές', en: 'Traceability & Reports'},
+  TRACEABILITY: {el: 'Ιχνηλάτηση & Αναφορές', en: 'Traceability & reports'},
   ADMIN: {el: 'Διαχείριση συστήματος', en: 'System administration'},
 };
 
@@ -142,7 +143,7 @@ export const libraryMeta: Array<{
     el: 'Πλυντήρια',
     en: 'Washers',
     icon: WashingMachine,
-    hintEl: 'Πλυντήρια / απολυμαντές που επιλέγονται στη φόρτωση πλυντηρίου.',
+    hintEl: 'Πλυντήρια-απολυμαντές που επιλέγονται στη φόρτωση πλυντηρίου.',
     hintEn: 'Washer-disinfectors picked in the washer load.',
   },
 ];
@@ -157,7 +158,7 @@ export const STUDIO_TABS: StudioTabDef[] = [
   {id: 'OVERVIEW', el: 'Επισκόπηση', en: 'Overview', icon: Gauge, group: 'PLATFORM'},
   {id: 'PLATFORM', el: 'Νοσοκομεία', en: 'Hospitals', icon: Building2, group: 'PLATFORM'},
   {id: 'USERS', el: 'Χρήστες', en: 'Users', icon: Users, group: 'PLATFORM'},
-  {id: 'DEMOS', el: 'Demo αξιολόγησης', en: 'Evaluation Demos', icon: FlaskConical, group: 'PLATFORM'},
+  {id: 'DEMOS', el: 'Demo αξιολόγησης', en: 'Evaluation demos', icon: FlaskConical, group: 'PLATFORM'},
   {id: 'IMPORT', el: 'Εισαγωγή', en: 'Import', icon: FileSpreadsheet, group: 'PLATFORM'},
   {id: 'RATINGS', el: 'Αξιολογήσεις', en: 'Ratings', icon: MessageSquareHeart, group: 'PLATFORM'},
   {id: 'REQUESTS', el: 'Αιτήματα παρουσίασης', en: 'Demo requests', icon: Inbox, group: 'PLATFORM'},
@@ -165,7 +166,7 @@ export const STUDIO_TABS: StudioTabDef[] = [
   {id: 'ERRORS', el: 'Σφάλματα', en: 'Errors', icon: Bug, group: 'PLATFORM'},
   {id: 'SECURITY', el: 'Ασφάλεια', en: 'Security', icon: ShieldAlert, group: 'PLATFORM'},
   {id: 'LIBRARIES', el: 'Βιβλιοθήκες', en: 'Libraries', icon: BookOpen, group: 'SETUP'},
-  {id: 'WORKFLOW', el: 'Ροή Αποστείρωσης', en: 'Sterilization Flow', icon: Layers3, group: 'SETUP'},
+  {id: 'WORKFLOW', el: 'Ροή Αποστείρωσης', en: 'Sterilization flow', icon: Layers3, group: 'SETUP'},
   {id: 'ROLES', el: 'Ρόλοι & δικαιώματα', en: 'Roles & permissions', icon: UserCog, group: 'SETUP'},
   {id: 'SYSTEM', el: 'Ρυθμίσεις', en: 'Settings', icon: Settings2, group: 'SETUP'},
 ];

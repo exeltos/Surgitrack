@@ -83,7 +83,7 @@ export default function SterilizationPage() {
             <button
               type="button"
               className="ster-scan-clear"
-              aria-label={tr('Καθαρισμός')}
+              aria-label={tr('Εκκαθάριση')}
               onClick={() => setQuery('')}
             >
               <X size={15} />

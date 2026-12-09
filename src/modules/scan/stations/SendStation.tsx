@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import {usesThisTime} from '../../../core/usageStatus';
 import {usesAreCounted} from '../../../store/helpers';
 import {useState} from 'react';
@@ -45,12 +46,12 @@ export default function SendStation({onStations}: {onStations: () => void}) {
   const scan = (barcode: string) => {
     const item = findScanned(barcode, sets, tools);
     if (!item) return refuse(tr('{0} δεν βρέθηκε στο μητρώο.', barcode));
-    const label = `${item.asset.barcode} · ${item.asset.name}`;
+    const label = `${item.asset.barcode} · ${displayAssetName(item.asset.name)}`;
     if (role === 'DEPARTMENT' && departmentOf(item, sets) !== currentUser.department)
       return refuse(tr('{0}: ανήκει σε άλλο τμήμα.', label));
     if (item.kind === 'TOOL' && item.asset.setId) {
       const parent = sets.find(set => set.id === item.asset.setId);
-      return refuse(tr('{0}: ανήκει στο Σετ {1} · σκανάρετε το Σετ.', label, parent?.barcode || ''));
+      return refuse(tr('{0}: ανήκει στο Σετ {1} · σαρώστε το Σετ.', label, parent?.barcode || ''));
     }
     if (item.asset.state !== 'IN_DEPARTMENT') return refuse(tr('{0}: δεν βρίσκεται στο τμήμα.', label));
     setFeedback({type: 'OK', message: label});
@@ -69,7 +70,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
       <ScanScreen title={tr('Αποστολή')} backLabel={tr('Αρχική')} onBack={onStations}>
         <ScanDone
           title={tr('Εστάλη στην Αποστείρωση')}
-          text={`${sent.asset.barcode} · ${sent.asset.name}`}
+          text={`${sent.asset.barcode} · ${displayAssetName(sent.asset.name)}`}
           again={tr('Νέα αποστολή')}
           onAgain={() => {
             setSent(null);
@@ -84,7 +85,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
     return (
       <ScanScreen
         title={tr('Αποστολή')}
-        subtitle={tr('Σκανάρετε το Σετ ή το εργαλείο που φεύγει για την Αποστείρωση.')}
+        subtitle={tr('Σαρώστε το Σετ ή το εργαλείο που φεύγει για την Αποστείρωση.')}
         backLabel={tr('Αρχική')}
         onBack={onStations}
       >
@@ -143,7 +144,10 @@ export default function SendStation({onStations}: {onStations: () => void}) {
       return;
     }
     setTicked(current => new Set(current).add(tool.id));
-    setCountFeedback({type: 'OK', message: tr('{0} · καταμετρήθηκε', `${tool.barcode} ${tool.name}`)});
+    setCountFeedback({
+      type: 'OK',
+      message: tr('{0} · καταμετρήθηκε', `${tool.barcode} ${displayAssetName(tool.name)}`),
+    });
   };
   const allPresent = async () => {
     const sure = await askConfirm({
@@ -203,7 +207,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
   return (
     <ScanScreen
       title={tr('Αποστολή προς Αποστείρωση')}
-      subtitle={`${asset.barcode} · ${asset.name}`}
+      subtitle={`${asset.barcode} · ${displayAssetName(asset.name)}`}
       backLabel={tr('Σάρωση')}
       onBack={() => setFound(null)}
       footer={
@@ -259,7 +263,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
               <label key={tool.id} className={ticked.has(tool.id) ? 'on' : ''}>
                 <input type="checkbox" checked={ticked.has(tool.id)} onChange={() => tick(tool.id)} />
                 <span>
-                  <b>{tool.name}</b>
+                  <b>{displayAssetName(tool.name)}</b>
                   <small className="mono">{tool.barcode}</small>
                 </span>
               </label>
@@ -303,7 +307,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
                       aria-label={tr('Χρησιμοποιήθηκε: {0}', tool.barcode)}
                     />
                     <span>
-                      <b>{tool.name}</b>
+                      <b>{displayAssetName(tool.name)}</b>
                       <small>
                         {isUsed && noLimit
                           ? `${tr('Χρήσεις')}: ${tool.uses} → ${tool.uses + 1} · ${tr('έλεγχος φθοράς')}`

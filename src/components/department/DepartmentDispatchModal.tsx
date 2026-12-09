@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {usesAreCounted} from '../../store/helpers';
 import {useState} from 'react';
 import {CheckCircle2, ClipboardCheck, Gauge, Printer, Send, ShieldCheck, MessageSquarePlus} from 'lucide-react';
@@ -220,7 +221,7 @@ export default function DepartmentDispatchModal({
                           aria-label={tr('Χρησιμοποιήθηκε: {0}', t.barcode)}
                         />
                         <span>
-                          {t.barcode} · {t.name}
+                          {t.barcode} · {displayAssetName(t.name)}
                         </span>
                       </label>
                       <b>

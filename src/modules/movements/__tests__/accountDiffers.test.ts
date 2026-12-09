@@ -4,7 +4,7 @@ import {accountDiffers} from '../useAccountNames';
 describe('account recorded by the database', () => {
   it('matches the written name regardless of accents and case, also when the role is added', () => {
     expect(accountDiffers('Μαρία Παπαδοπούλου', 'ΜΑΡΙΑ ΠΑΠΑΔΟΠΟΥΛΟΥ')).toBe(false);
-    expect(accountDiffers('Αριστείδης Φιλοκώστας (ως Αποστείρωση)', 'Αριστείδης Φιλοκώστας')).toBe(false);
+    expect(accountDiffers('Σπύρος Μαυρίδης (ως Αποστείρωση)', 'Σπύρος Μαυρίδης')).toBe(false);
   });
 
   it('flags a name that is not the account’s', () => {

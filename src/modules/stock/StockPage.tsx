@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {ListEmpty} from '../../components/ui/EmptyState';
 import {useHasModule} from '../../data/cloud/modulesContext';
 import {useBrowseList} from '../../core/browseList';
@@ -147,7 +148,7 @@ export default function StockPage() {
           <AssetFilterBar
             query={q}
             onQueryChange={setQ}
-            placeholder={tr('Ονομασία, κωδικός, barcode ή serial...')}
+            placeholder={tr('Ονομασία, κωδικός, barcode ή σειριακός αριθμός…')}
             filters={[
               {
                 key: 'specialty',
@@ -263,7 +264,7 @@ export default function StockPage() {
                           <AssetTypeIcon kind="TOOL" maxUses={t.maxUses} wearCheck={t.wearCheck} framed size={15} />
                           <span>
                             <Link className="row-title-link" to={`/tools/${t.id}`}>
-                              {t.name}
+                              {displayAssetName(t.name)}
                             </Link>
                             <ColorMarker tapes={effectiveToolMarker(t)} size="sm" />
                             <small className="row-sub">
@@ -301,12 +302,8 @@ export default function StockPage() {
                         {t.state === 'SERVICE' && <span className="usage-service-badge">{tr('Σε βλάβη')}</span>}
                       </td>
                       <td>
-                        {/* Every row of this page is in stock: that is plain text, a badge only for another state. */}
-                        {t.state === 'IN_STOCK' ? (
-                          <span className="stock-state-plain">{statusLabel(t.state)}</span>
-                        ) : (
-                          <StatusBadge value={t.state} />
-                        )}
+                        {/* The state as the same pill as on Sets, for every row. */}
+                        <StatusBadge value={t.state} />
                       </td>
                       <td>
                         <Link className="icon-link" to={`/tools/${t.id}`} aria-label={tr('Άνοιγμα {0}', t.barcode)}>

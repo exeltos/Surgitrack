@@ -55,8 +55,8 @@ export default function ListExport({
               <button
                 type="button"
                 className="export-day-clear"
-                aria-label={tr('Καθαρισμός ημερομηνίας')}
-                title={tr('Καθαρισμός ημερομηνίας')}
+                aria-label={tr('Εκκαθάριση ημερομηνίας')}
+                title={tr('Εκκαθάριση ημερομηνίας')}
                 onClick={() => setDay('')}
               >
                 <X size={14} />

@@ -9,6 +9,7 @@ import {useSurgi} from '../../../store/SurgiStore';
 import {printDocumentInWindow} from '../printUtils';
 import {dailyTestLogHtml} from '../printTestLog';
 import {trData} from '../../../i18n';
+import {outOfServiceLabel} from '../../../core/deviceData';
 import {useTestDeviceSync} from '../../devices/useTestDeviceSync';
 import SterilizerTestRow from './SterilizerTestRow';
 
@@ -149,7 +150,12 @@ export default function SterilizerTests({equipment = 'sterilizers'}: {equipment?
                       <div className="ster-tests-machine">
                         <span className="ster-tests-name">{trData(item.el)}</span>
                         {item.outOfService ? (
-                          <em>{L('εκτός λειτουργίας', 'out of service')}</em>
+                          <span className="ster-tests-standing out">
+                            {L(
+                              outOfServiceLabel[item.outOfService.reason].el,
+                              outOfServiceLabel[item.outOfService.reason].en,
+                            )}
+                          </span>
                         ) : (
                           <span className={`ster-tests-standing ${standing[0]}`}>{standing[1]}</span>
                         )}
@@ -190,7 +196,7 @@ export default function SterilizerTests({equipment = 'sterilizers'}: {equipment?
                   {attention
                     ? L(
                         'Ξανανοίγει από τη γραμμή «{0}» πάνω από τη λίστα.',
-                        'Open it again from «{0}» above the list.',
+                        'Open it again from “{0}” above the list.',
                       ).replace('{0}', title)
                     : ''}
                 </span>

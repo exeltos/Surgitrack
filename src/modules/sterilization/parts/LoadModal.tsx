@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../../core/demoNames';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
 import BarcodeCapture from '../../../components/barcode/BarcodeCapture';
 import {CheckCircle2, Flame, Hourglass, TriangleAlert, PackageOpen} from 'lucide-react';
@@ -102,7 +103,7 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
               )}
               <div className="cycle-clean-fields">
                 <label>
-                  {loadModal === 'WASHING' ? tr('Πλυντήριο / απολυμαντής') : tr('Κλίβανος')}
+                  {loadModal === 'WASHING' ? tr('Πλυντήριο-απολυμαντής') : tr('Κλίβανος')}
                   {equipmentList.length ? (
                     <select
                       value={loadEquipment}
@@ -303,7 +304,7 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
                         />
                         <span>
                           <b>{item.barcode}</b>
-                          <strong>{item.name}</strong>
+                          <strong>{displayAssetName(item.name)}</strong>
                           <small>{trData(item.department) || tr('Χωρίς τμήμα')}</small>
                         </span>
                       </label>
@@ -388,8 +389,8 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
               >
                 {loadChemical === 'FAIL' ? <TriangleAlert size={16} /> : <CheckCircle2 size={16} />}{' '}
                 {loadModal === 'STERILIZATION' && !s.loadFromDevice && loadChemical !== 'FAIL'
-                  ? tr('Έναρξη κύκλου ·') + ' '
-                  : tr('Ολοκλήρωση φορτίου ·') + ' '}
+                  ? tr('Έναρξη κύκλου') + ' · '
+                  : tr('Ολοκλήρωση φορτίου') + ' · '}
                 {loadSelected.size}
               </button>
             </div>

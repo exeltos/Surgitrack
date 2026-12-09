@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo, useRef, useState, type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
 import {Layers3, PackageOpen, Search, ShoppingCart, Wrench} from 'lucide-react';
@@ -104,11 +105,14 @@ export default function ReplaceToolModal({tool, onClose}: {tool: Tool; onClose: 
           <div>
             <span className="eyebrow">{tr('Αντικατάσταση')}</span>
             <h2>
-              <span className="mono">{tool.barcode}</span> · {tool.name}
+              <span className="mono">{tool.barcode}</span> · {displayAssetName(tool.name)}
             </h2>
             <small>
               {target
-                ? tr('Στο Σετ {0} · το εργαλείο που φεύγει πάει σε Service.', `${target.barcode} · ${target.name}`)
+                ? tr(
+                    'Στο Σετ {0} · το εργαλείο που φεύγει πάει σε Service.',
+                    `${target.barcode} · ${displayAssetName(target.name)}`,
+                  )
                 : tr('Δεν ανήκει σε Σετ· εδώ φαίνεται μόνο πού υπάρχει ίδιο εργαλείο.')}
             </small>
           </div>
@@ -150,7 +154,7 @@ export default function ReplaceToolModal({tool, onClose}: {tool: Tool; onClose: 
                     onChange={() => setPicked(t.id)}
                   />
                   <span className="mono">{t.barcode}</span>
-                  <span>{t.name}</span>
+                  <span>{displayAssetName(t.name)}</span>
                   <small>
                     {source === 'STOCK'
                       ? tr('Απόθεμα')

@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {useMemo, useState} from 'react';
 import {useLeave, useUnsavedChanges} from '../../app/UnsavedChanges';
 import {useNavigate, useSearchParams} from 'react-router-dom';
@@ -213,9 +214,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                   ? tr('Το τμήμα στο οποίο δίνεται το εργαλείο.')
                   : kind === 'SET'
                     ? tr('Χωρίς Τμήμα, το Σετ καταχωρείται αυτόματα ως Απόθεμα Σετ και παραμένει ενιαίο.')
-                    : tr(
-                        'Χωρίς Τμήμα, το εργαλείο καταχωρείται αυτόματα στο Απόθεμα εργαλείων. Με Τμήμα, καταχωρείται ως μεμονωμένο σε χρήση.',
-                      )}
+                    : tr('Χωρίς Τμήμα: στο Απόθεμα εργαλείων. Με Τμήμα: μεμονωμένο σε χρήση.')}
               </small>
             </label>
             <label>
@@ -384,7 +383,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                       type="search"
                       value={query}
                       onChange={e => setQuery(e.target.value)}
-                      placeholder={tr('Barcode, κωδικός ή ονομασία εργαλείου...')}
+                      placeholder={tr('Barcode, κωδικός ή ονομασία εργαλείου…')}
                     />
                   </div>
                   <div className="create-set-list-head">
@@ -398,9 +397,9 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                       const parent = t.setId ? setsById.get(t.setId) : undefined;
                       const sourceLabel =
                         t.mode === 'STOCK'
-                          ? 'Απόθεμα'
+                          ? tr('Απόθεμα')
                           : t.mode === 'SET_MEMBER'
-                            ? `${parent?.barcode || tr('Σετ')} · ${parent?.name || ''}`
+                            ? `${parent?.barcode || tr('Σετ')} · ${displayAssetName(parent?.name) || ''}`
                             : trData(t.department) || '—';
                       const active = chosen.has(t.id);
                       return (
@@ -416,8 +415,8 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                             <small>{t.code}</small>
                           </span>
                           <span>
-                            <b>{t.name}</b>
-                            <small>{[t.manufacturer, t.specialty].filter(Boolean).join(' · ') || '—'}</small>
+                            <b>{displayAssetName(t.name)}</b>
+                            <small>{[t.manufacturer, trData(t.specialty)].filter(Boolean).join(' · ') || '—'}</small>
                           </span>
                           <span className="source-pill">{sourceLabel}</span>
                         </button>
@@ -439,7 +438,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                 onRemove={removePhoto}
                 title={kind === 'SET' ? tr('Φωτογραφίες νέου Σετ') : tr('Φωτογραφίες νέου εργαλείου')}
                 description={tr(
-                  'Μπορείς να κάνεις λήψη με την κάμερα ή upload πολλών φωτογραφιών πριν από την πρώτη αποθήκευση.',
+                  'Μπορείτε να τραβήξετε φωτογραφίες με την κάμερα ή να ανεβάσετε πολλές πριν από την πρώτη αποθήκευση.',
                 )}
               />
             )}
@@ -459,7 +458,7 @@ export default function AssetCreatePage({kind}: {kind: AssetKind}) {
                     rows={9}
                     value={notes}
                     onChange={e => setNotes(e.target.value)}
-                    placeholder={tr('Τεχνικές ή μόνιμες παρατηρήσεις...')}
+                    placeholder={tr('Τεχνικές ή μόνιμες παρατηρήσεις…')}
                   />
                 </div>
               </section>

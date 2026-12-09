@@ -716,15 +716,18 @@ html body .dash-more {
   html body .people-row > .hospital-member-status {
     grid-column: 1 / span 2;
   }
+  /* The department, then the role under it, each across the card (side by side, a long role wrapped into a second
+     column beside the department). */
   html body .people-row > .people-value {
     display: block;
+    grid-column: 1 / span 2;
     grid-row: 2;
     font-size: 12px;
     color: var(--c-blue-35);
     white-space: normal;
   }
-  html body .people-row > .people-value + .people-value::before {
-    content: '\00a0·\00a0';
+  html body .people-row > .people-value + .people-value {
+    grid-row: 3;
   }
   html body .people-row > .people-open {
     grid-column: 3;
@@ -798,9 +801,10 @@ html body .dash-more {
     flex: 1 1 100%;
     width: 100%;
   }
-  /* Users: a signup request is shorter, role and department side by side, so the list shows below it. */
+  /* Users: a signup request is short; role and department one under the other, each picker wide enough for its
+     whole name («Χρήστης Τμήματος» was cut side by side). */
   html body .hospital-people .hospital-request {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 10px;
   }
@@ -1281,6 +1285,9 @@ html body .hospital-request-who strong {
   color: var(--c-cyan-20);
   font-size: 14px;
   font-weight: 600;
+}
+.hospital-request-part {
+  white-space: nowrap;
 }
 
 /* Owner › Users: the hospital picker in the style of the other filters. */
@@ -2191,4 +2198,37 @@ html body .dash-activity > .dash-list li {
 html body .dash-activity > .dash-list li > svg {
   width: 13px;
   height: 13px;
+}
+
+/* Overview on a phone: each «Χρειάζεται προσοχή» row is one compact line: the title (it may wrap), the codes on one
+   line below it cut with «…», then the count and the arrow on the right. */
+@media (max-width: 760px) {
+  html body .hospital-overview .dash-list.dash-triage li > a {
+    display: grid;
+    grid-template-columns: 3px minmax(0, 1fr) auto 14px;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 4px 6px 0;
+  }
+  html body .hospital-overview .dash-list.dash-triage li > a > i {
+    align-self: stretch;
+    height: auto;
+  }
+  html body .hospital-overview .dash-list.dash-triage li > a > span {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    white-space: normal;
+  }
+  html body .hospital-overview .dash-list.dash-triage li > a > span > b {
+    white-space: normal;
+  }
+  html body .hospital-overview .dash-list.dash-triage li > a > span > small {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }

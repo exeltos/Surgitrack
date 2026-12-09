@@ -1,3 +1,4 @@
+import {displayAssetName} from './demoNames';
 import {codeLabel} from './toolCode';
 import {statusLabel} from '../components/ui/statusLabel';
 import {tr, trData} from '../i18n';
@@ -70,7 +71,7 @@ const baseToolsTable = (listed: Tool[], title: string): ExportTable => {
       tr('Λήξη'),
     ],
     rows: tools.map(t => [
-      t.name,
+      displayAssetName(t.name),
       t.barcode,
       codeLabel(t.code),
       t.manufacturer || '',
@@ -130,7 +131,7 @@ export const setsExportTable = (sets: SetAsset[], memberCount: Map<string, numbe
     tr('Λήξη'),
   ],
   rows: sets.map(s => [
-    s.name,
+    displayAssetName(s.name),
     s.barcode,
     s.code || '',
     trData(s.specialty) || '',
@@ -196,7 +197,7 @@ export const toolsGroupedExportTable = (
     kinds
       .map(g => ({g: g.filter(keep), name: g[0].name}))
       .filter(p => p.g.length)
-      .map(p => rowOf(p.g, label(p.name)));
+      .map(p => rowOf(p.g, label(displayAssetName(p.name))));
   const parts = [
     {
       title: tr('Εξαντλημένα: καμία χρήση δεν απομένει, για αντικατάσταση'),

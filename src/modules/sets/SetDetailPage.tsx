@@ -1,3 +1,4 @@
+import {displayAssetName} from '../../core/demoNames';
 import {AssetItemHistory} from '../traceability/ItemHistory';
 import {useMemo, useState} from 'react';
 import BrowseArrows from '../../components/assets/BrowseArrows';
@@ -386,7 +387,7 @@ export default function SetDetailPage() {
                       <div className="asset-issue-row" key={issue.id}>
                         <TriangleAlert size={17} />
                         <div>
-                          <strong>{issue.asset}</strong>
+                          <strong>{displayAssetName(issue.asset)}</strong>
                           <span>
                             {trData(issue.type)} · {issue.created}
                             {issue.reportedBy ? ` · ${issue.reportedBy}` : ''}
@@ -467,7 +468,7 @@ export default function SetDetailPage() {
               <div>
                 <h2>{tr('Φωτογραφίες Σετ')}</h2>
                 <p>
-                  {set.barcode} · {set.name}
+                  {set.barcode} · {displayAssetName(set.name)}
                 </p>
               </div>
             </header>
@@ -559,7 +560,7 @@ export default function SetDetailPage() {
       {markerOpen && (
         <ColorMarkerPicker
           kind="SET"
-          title={`${set.barcode} · ${set.name}`}
+          title={`${set.barcode} · ${displayAssetName(set.name)}`}
           value={{tapes: set.colorTapes || []}}
           otherSets={sets.filter(s => s.id !== set.id)}
           onClose={() => setMarkerOpen(false)}
