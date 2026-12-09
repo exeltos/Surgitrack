@@ -3592,10 +3592,10 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
   }
 }
 
-/* Composition and mass composition on a tablet or a short laptop screen (two columns, little height): the side column
-   fits without scrolling and its items spread over the whole card. The user and time keep to one row, the subtitles
+/* Composition and mass composition in two columns (the dialog is at most 940px high, so a tall screen gives it no more
+   room than a laptop): the side column fits without scrolling and its items spread over the whole card. The user and time keep to one row, the subtitles
    and the second warning line step aside, the spacing is tighter. */
-@media (min-width: 1101px) and (max-height: 940px) {
+@media (min-width: 1101px) {
   html body .prep-workspace-body {
     grid-template-columns: minmax(400px, 36%) minmax(0, 1fr);
     gap: 12px;
@@ -3646,6 +3646,20 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
   html body .prep-workspace-modal .shelf-life-picker {
     padding: 8px 10px;
     gap: 6px;
+  }
+  /* The four lengths share the card's width (in English «6 months» ran out of the card). */
+  html body .prep-workspace-modal .shelf-life-picker,
+  html body .prep-workspace-modal .shelf-life-title > div {
+    min-width: 0;
+  }
+  html body .prep-workspace-modal .shelf-life-options {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html body .prep-workspace-modal .shelf-life-options button {
+    min-width: 0;
+    padding: 0 4px;
+    white-space: nowrap;
   }
   html body .prep-workspace-modal .shelf-life-title span {
     font-size: 12px;
