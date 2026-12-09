@@ -88,19 +88,6 @@
   scrollbar-gutter: stable;
 }
 
-/* Studio v0.29.6 — Hospital access workspace */
-.studio-users-panel > .studio-panel-head select {
-  min-width: 260px;
-  height: 40px;
-  padding: 0 36px 0 12px;
-  border: 1px solid var(--c-gray-90-2);
-  border-radius: 10px;
-  background: var(--c-white);
-  color: var(--c-cyan-25-2);
-  font: inherit;
-  font-size: 13px;
-}
-
 /* Studio — Users: the page stays put and only the list of people scrolls (see sections/hospital.css). */
 .studio-body-users {
   overflow: hidden !important;

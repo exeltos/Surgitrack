@@ -13,7 +13,7 @@ import {STUDIO_TABS, type Tab} from './studioMeta';
 import PlatformTab from './tabs/PlatformTab';
 import LibrariesTab from './tabs/LibrariesTab';
 import WorkflowTab from './tabs/WorkflowTab';
-import UsersTab from './tabs/UsersTab';
+import UsersTab, {UsersHospitalSelect} from './tabs/UsersTab';
 import SystemTab from './tabs/SystemTab';
 import ErrorsTab from './tabs/ErrorsTab';
 import SecurityTab from './tabs/SecurityTab';
@@ -108,6 +108,34 @@ export default function StudioPage() {
     setSelectedOrganizationId,
     tab,
   } = s;
+  // Owner › Users: the hospital picker takes the data label's place, the label stands beside the title.
+  const usersPage = tab === 'USERS' && platformAdmin;
+  const health = (
+    <div
+      className="studio-health"
+      title={
+        libs.dataMode === 'DEMO'
+          ? L(
+              'Ξεχωριστό Demo νοσοκομείο· οι αλλαγές αποθηκεύονται μόνο εδώ.',
+              'Separate Demo hospital; changes are saved only here.',
+            )
+          : L('Πραγματικά νοσοκομεία, χρήστες και δεδομένα.', 'Real hospitals, users and data.')
+      }
+    >
+      <ShieldCheck size={20} />
+      <div>
+        <strong>{libs.dataMode === 'DEMO' ? L('Demo', 'Demo') : L('Πραγματικά δεδομένα', 'Real data')}</strong>
+        <span>
+          {libs.dataMode === 'DEMO'
+            ? L(
+                'Ξεχωριστό Demo νοσοκομείο· οι αλλαγές αποθηκεύονται μόνο εδώ.',
+                'Separate Demo hospital; changes are saved only here.',
+              )
+            : L('Πραγματικά νοσοκομεία, χρήστες και δεδομένα.', 'Real hospitals, users and data.')}
+        </span>
+      </div>
+    </div>
+  );
   return (
     // A section's page title already names it: its panel heading would say the same thing again
     // (Libraries keeps its own, which names the list being edited).
@@ -119,7 +147,14 @@ export default function StudioPage() {
               ? L('ΔΙΑΧΕΙΡΙΣΗ ΠΛΑΤΦΟΡΜΑΣ', 'PLATFORM ADMINISTRATION')
               : L('Ρυθμίσεις νοσοκομείου', 'Hospital settings')}
           </span>
-          <h1>{section ? L(section.el, section.en) : 'SurgiTrack Studio'}</h1>
+          {usersPage ? (
+            <div className="studio-title-line">
+              <h1>{section ? L(section.el, section.en) : 'SurgiTrack Studio'}</h1>
+              {health}
+            </div>
+          ) : (
+            <h1>{section ? L(section.el, section.en) : 'SurgiTrack Studio'}</h1>
+          )}
           <p>
             {section
               ? L(...((!isPlatformOnly() && HOSPITAL_SECTION_TEXT[section.id]) || SECTION_TEXT[section.id]))
@@ -134,30 +169,7 @@ export default function StudioPage() {
                   )}
           </p>
         </div>
-        <div
-          className="studio-health"
-          title={
-            libs.dataMode === 'DEMO'
-              ? L(
-                  'Ξεχωριστό Demo νοσοκομείο· οι αλλαγές αποθηκεύονται μόνο εδώ.',
-                  'Separate Demo hospital; changes are saved only here.',
-                )
-              : L('Πραγματικά νοσοκομεία, χρήστες και δεδομένα.', 'Real hospitals, users and data.')
-          }
-        >
-          <ShieldCheck size={20} />
-          <div>
-            <strong>{libs.dataMode === 'DEMO' ? L('Demo', 'Demo') : L('Πραγματικά δεδομένα', 'Real data')}</strong>
-            <span>
-              {libs.dataMode === 'DEMO'
-                ? L(
-                    'Ξεχωριστό Demo νοσοκομείο· οι αλλαγές αποθηκεύονται μόνο εδώ.',
-                    'Separate Demo hospital; changes are saved only here.',
-                  )
-                : L('Πραγματικά νοσοκομεία, χρήστες και δεδομένα.', 'Real hospitals, users and data.')}
-            </span>
-          </div>
-        </div>
+        {usersPage ? <UsersHospitalSelect s={s} /> : health}
       </div>
       {!section && <StudioTabs s={s} />}
       <div className={`studio-body studio-body-${tab.toLowerCase()}`}>

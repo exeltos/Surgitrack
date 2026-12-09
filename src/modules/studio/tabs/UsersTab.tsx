@@ -4,7 +4,6 @@ import type {StudioPageState} from '../useStudioPage';
 
 export default function UsersTab({s}: {s: StudioPageState}) {
   const {
-    L,
     displayedOrganizations,
     loadCloudDepartments,
     loadCloudUsers,
@@ -23,33 +22,6 @@ export default function UsersTab({s}: {s: StudioPageState}) {
     <>
       {tab === 'USERS' && platformAdmin && (
         <section className="studio-manager-panel studio-users-panel">
-          <header className="studio-panel-head">
-            <div>
-              <span className="eyebrow">{L('Χρήστες', 'Users')}</span>
-              <h2>{selectedOrganization ? selectedOrganization.name : L('Χρήστες νοσοκομείου', 'Hospital users')}</h2>
-              <p>
-                {selectedOrganization
-                  ? L(
-                      'Χρήστες, προσκλήσεις και τμήματα του νοσοκομείου.',
-                      "The hospital's users, invitations and departments.",
-                    )
-                  : L('Επιλέξτε νοσοκομείο.', 'Select a hospital.')}
-              </p>
-            </div>
-            <select
-              className="studio-org-select"
-              aria-label={L('Νοσοκομείο', 'Hospital')}
-              value={selectedOrganizationId}
-              onChange={e => setSelectedOrganizationId(e.target.value)}
-            >
-              <option value="">{L('Επιλογή νοσοκομείου', 'Select hospital')}</option>
-              {displayedOrganizations.map(o => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
-          </header>
           {selectedOrganization && (
             <HospitalPeople
               key={selectedOrganization.id}
@@ -65,5 +37,25 @@ export default function UsersTab({s}: {s: StudioPageState}) {
         </section>
       )}
     </>
+  );
+}
+
+/** Owner › Users: the hospital picker, at the top right of the page (where the data label sits on other pages). */
+export function UsersHospitalSelect({s}: {s: StudioPageState}) {
+  const {L, displayedOrganizations, selectedOrganizationId, setSelectedOrganizationId} = s;
+  return (
+    <select
+      className="studio-org-select studio-head-org-select"
+      aria-label={L('Νοσοκομείο', 'Hospital')}
+      value={selectedOrganizationId}
+      onChange={e => setSelectedOrganizationId(e.target.value)}
+    >
+      <option value="">{L('Επιλογή νοσοκομείου', 'Select hospital')}</option>
+      {displayedOrganizations.map(o => (
+        <option key={o.id} value={o.id}>
+          {o.name}
+        </option>
+      ))}
+    </select>
   );
 }
