@@ -3742,3 +3742,12 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
     text-overflow: ellipsis;
   }
 }
+/* The list sits in the card with the same margin on both sides: the card itself never scrolls (it kept a scrollbar
+   room on its right only), and the list keeps its scrollbar room on both edges, the column titles with it. */
+html body .sterilization-workspace > .ster-work-panel {
+  scrollbar-gutter: auto;
+}
+html body .sterilization-workspace .ster-list-head,
+html body .sterilization-workspace .ster-list-scroll {
+  scrollbar-gutter: stable both-edges;
+}

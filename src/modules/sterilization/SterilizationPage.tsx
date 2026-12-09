@@ -1,5 +1,5 @@
 import FilterMenu from '../../components/assets/FilterMenu';
-import {ScanBarcode, X} from 'lucide-react';
+import {ScanBarcode} from 'lucide-react';
 import CameraCaptureModal from '../../components/assets/CameraCaptureModal';
 import {tr} from '../../i18n';
 import {limitFilterOptions, usageFilterOptions} from '../../core/usageFilter';
@@ -57,7 +57,7 @@ export default function SterilizationPage() {
           <p>{tr('Η πορεία των εργαλείων από την παραλαβή έως την παράδοση στο τμήμα.')}</p>
         </div>
       </div>
-      {/* The scan or search on the bar every list has: Enter or «Άνοιγμα» opens the barcode, typing filters the tab. */}
+      {/* The scan or search on the bar every list has: Enter (a scanner sends it) opens the barcode, typing filters the tab. */}
       <div className="asset-filter-bar ster-scan-bar">
         <div className="asset-filter-search" data-tour="ster-scan">
           <ScanBarcode size={17} />
@@ -79,20 +79,7 @@ export default function SterilizationPage() {
             placeholder={tr('Σάρωση ή αναζήτηση: barcode, ονομασία, κωδικός ή τμήμα…')}
             aria-label={tr('Αναζήτηση & σάρωση')}
           />
-          {query && (
-            <button
-              type="button"
-              className="ster-scan-clear"
-              aria-label={tr('Εκκαθάριση')}
-              onClick={() => setQuery('')}
-            >
-              <X size={15} />
-            </button>
-          )}
         </div>
-        <button type="button" className="asset-filter-toggle" onClick={s.scanQuery}>
-          {tr('Άνοιγμα')}
-        </button>
         <FilterMenu
           filters={[
             {
