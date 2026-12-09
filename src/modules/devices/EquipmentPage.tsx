@@ -631,7 +631,7 @@ export default function EquipmentPage() {
                           ) : null}
                         </td>
                         {devicesEnabled && (
-                          <td data-label={L('Σύνδεση', 'Connection')}>
+                          <td className="row-connection-cell" data-label={L('Σύνδεση', 'Connection')}>
                             {device ? (
                               <span className="row-connection">
                                 <ConnectionIcon size={14} />

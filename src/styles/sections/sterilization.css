@@ -2996,6 +2996,13 @@ html body .workflow-modal-delivery > .workflow-modal-actions {
   }
   html body .equipment-page .equipment-rows td.row-actions::before {
     content: none;
+  } /* The connection goes under the tests, failures and last cycle: before them it pushed the tests into the narrow
+     middle column, where their dates ran under the failures. */
+  html body .equipment-page .equipment-rows td.row-connection-cell {
+    order: 1;
+  }
+  html body .equipment-page .equipment-rows td.row-actions {
+    order: 2;
   }
 }
 
