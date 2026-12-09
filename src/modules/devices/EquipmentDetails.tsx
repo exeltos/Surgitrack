@@ -39,7 +39,9 @@ import {useSurgi} from '../../store/SurgiStore';
 /** One piece of equipment as the unified screen lists it: a sterilizer or washer of the hospital, with its device. */
 export type EquipmentRow = {
   key: string;
+  /** The name loads and devices are matched by (the Greek one), and the English one to show when there is one. */
   name: string;
+  en?: string;
   kind: DeviceKind;
   device?: Device;
   /** The load running in it now (sterilizers) and the last one that ran. */
@@ -122,7 +124,7 @@ export default function EquipmentDetails({
   const {device} = row;
   const when = (iso?: string) => (iso ? formatDateTime(iso) : '—');
   const table = (): ExportTable => ({
-    title: L(`Κύκλοι ${row.name}`, `${row.name} cycles`),
+    title: L(`Κύκλοι ${row.name}`, `${row.en || row.name} cycles`),
     subtitle: `${L(deviceKindLabel[row.kind].el, deviceKindLabel[row.kind].en)} · ${readings.length}`,
     headers: [
       L('Έναρξη', 'Start'),
@@ -230,7 +232,7 @@ export default function EquipmentDetails({
           <div className="asset-section-head">
             <div>
               <h2>
-                {row.name}
+                {L(row.name, row.en || row.name)}
                 {device && isSimulatedDevice(device) && (
                   <span className="device-sim-badge">{L('Προσομοίωση', 'Simulation')}</span>
                 )}
