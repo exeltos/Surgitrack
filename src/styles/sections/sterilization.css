@@ -3616,8 +3616,15 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
   html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 7px;
+  }
+  /* What room is left goes to the note, not into gaps between the items. */
+  html body .prep-workspace-modal .prep-quality-section > .prep-note-field {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  html body .prep-workspace-modal .prep-quality-section > .prep-note-field textarea {
+    flex: 1 1 auto;
   }
   html body .prep-workspace-modal .prep-control-panel .prep-meta-line {
     padding-top: 6px;
@@ -3675,7 +3682,7 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
     padding-bottom: 6px;
   }
   html body .prep-batch-modal .prep-quality-section .prep-batch-print {
-    margin: 0;
+    margin: auto 0 0;
   }
 }
 /* Shorter still (a tablet held sideways), the Set's composition: each check's explanation keeps to one line, the two
