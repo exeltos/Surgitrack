@@ -26,6 +26,16 @@ export type ManualSection = {
   related?: string[];
 };
 
+/**
+ * The screenshots of a screen section (public/help, taken from the demo hospital), in the order to try them:
+ * in English the English shot (`<name>-en.jpg`) first, then the Greek one, which every screen section has.
+ */
+export const sectionImages = (to: string, lang: 'el' | 'en', base = import.meta.env.BASE_URL): string[] => {
+  // One flat folder ('/department/home' → department-home.jpg), which the service worker keeps for offline use.
+  const name = `${base}help/${to.replace(/^\//, '').replace(/\//g, '-')}`;
+  return lang === 'en' ? [`${name}-en.jpg`, `${name}.jpg`] : [`${name}.jpg`];
+};
+
 export const helpManual: ManualSection[] = [
   {
     to: '/start',

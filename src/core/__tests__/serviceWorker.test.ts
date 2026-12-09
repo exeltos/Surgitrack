@@ -90,14 +90,14 @@ describe('service worker', () => {
 
   it('never stores a one-time link: pages are kept under a fixed key, not their address', async () => {
     await sw.send(`${ORIGIN}/index.html?st_token=secret&type=invite`, {mode: 'navigate'});
-    const keys = [...sw.stores.get('surgitrack-v1')!.keys()];
+    const keys = [...sw.stores.get('surgitrack-v2')!.keys()];
     expect(keys).toEqual([`${ORIGIN}/index.html`]);
   });
 
   it('does not store error pages', async () => {
     sw.network.status = 500;
     await sw.send(`${ORIGIN}/index.html`, {mode: 'navigate'});
-    expect(sw.stores.get('surgitrack-v1')?.size ?? 0).toBe(0);
+    expect(sw.stores.get('surgitrack-v2')?.size ?? 0).toBe(0);
   });
 
   it('serves built files from the device after the first time', async () => {
@@ -141,7 +141,7 @@ describe('service worker', () => {
       'not an address',
     ]);
     expect(sw.network.calls).toEqual([`${ORIGIN}/index.html`]);
-    expect([...sw.stores.get('surgitrack-v1')!.keys()]).toEqual([`${ORIGIN}/index.html`]);
+    expect([...sw.stores.get('surgitrack-v2')!.keys()]).toEqual([`${ORIGIN}/index.html`]);
   });
 
   it('ignores any other message', async () => {

@@ -6,6 +6,8 @@ import {AppPreferencesProvider} from '../../AppPreferences';
 import {LibraryStoreProvider} from '../../LibraryStore';
 import {SurgiProvider} from '../../../store/SurgiStore';
 import HelpCenter from '../HelpCenter';
+import ScreenPreview from '../ScreenPreview';
+import {sectionImages} from '../helpManual';
 
 const setup = (role: string, path: string, children: ReactNode) => {
   sessionStorage.setItem('surgitrack-demo-role', role);
@@ -122,5 +124,32 @@ describe('Help Center', () => {
     expect(screen.getByRole('link', {name: /Αποστολή email/}).getAttribute('href')).toMatch(
       /^mailto:info@exeltos\.com\?subject=/,
     );
+  });
+});
+
+describe('Screen preview images', () => {
+  it('tries the English shot first in English and the Greek one in Greek', () => {
+    expect(sectionImages('/overview', 'el', '/')).toEqual(['/help/overview.jpg']);
+    expect(sectionImages('/department/home', 'en', '/')).toEqual([
+      '/help/department-home-en.jpg',
+      '/help/department-home.jpg',
+    ]);
+  });
+
+  it('falls back to the Greek shot when the English one is missing, and hides when none loads', () => {
+    const {container} = render(
+      <ScreenPreview
+        sources={sectionImages('/overview', 'en', '/')}
+        title="Overview"
+        lang="en"
+        onOpenChange={() => {}}
+      />,
+    );
+    const img = () => container.querySelector('img');
+    expect(img()).toHaveAttribute('src', '/help/overview-en.jpg');
+    fireEvent.error(img() as HTMLImageElement);
+    expect(img()).toHaveAttribute('src', '/help/overview.jpg');
+    fireEvent.error(img() as HTMLImageElement);
+    expect(img()).toBeNull();
   });
 });

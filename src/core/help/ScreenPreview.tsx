@@ -25,20 +25,24 @@ const text = {
 };
 const LEVELS = [0.5, 0.75, 1, 1.5, 2];
 
-/** Screenshot of a screen, always taken from the demo hospital; opens full size with zoom. */
+/**
+ * Screenshot of a screen, always taken from the demo hospital; opens full size with zoom. `sources` are tried
+ * in order (the shot in the user's language, then the Greek one); nothing shows when none of them loads.
+ */
 export default function ScreenPreview({
-  src,
+  sources,
   title,
   lang,
   onOpenChange,
 }: {
-  src: string;
+  sources: string[];
   title: string;
   lang: 'el' | 'en';
   onOpenChange: (open: boolean) => void;
 }) {
   const tx = text[lang];
-  const [missing, setMissing] = useState(false);
+  /** Which of `sources` shows: the next one after an image fails to load. */
+  const [at, setAt] = useState(0);
   const [open, setOpen] = useState(false);
   /** null = fit to the window. */
   const [zoom, setZoom] = useState<number | null>(null);
@@ -47,7 +51,9 @@ export default function ScreenPreview({
   const drag = useRef<{x: number; y: number; left: number; top: number; moved: boolean} | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setMissing(false), [src]);
+  const key = sources.join(' ');
+  useEffect(() => setAt(0), [key]);
+  const src = sources[at];
   useEffect(() => {
     onOpenChange(open);
     if (open) closeRef.current?.focus();
@@ -64,7 +70,7 @@ export default function ScreenPreview({
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (missing) return null;
+  if (!src) return null;
   const level = zoom ?? 0;
   const step = (dir: 1 | -1) => {
     const now = zoom ?? 1;
@@ -80,7 +86,7 @@ export default function ScreenPreview({
         onClick={() => setOpen(true)}
         aria-label={`${tx.preview}: ${title}`}
       >
-        <img src={src} alt="" loading="lazy" onError={() => setMissing(true)} />
+        <img src={src} alt="" loading="lazy" onError={() => setAt(i => i + 1)} />
         <span>
           <ScanSearch size={14} /> {tx.preview} · {tx.demo}
         </span>

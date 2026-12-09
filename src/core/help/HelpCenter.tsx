@@ -48,7 +48,7 @@ import {useAppPreferences} from '../AppPreferences';
 import {APP_VERSION, SUPPORT_CONTACT} from '../../config/appMeta';
 import {getRuntimeDataMode} from '../../config/dataMode';
 import {loadPlatformContact, type PlatformContact} from '../../data/cloud/platformContact';
-import {glossary, helpManual, type ManualSection} from './helpManual';
+import {glossary, helpManual, sectionImages, type ManualSection} from './helpManual';
 import {isPlatformOwner} from '../platformOnly';
 import ScreenPreview from './ScreenPreview';
 import {ReleaseHistory} from '../../components/layout/WhatsNew';
@@ -467,7 +467,7 @@ export default function HelpCenter({onClose, screens}: {onClose: () => void; scr
               {!current.guide && (
                 <ScreenPreview
                   key={current.to}
-                  src={`${import.meta.env.BASE_URL}help/${current.to.replace(/^\//, '')}.jpg`}
+                  sources={sectionImages(current.to, L)}
                   title={current.title[L]}
                   lang={L}
                   onOpenChange={onPreviewChange}

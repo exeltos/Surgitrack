@@ -13,7 +13,8 @@
  *  - Anything else is left to the browser.
  * Changing CACHE_VERSION drops what earlier versions of this file stored.
  */
-const CACHE_VERSION = 'v1';
+// v2: the help pictures were retaken (they are kept from the device first, so a new picture needs a new cache).
+const CACHE_VERSION = 'v2';
 const CACHE = `surgitrack-${CACHE_VERSION}`;
 /** Files kept; the oldest /assets/ files go first when a new release adds more. */
 const MAX_FILES = 300;
