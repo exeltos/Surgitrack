@@ -322,8 +322,8 @@ export default function HospitalOverviewPage() {
   // daily round.
   const changes = useMemo(() => equipmentChanges(movements, perDay[0].day.getTime()), [movements, perDay]);
   const [activityView, setActivityView] = useState<'changes' | 'all'>('changes');
-  // «Σήμερα», «7 ημέρες», «14 ημέρες» filter the list below in place (a row opens the item).
-  const [activityDays, setActivityDays] = useState<1 | 7 | 14>(14);
+  // «Σήμερα», «7 ημέρες», «14 ημέρες» filter the list below in place (a row opens the item); it opens on today.
+  const [activityDays, setActivityDays] = useState<1 | 7 | 14>(1);
   const sinceDays = (days: number) => perDay[perDay.length - days].day.getTime();
   const changesIn = (days: number) => changes.filter(c => c.stamp >= sinceDays(days));
   const shownChanges = changesIn(activityDays);
@@ -543,7 +543,11 @@ export default function HospitalOverviewPage() {
           <header>
             <div>
               <b>{L('Δραστηριότητα', 'Activity')}</b>
-              <small>{L('Κινήσεις των τελευταίων 14 ημερών.', 'Movements of the last 14 days.')}</small>
+              <small>
+                {activityDays === 1
+                  ? L('Κινήσεις σήμερα.', 'Movements today.')
+                  : L(`Κινήσεις των τελευταίων ${activityDays} ημερών.`, `Movements of the last ${activityDays} days.`)}
+              </small>
             </div>
             <Link to="/movements">{L('Όλο το ιστορικό', 'Full history')}</Link>
           </header>
