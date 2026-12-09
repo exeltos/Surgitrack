@@ -84,7 +84,7 @@ export default function ItemTrace({asset, carrierSet, moves, cycles, rounds, onP
             value: lastCycle ? (
               <>
                 <b>
-                  {lastCycle.sterilizer} · #{shortCycleNumber(lastCycle.cycleNumber)}
+                  {trData(lastCycle.sterilizer)} · #{shortCycleNumber(lastCycle.cycleNumber)}
                 </b>
                 <small>{lastCycle.at}</small>
                 <i className={`trace-tone ${lastCycle.tone}`}>{tr(lastCycle.label)}</i>

@@ -2996,6 +2996,13 @@ html body .workflow-modal-delivery > .workflow-modal-actions {
   }
   html body .equipment-page .equipment-rows td.row-actions::before {
     content: none;
+  } /* The connection goes under the tests, failures and last cycle: before them it pushed the tests into the narrow
+     middle column, where their dates ran under the failures. */
+  html body .equipment-page .equipment-rows td.row-connection-cell {
+    order: 1;
+  }
+  html body .equipment-page .equipment-rows td.row-actions {
+    order: 2;
   }
 }
 
@@ -3616,8 +3623,15 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
   html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     gap: 7px;
+  }
+  /* What room is left goes to the note, not into gaps between the items. */
+  html body .prep-workspace-modal .prep-quality-section > .prep-note-field {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  html body .prep-workspace-modal .prep-quality-section > .prep-note-field textarea {
+    flex: 1 1 auto;
   }
   html body .prep-workspace-modal .prep-control-panel .prep-meta-line {
     padding-top: 6px;
@@ -3675,7 +3689,7 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
     padding-bottom: 6px;
   }
   html body .prep-batch-modal .prep-quality-section .prep-batch-print {
-    margin: 0;
+    margin: auto 0 0;
   }
 }
 /* Shorter still (a tablet held sideways), the Set's composition: each check's explanation keeps to one line, the two
@@ -3733,5 +3747,30 @@ html body .prep-workspace-modal .prep-control-panel > .prep-quality-section {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+}
+/* The list sits in the card with the same margin on both sides: the card itself never scrolls (it kept a scrollbar
+   room on its right only), and the list keeps its scrollbar room on both edges, the column titles with it. */
+html body .sterilization-workspace > .ster-work-panel {
+  scrollbar-gutter: auto;
+}
+html body .sterilization-workspace .ster-list-head,
+html body .sterilization-workspace .ster-list-scroll {
+  scrollbar-gutter: stable both-edges;
+}
+/* «Δοκιμές» on a computer: the page fits the window and only the list scrolls (the page scrolled a little too). */
+@media (min-width: 901px) {
+  html body .equipment-page:has(> .equipment-tests-tab) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  html body .equipment-page > .equipment-tests-tab {
+    flex: 1 1 auto;
+  }
+  html body .equipment-page > .equipment-tests-tab > .equipment-tests-scroll {
+    flex: 1 1 auto;
+    max-height: none;
   }
 }

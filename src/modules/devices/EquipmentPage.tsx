@@ -151,6 +151,7 @@ export default function EquipmentPage() {
     const library = [
       ...sterilizers.map(item => ({
         name: item.el,
+        en: item.en,
         kind: 'STERILIZER' as DeviceKind,
         libraryKey: 'sterilizers' as const,
         libraryId: item.id,
@@ -160,6 +161,7 @@ export default function EquipmentPage() {
       })),
       ...washers.map(item => ({
         name: item.el,
+        en: item.en,
         kind: 'WASHER' as DeviceKind,
         libraryKey: 'washers' as const,
         libraryId: item.id,
@@ -552,7 +554,7 @@ export default function EquipmentPage() {
                             ) : (
                               <Power size={16} aria-hidden="true" />
                             )}
-                            <b>{row.name}</b>
+                            <b>{L(row.name, row.en || row.name)}</b>
                             {device && isSimulatedDevice(device) && (
                               <span className="device-sim-badge">{L('Προσομοίωση', 'Simulation')}</span>
                             )}
@@ -560,7 +562,7 @@ export default function EquipmentPage() {
                           <small>
                             {L(deviceKindLabel[row.kind].el, deviceKindLabel[row.kind].en)}
                             {device
-                              ? ` · ${[device.manufacturer, device.model].filter(Boolean).join(' ')}`.replace(
+                              ? ` · ${[device.manufacturer, device.model === 'Εικονικός κλίβανος' ? L(device.model, 'Virtual sterilizer') : device.model].filter(Boolean).join(' ')}`.replace(
                                   / · $/,
                                   '',
                                 )
@@ -626,12 +628,13 @@ export default function EquipmentPage() {
                             </button>
                           ) : row.load ? (
                             <small>
-                              {row.load.program} · {L('χωρίς ζωντανά δεδομένα', 'no live data')}
+                              {L(row.load.program, row.load.program.replace(/σύνολο/g, 'total'))} ·{' '}
+                              {L('χωρίς ζωντανά δεδομένα', 'no live data')}
                             </small>
                           ) : null}
                         </td>
                         {devicesEnabled && (
-                          <td data-label={L('Σύνδεση', 'Connection')}>
+                          <td className="row-connection-cell" data-label={L('Σύνδεση', 'Connection')}>
                             {device ? (
                               <span className="row-connection">
                                 <ConnectionIcon size={14} />

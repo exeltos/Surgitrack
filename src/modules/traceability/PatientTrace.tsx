@@ -61,7 +61,7 @@ export default function PatientTrace({
     headers: [tr('Σετ / Εργαλείο'), tr('Κύκλος αποστείρωσης'), tr('Αποτέλεσμα'), tr('Χρήση'), tr('Χρήστης')],
     rows: used.map(u => [
       displayAssetName(u.label),
-      u.cycle ? `${u.cycle.sterilizer} · #${shortCycleNumber(u.cycle.cycleNumber)} · ${u.cycle.at}` : '—',
+      u.cycle ? `${trData(u.cycle.sterilizer)} · #${shortCycleNumber(u.cycle.cycleNumber)} · ${u.cycle.at}` : '—',
       u.cycle ? tr(u.cycle.label) : tr('Δεν βρέθηκε κύκλος'),
       u.at,
       trData(u.by),
@@ -136,11 +136,11 @@ export default function PatientTrace({
                         <>
                           {u.cycle.loadId ? (
                             <button type="button" className="trace-link" onClick={() => onLoad(u.cycle!.loadId!)}>
-                              {u.cycle.sterilizer} · #{shortCycleNumber(u.cycle.cycleNumber)}
+                              {trData(u.cycle.sterilizer)} · #{shortCycleNumber(u.cycle.cycleNumber)}
                             </button>
                           ) : (
                             <b>
-                              {u.cycle.sterilizer} · #{shortCycleNumber(u.cycle.cycleNumber)}
+                              {trData(u.cycle.sterilizer)} · #{shortCycleNumber(u.cycle.cycleNumber)}
                             </b>
                           )}
                           <small>{u.cycle.at}</small>

@@ -90,7 +90,7 @@ export default function LoadTrace({
             <option value="">{tr('Όλοι οι κλίβανοι')}</option>
             {sterilizers.map(s => (
               <option key={s} value={s}>
-                {s}
+                {trData(s)}
               </option>
             ))}
           </select>
@@ -124,7 +124,7 @@ export default function LoadTrace({
                   >
                     {/* The cycle number first: it is what is looked for, and a long sterilizer name is what gets cut. */}
                     <b>
-                      #{shortCycleNumber(l.cycleNumber)} · {l.equipment}
+                      #{shortCycleNumber(l.cycleNumber)} · {trData(l.equipment)}
                     </b>
                     <i className={`trace-tone ${LOAD_STATUS[l.status].tone}`}>{tr(LOAD_STATUS[l.status].label)}</i>
                     <span>
@@ -246,7 +246,7 @@ function LoadView({
         <div>
           <small>{tr('ΦΟΡΤΙΟ')}</small>
           <h2>
-            {load.equipment} · {tr('κύκλος {0}', `#${shortCycleNumber(load.cycleNumber)}`)}
+            {trData(load.equipment)} · {tr('κύκλος {0}', `#${shortCycleNumber(load.cycleNumber)}`)}
           </h2>
         </div>
         {canRecall && (
@@ -341,7 +341,7 @@ function LoadView({
                       {next ? (
                         <>
                           <button type="button" className="trace-link" onClick={() => onLoad(next.id)}>
-                            {next.equipment} · #{shortCycleNumber(next.cycleNumber)}
+                            {trData(next.equipment)} · #{shortCycleNumber(next.cycleNumber)}
                           </button>
                           <small>
                             {next.createdAt} · {tr(LOAD_STATUS[next.status].label)}

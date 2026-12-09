@@ -188,10 +188,10 @@ function CycleStep({
             : `${c.start} – ${c.at}`
           : c.at}
       </span>
-      <b>{c.sterilizer}</b>
+      <b>{trData(c.sterilizer)}</b>
       <small>
         {tr('κύκλος {0}', shortCycleNumber(c.cycleNumber))}
-        {c.program ? ` · ${c.program}` : ''}
+        {c.program ? ` · ${trData(c.program)}` : ''}
       </small>
       {c.via && <small>{tr('με το Σετ {0}', c.via)}</small>}
       {people.length > 0 && <small>{people.map(name => trData(name)).join(' · ')}</small>}
