@@ -1,7 +1,26 @@
 import {fireEvent, screen} from '@testing-library/react';
 import {describe, expect, it} from 'vitest';
+import {useSurgi} from '../../../store/SurgiStore';
 import {renderPage} from '../../../test/renderPage';
 import DepartmentPage from '../DepartmentPage';
+
+/** Gives the next not yet relabelled Set of the Χειρουργείο, or instrument inside one, a new barcode. */
+function Relabel() {
+  const {sets, tools, reissueBarcode} = useSurgi();
+  const ids = new Set(sets.filter(set => set.department === 'Χειρουργείο').map(set => set.id));
+  const next =
+    sets.find(set => ids.has(set.id) && !set.legacyBarcodes?.length) ??
+    tools.find(tool => tool.setId && ids.has(tool.setId) && !tool.legacyBarcodes?.length);
+  return (
+    <button
+      type="button"
+      disabled={!next}
+      onClick={() => next && reissueBarcode('setId' in next ? 'TOOL' : 'SET', next.id)}
+    >
+      relabel
+    </button>
+  );
+}
 
 const department = {
   id: 'u-or',
@@ -31,6 +50,19 @@ describe('Department page', () => {
   it('counts on the Sets page the open problems reported on instruments inside its Sets', () => {
     renderPage(<DepartmentPage />, {path: '/department', signedIn: department});
     // Demo Χειρουργείο: 1 open report names a Set, 3 more name an instrument inside one of its Sets.
+    expect(screen.getByRole('button', {name: /Ανοικτές εκκρεμότητες/}).textContent).toContain('4');
+  });
+
+  it('keeps counting an open problem after its Set or instrument gets a new barcode', () => {
+    renderPage(
+      <>
+        <Relabel />
+        <DepartmentPage />
+      </>,
+      {path: '/department', signedIn: department},
+    );
+    const relabel = screen.getByRole('button', {name: 'relabel'});
+    while (!(relabel as HTMLButtonElement).disabled) fireEvent.click(relabel);
     expect(screen.getByRole('button', {name: /Ανοικτές εκκρεμότητες/}).textContent).toContain('4');
   });
 });

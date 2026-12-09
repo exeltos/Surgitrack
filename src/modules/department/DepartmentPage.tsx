@@ -82,10 +82,15 @@ export default function DepartmentPage() {
   const atDepartment = sourceItems.filter(item => item.asset.state === 'IN_DEPARTMENT').length;
   // The open issues of what this page lists (an issue names its Set or instrument by barcode first). On the Sets page a
   // problem reported on an instrument inside one of the Sets counts too (as on the Set card).
-  const listedBarcodes = new Set(sourceItems.map(item => item.asset.barcode.toUpperCase()));
+  // A replaced label keeps its old barcode in legacyBarcodes, and an issue keeps naming the old one.
+  const listedBarcodes = new Set<string>();
+  const addCodes = (item: {barcode: string; legacyBarcodes?: string[]}) => {
+    for (const code of [item.barcode, ...(item.legacyBarcodes || [])]) listedBarcodes.add(code.toUpperCase());
+  };
+  for (const item of sourceItems) addCodes(item.asset);
   if (category === 'SETS') {
     const setIds = new Set(departmentSets.map(set => set.id));
-    for (const tool of tools) if (tool.setId && setIds.has(tool.setId)) listedBarcodes.add(tool.barcode.toUpperCase());
+    for (const tool of tools) if (tool.setId && setIds.has(tool.setId)) addCodes(tool);
   }
   const openIssues = issues.filter(
     issue =>
