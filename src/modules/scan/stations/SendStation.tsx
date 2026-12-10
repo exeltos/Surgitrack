@@ -3,7 +3,7 @@ import {usesThisTime} from '../../../core/usageStatus';
 import {usesAreCounted} from '../../../store/helpers';
 import {useState} from 'react';
 import {useHasModule} from '../../../data/cloud/modulesContext';
-import {CheckCheck, ClipboardCheck, Gauge, Send} from 'lucide-react';
+import {CheckCheck, ClipboardCheck, Gauge, Send, TriangleAlert} from 'lucide-react';
 import type {BarcodeFeedback} from '../../../components/barcode/BarcodeCapture';
 import {askConfirm} from '../../../components/ui/confirmService';
 import {useLibraries} from '../../../core/LibraryStore';
@@ -16,6 +16,7 @@ import {departmentOf, findScanned, type Scanned} from '../findScanned';
 import ScanCamera from '../ScanCamera';
 import {DemoWaiting, ScanDone, ScanRefused, ScanScreen} from '../ScanParts';
 import {useScanAnswers} from '../useScanAnswers';
+import CrossDepartmentReason from '../../sterilization/parts/CrossDepartmentReason';
 
 /**
  * Send to Sterilization from the department, as «Αποστολή προς Αποστείρωση» on the Set's page: scan the Set or
@@ -24,7 +25,10 @@ import {useScanAnswers} from '../useScanAnswers';
  */
 export default function SendStation({onStations}: {onStations: () => void}) {
   const {sets, tools, role, currentUser, sendToSterilization, recordCount, circulationAllowed} = useSurgi();
-  const {systemSettings} = useLibraries();
+  const {systemSettings, sterilizationWorkflow} = useLibraries();
+  // Another department's items: sent with a reason where the hospital allows it (Ρυθμίσεις › Αποστείρωση).
+  const otherAllowed = sterilizationWorkflow.receiptPolicy?.allowCrossDepartmentHandover ?? true;
+  const [otherReason, setOtherReason] = useState('');
   const withCount = useHasModule('SURGICAL_COUNT');
   const [found, setFound] = useState<Scanned | null>(null);
   const [feedback, setFeedback] = useState<BarcodeFeedback | null>(null);
@@ -47,14 +51,22 @@ export default function SendStation({onStations}: {onStations: () => void}) {
     const item = findScanned(barcode, sets, tools);
     if (!item) return refuse(tr('{0} δεν βρέθηκε στο μητρώο.', barcode));
     const label = `${item.asset.barcode} · ${displayAssetName(item.asset.name)}`;
-    if (role === 'DEPARTMENT' && departmentOf(item, sets) !== currentUser.department)
-      return refuse(tr('{0}: ανήκει σε άλλο τμήμα.', label));
+    const other = role === 'DEPARTMENT' && departmentOf(item, sets) !== currentUser.department;
+    if (other && !otherAllowed) return refuse(tr('{0}: ανήκει σε άλλο τμήμα.', label));
     if (item.kind === 'TOOL' && item.asset.setId) {
       const parent = sets.find(set => set.id === item.asset.setId);
       return refuse(tr('{0}: ανήκει στο Σετ {1} · σαρώστε το Σετ.', label, parent?.barcode || ''));
     }
     if (item.asset.state !== 'IN_DEPARTMENT') return refuse(tr('{0}: δεν βρίσκεται στο τμήμα.', label));
-    setFeedback({type: 'OK', message: label});
+    setFeedback(
+      other
+        ? {
+            type: 'WARN',
+            message: tr('{0}: ανήκει στο {1} · απαιτείται λόγος.', label, trData(departmentOf(item, sets))),
+          }
+        : {type: 'OK', message: label},
+    );
+    setOtherReason('');
     setPatientCode('');
     setNote('');
     setLivesConfirmed(false);
@@ -123,7 +135,10 @@ export default function SendStation({onStations}: {onStations: () => void}) {
   const sentUnused = kind === 'TOOL' && limited.length > 0 && !consumesLives;
   const needsPatient =
     counting || consumesLives || (!sentUnused && patientCodeRequired(departmentOf(found, sets), systemSettings));
+  const itemDepartment = departmentOf(found, sets);
+  const other = role === 'DEPARTMENT' && itemDepartment !== currentUser.department;
   const ready =
+    (!other || otherReason.trim().length > 0) &&
     (!needsPatient || patientCode.trim().length > 0) &&
     (!consumesLives || livesConfirmed) &&
     clipsGiven &&
@@ -194,7 +209,12 @@ export default function SendStation({onStations}: {onStations: () => void}) {
         kind,
         asset.id,
         patientCode.trim() || undefined,
-        note.trim() || undefined,
+        [
+          note.trim(),
+          other ? `Αποστολή από χρήστη άλλου τμήματος (${currentUser.department || ''}): ${otherReason.trim()}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ') || undefined,
         [...unused],
         usesById,
       )
@@ -230,6 +250,19 @@ export default function SendStation({onStations}: {onStations: () => void}) {
           <dd>{trData(currentUser.name)}</dd>
         </div>
       </dl>
+      {other && (
+        <div className="identity-mismatch-box">
+          <div className="identity-warning">
+            <TriangleAlert size={15} />
+            <span>
+              {tr('Το αντικείμενο ανήκει στο') + ' '}
+              <b>{trData(itemDepartment)}</b>
+              {tr(', ενώ εσείς ανήκετε στο')} <b>{trData(currentUser.department)}</b>.
+            </span>
+          </div>
+          <CrossDepartmentReason reason={otherReason} onReason={setOtherReason} />
+        </div>
+      )}
       <label className="scan-field">
         {needsPatient ? tr('Κωδικός ασθενούς · υποχρεωτικός') : tr('Κωδικός ασθενούς · προαιρετικός')}
         <input

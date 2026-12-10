@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import CrossDepartmentReason from '../../sterilization/parts/CrossDepartmentReason';
 import {TriangleAlert} from 'lucide-react';
 import {tr, trData} from '../../../i18n';
 import HandoverSignature from '../../sterilization/HandoverSignature';
@@ -106,14 +107,10 @@ export default function ReceiveStation({onStations}: {onStations: () => void}) {
                   </span>
                 </div>
                 {s.receiptPolicy.allowCrossDepartmentHandover ? (
-                  <label>
-                    {tr('Αιτιολόγηση εξαίρεσης')}
-                    <textarea
-                      value={s.receiptBatchMismatchReason}
-                      onChange={e => s.setReceiptBatchMismatchReason(e.target.value)}
-                      placeholder={tr('Υποχρεωτική αιτιολόγηση…')}
-                    />
-                  </label>
+                  <CrossDepartmentReason
+                    reason={s.receiptBatchMismatchReason}
+                    onReason={s.setReceiptBatchMismatchReason}
+                  />
                 ) : (
                   <div className="identity-error">{tr('Η πολιτική της μονάδας δεν επιτρέπει αυτή την εξαίρεση.')}</div>
                 )}

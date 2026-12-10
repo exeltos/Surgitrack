@@ -149,7 +149,7 @@ describe('undoing a movement made by mistake', () => {
     const state = () => s().tools.find(t => t.id === tool.id)!.state;
     act(() => void s().sendToSterilization('TOOL', tool.id));
     act(() => void s().receiveAtSterilization('TOOL', tool.id, deliverer));
-    const wash = () =>
+    const wash = () => {
       act(
         () =>
           void s().createProcessLoad({
@@ -160,6 +160,14 @@ describe('undoing a movement made by mistake', () => {
             program: 'ΘΕΡΜΙΚΗ',
           }),
       );
+      // «Ολοκλήρωση πλύσης»: only then does it move on.
+      act(
+        () =>
+          void s().finishWashLoad(s().processLoads.find(l => l.kind === 'WASHING' && l.status === 'OPEN')!.id, {
+            washResult: 'PASS',
+          }),
+      );
+    };
     wash();
     const afterWash = state();
     expect(afterWash).not.toBe('IN_WASHING');

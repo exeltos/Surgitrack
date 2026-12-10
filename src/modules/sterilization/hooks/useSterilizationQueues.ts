@@ -45,7 +45,15 @@ export function useSterilizationQueues(p: ReturnType<typeof useSterilizationStat
     ];
   }, [sets, tools, stages]);
   const incoming = all.filter(x => x.state === 'PENDING_STERILIZATION');
-  const washing = all.filter(x => x.state === 'IN_WASHING');
+  // In a washer load whose wash has not ended: they stay in the washing stage, under their load, until
+  // «Ολοκλήρωση πλύσης»; the rest wait to be loaded.
+  const inWasherKeys = new Set(
+    processLoads
+      .filter(load => load.kind === 'WASHING' && load.status === 'OPEN')
+      .flatMap(load => load.items.map(i => `${i.assetKind}:${i.assetId}`)),
+  );
+  const washing = all.filter(x => x.state === 'IN_WASHING' && !inWasherKeys.has(`${x.kind}:${x.id}`));
+  const inWasher = all.filter(x => x.state === 'IN_WASHING' && inWasherKeys.has(`${x.kind}:${x.id}`));
   const preparation = all.filter(x => x.state === 'IN_PREPARATION');
   const packaging = all.filter(x => x.state === 'IN_PACKAGING');
   // Loads in the sterilizer (cycle not ended yet): their items are locked until the end of the cycle.
@@ -61,7 +69,7 @@ export function useSterilizationQueues(p: ReturnType<typeof useSterilizationStat
     queue === 'INCOMING'
       ? incoming
       : queue === 'WASHING'
-        ? washing
+        ? [...washing, ...inWasher]
         : queue === 'PREP'
           ? preparation
           : queue === 'PACKAGING'
@@ -160,6 +168,7 @@ export function useSterilizationQueues(p: ReturnType<typeof useSterilizationStat
                     : tr('Έτοιμο για το τμήμα');
   return {
     inSterilizer,
+    inWasher,
     runningLoads,
     all,
     awaitingRelease,

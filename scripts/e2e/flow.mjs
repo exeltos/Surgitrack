@@ -341,7 +341,15 @@ async function main() {
       await sterilization.page.getByRole('button', {name: /^Φόρτωση πλυντηρίου · 1/}).click();
       const modal = sterilization.page.locator('.load-modal');
       await modal.getByLabel('Αριθμός κύκλου').fill('W-E2E-1');
-      await modal.getByRole('button', {name: /^Ολοκλήρωση φορτίου/}).click();
+      await modal.getByRole('button', {name: /^Ολοκλήρωση φόρτωσης · 1/}).click();
+      await saved(sterilization);
+      // In the washer: it waits in cleaning, under its load, until «Ολοκλήρωση πλύσης».
+      expectEqual(row('instrument_sets', setId).state, 'IN_WASHING', 'in the washer');
+      const group = sterilization.page.locator('.ster-load-group.in-washer', {hasText: 'W-E2E-1'});
+      await group.getByRole('button', {name: 'Ολοκλήρωση πλύσης'}).click();
+      const finish = sterilization.page.locator('.wash-finish-modal');
+      await finish.getByLabel('Τιμή A0').fill('3000');
+      await finish.getByRole('button', {name: 'Ολοκλήρωση πλύσης'}).click();
       await saved(sterilization);
       expectEqual(row('instrument_sets', setId).state, 'IN_PREPARATION', 'state saved');
     });
@@ -545,7 +553,9 @@ async function main() {
         // Signed by someone of another department: the receipt waits for the reason.
         const confirm = page.getByRole('button', {name: 'Επιβεβαίωση φυσικής παραλαβής'});
         if (await confirm.isEnabled()) throw new Error('receipt possible without the reason for another department');
-        await modal.getByPlaceholder(/εξουσιοδοτημένη μεταφορά/).fill('Μεταφορά από τον τραυματιοφορέα της βάρδιας');
+        await modal
+          .locator('.cross-department-reason select')
+          .selectOption('Κάλυψη βάρδιας / απουσία προσωπικού του τμήματος');
       }
       await page.getByRole('button', {name: 'Χωρίς εμφανή απόκλιση'}).click();
       await page.getByRole('button', {name: 'Επιβεβαίωση φυσικής παραλαβής'}).click();

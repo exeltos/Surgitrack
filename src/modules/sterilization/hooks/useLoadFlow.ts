@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import {movementStamp} from '../../../core/movementTime';
 import {foldCycleNumber, normalizeCycleNumber} from '../../../core/cycleNumber';
 import {sterilizedOnOf} from '../../../core/sterileExpiry';
@@ -71,6 +72,29 @@ export function useLoadFlow(
   } = p;
 
   const loadCandidates = loadModal === 'WASHING' ? washing : loadModal === 'STERILIZATION' ? processing : [];
+  // Loads in the washer: their items wait in the washing stage until «Ολοκλήρωση πλύσης».
+  const washLoads = processLoads.filter(load => load.kind === 'WASHING' && load.status === 'OPEN');
+  const [washFinishId, setWashFinishId] = useState<string | null>(null);
+  const [washResult, setWashResult] = useState<'PASS' | 'FAIL'>('PASS');
+  const [washNote, setWashNote] = useState('');
+  const openWashFinish = (id: string) => {
+    setWashFinishId(id);
+    setWashResult('PASS');
+    p.setLoadWashTemp('');
+    p.setLoadWashA0('');
+    setWashNote('');
+  };
+  const closeWashFinish = () => setWashFinishId(null);
+  const completeWashFinish = () => {
+    if (!washFinishId) return;
+    const done = p.finishWashLoad(washFinishId, {
+      washResult,
+      washTemperature: numberOf(p.loadWashTemp),
+      washA0: numberOf(p.loadWashA0),
+      note: washNote.trim() || undefined,
+    });
+    if (done) closeWashFinish();
+  };
   const awaitingLoads = processLoads.filter(
     load => load.kind === 'STERILIZATION' && load.status === 'AWAITING_RELEASE',
   );
@@ -90,8 +114,6 @@ export function useLoadFlow(
     setLoadProgram(kind === 'WASHING' ? 'Θερμική απολύμανση' : p.defaultSterilizerProgram);
     // A washing cycle is passed unless the person (or the washer) says otherwise.
     setLoadChemical(kind === 'WASHING' ? 'PASS' : 'NOT_RECORDED');
-    p.setLoadWashTemp('');
-    p.setLoadWashA0('');
     setLoadChemicalOn(true);
     setLoadBiologicalOn(releasePolicy.biologicalIndicator === 'REQUIRED');
     p.setLoadFromDevice(false);
@@ -175,9 +197,6 @@ export function useLoadFlow(
         loadModal === 'STERILIZATION' && (loadChemicalOn || loadChemical === 'FAIL') ? loadChemical : undefined,
       biologicalIndicatorResult: loadModal === 'STERILIZATION' && loadBiologicalOn ? 'PENDING' : undefined,
       cycleCompleted: loadModal === 'STERILIZATION' && p.loadFromDevice,
-      washResult: loadModal === 'WASHING' ? (loadChemical === 'FAIL' ? 'FAIL' : 'PASS') : undefined,
-      washTemperature: loadModal === 'WASHING' ? numberOf(p.loadWashTemp) : undefined,
-      washA0: loadModal === 'WASHING' ? numberOf(p.loadWashA0) : undefined,
       note: loadNote.trim() || undefined,
     });
     if (created) closeLoad();
@@ -301,6 +320,15 @@ export function useLoadFlow(
     });
   };
   return {
+    closeWashFinish,
+    completeWashFinish,
+    openWashFinish,
+    setWashNote,
+    setWashResult,
+    washFinishId,
+    washLoads,
+    washNote,
+    washResult,
     printCycle,
     printLoadForm,
     addBarcodeToLoad,

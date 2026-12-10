@@ -1,4 +1,5 @@
 import {displayAssetName} from '../../../core/demoNames';
+import CrossDepartmentReason from './CrossDepartmentReason';
 import {codeLabel} from '../../../core/toolCode';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
 import {CheckCircle2, TriangleAlert, UserRoundCheck, X, IdCard} from 'lucide-react';
@@ -106,14 +107,10 @@ export default function ReceiptModal({s}: {s: SterilizationPageState}) {
                               </span>
                             </div>
                             {receiptPolicy.allowCrossDepartmentHandover ? (
-                              <label>
-                                {tr('Αιτιολόγηση εξαίρεσης')}
-                                <textarea
-                                  value={departmentMismatchReason}
-                                  onChange={e => setDepartmentMismatchReason(e.target.value)}
-                                  placeholder={tr('Π.χ. εξουσιοδοτημένη μεταφορά από άλλο τμήμα…')}
-                                />
-                              </label>
+                              <CrossDepartmentReason
+                                reason={departmentMismatchReason}
+                                onReason={setDepartmentMismatchReason}
+                              />
                             ) : (
                               <div className="identity-error">
                                 {tr('Η πολιτική της μονάδας δεν επιτρέπει παραλαβή από διαφορετικό τμήμα.')}

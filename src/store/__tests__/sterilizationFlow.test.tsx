@@ -40,8 +40,8 @@ const setup = () => {
   };
   const send = () => act1(() => s().sendToSterilization(kind, asset.id));
   const receive = () => act1(() => s().receiveAtSterilization(kind, asset.id, deliverer));
-  const wash = () =>
-    act1(() =>
+  const wash = () => {
+    const loaded = act1(() =>
       s().createProcessLoad({
         kind: 'WASHING',
         assetRefs: [{kind, id: asset.id}],
@@ -50,6 +50,8 @@ const setup = () => {
         program: 'ΘΕΡΜΙΚΗ',
       }),
     );
+    return loaded && act1(() => s().finishWashLoad(loaded.id, {washResult: 'PASS'}));
+  };
   const prepare = () =>
     act1(() =>
       s().recordPreparation(kind, asset.id, {
@@ -259,6 +261,13 @@ describe('sterilization flow', () => {
           cycleNumber: 'W-1',
           program: 'ΘΕΡΜΙΚΗ',
         }),
+    );
+    act(
+      () =>
+        void result.current.s.finishWashLoad(
+          result.current.s.processLoads.find(l => l.kind === 'WASHING' && l.status === 'OPEN')!.id,
+          {washResult: 'PASS'},
+        ),
     );
     act(
       () =>

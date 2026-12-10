@@ -47,6 +47,8 @@ export function returnTargets(
 export type ReturnRefusal =
   /** Loaded in a sterilizer whose cycle is still running: take it out of the load or end the cycle first. */
   | 'IN_RUNNING_LOAD'
+  /** In a washer whose cycle has not ended («Ολοκλήρωση πλύσης»): take it out of the load or end the wash first. */
+  | 'IN_WASHER'
   /** The only item left of a load waiting for release: that load is released as «Μη αποδέσμευση». */
   | 'LAST_IN_LOAD'
   | 'NO_TARGET';
@@ -54,6 +56,8 @@ export type ReturnRefusal =
 export const returnRefusalText = (reason: ReturnRefusal) =>
   reason === 'IN_RUNNING_LOAD'
     ? 'Είναι σε κλίβανο με κύκλο σε εξέλιξη: χρησιμοποιήστε «Αναίρεση φόρτωσης» ή τερματίστε τον κύκλο.'
-    : reason === 'LAST_IN_LOAD'
-      ? 'Είναι το μόνο που απομένει στο φορτίο: αποδεσμεύστε το φορτίο ως «Μη αποδέσμευση» για να γυρίσει σε επανεπεξεργασία.'
-      : 'Δεν υπάρχει προηγούμενο στάδιο.';
+    : reason === 'IN_WASHER'
+      ? 'Είναι στο πλυντήριο: χρησιμοποιήστε «Αναίρεση φόρτωσης» ή ολοκληρώστε την πλύση.'
+      : reason === 'LAST_IN_LOAD'
+        ? 'Είναι το μόνο που απομένει στο φορτίο: αποδεσμεύστε το φορτίο ως «Μη αποδέσμευση» για να γυρίσει σε επανεπεξεργασία.'
+        : 'Δεν υπάρχει προηγούμενο στάδιο.';

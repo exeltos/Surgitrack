@@ -10,7 +10,7 @@ import type {
 } from '../../types/domain';
 import {formatStoreDateTime, uniqueStamp} from '../helpers';
 import {demoSigned} from '../../data/cloud/handover';
-import type {CreateProcessLoadPayload, DeliveryPayload, WorkflowCheckpointPayload} from '../types';
+import type {CreateProcessLoadPayload, DeliveryPayload, FinishWashPayload, WorkflowCheckpointPayload} from '../types';
 import {workflowStageState} from '../../core/workflow';
 import {
   buildCycleData,
@@ -120,11 +120,17 @@ export function useLoadActions(
         return;
       }
     }
+    // Already in a washer (until «Ολοκλήρωση πλύσης»): not loaded again.
+    const inWasher = new Set(
+      processLoads
+        .filter(l => washing && l.kind === 'WASHING' && l.status === 'OPEN')
+        .flatMap(l => l.items.map(i => `${i.assetKind}:${i.assetId}`)),
+    );
     const refs = payload.assetRefs
       .map(ref => ({ref, asset: assetName(ref.kind, ref.id)}))
       .filter(
         (entry): entry is {ref: {kind: AssetKind; id: string}; asset: NonNullable<ReturnType<typeof assetName>>} =>
-          !!entry.asset && entry.asset.state === expectedState,
+          !!entry.asset && entry.asset.state === expectedState && !inWasher.has(`${entry.ref.kind}:${entry.ref.id}`),
       );
     if (!refs.length) {
       notify(tr('Δεν επιλέχθηκαν έγκυρα αντικείμενα για το φορτίο.'), true);
@@ -140,84 +146,7 @@ export function useLoadActions(
     }));
     const now = formatStoreDateTime();
     if (payload.kind === 'WASHING') {
-      const washFailed = payload.washResult === 'FAIL';
-      const washValues = {
-        ...(payload.washTemperature !== undefined ? {washTemperature: payload.washTemperature} : {}),
-        ...(payload.washA0 !== undefined ? {washA0: payload.washA0} : {}),
-      };
-      if (washFailed) {
-        // A failed wash moves nothing on: the items stay in the washing stage to go through the washer again.
-        refs.forEach(({ref, asset}) =>
-          addMovement({
-            asset: `${asset.barcode} · ${asset.name}`,
-            assetKind: ref.kind,
-            from: 'Καθαρισμός',
-            to: 'Καθαρισμός',
-            status: `Φορτίο πλυντηρίου ${loadId} · ${payload.equipment} · ${payload.cycleNumber} · ΑΠΟΤΥΧΙΑ`,
-            by: currentUser.name,
-          }),
-        );
-        const failed: ProcessLoadRecord = {
-          id: loadId,
-          workflowVersion: sterilizationWorkflow.version,
-          kind: 'WASHING',
-          equipment: payload.equipment,
-          cycleNumber: payload.cycleNumber,
-          program: payload.program,
-          status: 'FAILED',
-          items,
-          ...washValues,
-          note: payload.note,
-          createdByUserId: currentUser.id,
-          createdByName: currentUser.name,
-          createdAt: now,
-          completedAt: now,
-        };
-        setProcessLoads(list => [failed, ...list]);
-        notify(
-          tr('Το φορτίο {0} απέτυχε: τα αντικείμενα μένουν στον καθαρισμό για νέα πλύση.', quoted(loadLabel(payload))),
-          true,
-        );
-        return failed;
-      }
-      const stage = sterilizationWorkflow.stages.find(stage => stage.id === 'WASHING');
-      refs.forEach(({ref, asset}) => {
-        const checkpoint: WorkflowCheckpointRecord = {
-          id: `wc${uniqueStamp()}-${ref.id}`,
-          workflowVersion: sterilizationWorkflow.version,
-          assetId: ref.id,
-          assetKind: ref.kind,
-          barcode: asset.barcode,
-          assetName: asset.name,
-          department: asset.department || 'Τμήμα',
-          stageId: 'WASHING',
-          checks: (stage?.checksEl || []).map(() => true),
-          note: `Φορτίο ${loadId} · ${payload.equipment} · κύκλος ${payload.cycleNumber}${payload.note ? ` · ${payload.note}` : ''}`,
-          completedByUserId: currentUser.id,
-          completedByName: currentUser.name,
-          completedByDepartment: currentUser.department,
-          completedAt: now,
-        };
-        // As it is before, so that an item washed by mistake can be undone (the load itself stays recorded).
-        const undo = takeSnapshot('STAGE', ref.kind, ref.id, sets, tools, {
-          after: nextStateAfter('WASHING') as AssetState,
-          recordId: checkpoint.id,
-          stage: stage?.labelEl || 'Καθαρισμός',
-        });
-        setWorkflowCheckpoints(list => [checkpoint, ...list]);
-        updateState(ref.kind, ref.id, nextStateAfter('WASHING'));
-        addMovement({
-          asset: `${asset.barcode} · ${asset.name}`,
-          assetKind: ref.kind,
-          from: 'Καθαρισμός',
-          to:
-            sterilizationWorkflow.stages.find(s => workflowStageState[s.id] === nextStateAfter('WASHING'))?.labelEl ||
-            'Επόμενο στάδιο',
-          status: `Φορτίο πλυντηρίου ${loadId} · ${payload.equipment} · ${payload.cycleNumber} · ${payload.program}`,
-          by: currentUser.name,
-          undo,
-        });
-      });
+      // Loaded into the washer: the items stay in the washing stage («Στο πλυντήριο») until «Ολοκλήρωση πλύσης».
       const record: ProcessLoadRecord = {
         id: loadId,
         workflowVersion: sterilizationWorkflow.version,
@@ -225,17 +154,28 @@ export function useLoadActions(
         equipment: payload.equipment,
         cycleNumber: payload.cycleNumber,
         program: payload.program,
-        status: 'PASSED',
+        status: 'OPEN',
         items,
-        ...washValues,
         note: payload.note,
         createdByUserId: currentUser.id,
         createdByName: currentUser.name,
         createdAt: now,
-        completedAt: now,
+        startedAtMs: Date.now(),
       };
       setProcessLoads(list => [record, ...list]);
-      notify(tr('Το φορτίο {0} ολοκληρώθηκε για {1} αντικείμενα.', quoted(loadLabel(payload)), items.length));
+      refs.forEach(({ref, asset}) =>
+        addMovement({
+          asset: `${asset.barcode} · ${asset.name}`,
+          assetKind: ref.kind,
+          from: 'Καθαρισμός',
+          to: 'Στο πλυντήριο',
+          status: `Φορτίο πλυντηρίου ${loadId} · ${payload.equipment} · ${payload.cycleNumber} · ${payload.program}`,
+          by: currentUser.name,
+          // Taken out of the washer load if it was loaded by mistake (its state does not change).
+          undo: takeSnapshot('LOADING', ref.kind, ref.id, sets, tools, {after: 'IN_WASHING', loadId}),
+        }),
+      );
+      notify(tr('Το φορτίο {0} μπήκε στο πλυντήριο.', quoted(loadLabel(payload))));
       return record;
     }
     // A load stays "in the sterilizer" until its cycle ends; a cycle taken from a connected device has ended.
@@ -353,6 +293,83 @@ export function useLoadActions(
     notify(tr('Ξεκίνησε η προσομοίωση του κύκλου {0}.', named(loadId)));
   };
   /** "End of cycle" for a load in the sterilizer: it goes to release, or back to reprocessing if it failed. */
+  /**
+   * The end of a washer cycle («Ολοκλήρωση πλύσης»): a passed wash moves its items on to the next stage, a failed one
+   * keeps them in the washing stage to go through the washer again.
+   */
+  const finishWashLoad = (loadId: string, payload: FinishWashPayload) => {
+    const load = processLoads.find(item => item.id === loadId && item.kind === 'WASHING');
+    if (!load || load.status !== 'OPEN') return;
+    const refs = load.items
+      .map(item => ({ref: {kind: item.assetKind, id: item.assetId}, asset: assetName(item.assetKind, item.assetId)}))
+      .filter((entry): entry is LoadRef => !!entry.asset && entry.asset.state === 'IN_WASHING');
+    const now = formatStoreDateTime();
+    const note = [load.note, payload.note?.trim()].filter(Boolean).join(' · ') || undefined;
+    const washValues = {
+      ...(payload.washTemperature !== undefined ? {washTemperature: payload.washTemperature} : {}),
+      ...(payload.washA0 !== undefined ? {washA0: payload.washA0} : {}),
+    };
+    const label = `${load.equipment} · ${load.cycleNumber}`;
+    if (payload.washResult === 'FAIL') {
+      // A failed wash moves nothing on: the items stay in the washing stage to go through the washer again.
+      refs.forEach(({ref, asset}) =>
+        addMovement({
+          asset: `${asset.barcode} · ${asset.name}`,
+          assetKind: ref.kind,
+          from: 'Στο πλυντήριο',
+          to: 'Καθαρισμός',
+          status: `Φορτίο πλυντηρίου ${loadId} · ${label} · ΑΠΟΤΥΧΙΑ`,
+          by: currentUser.name,
+        }),
+      );
+      const failed: ProcessLoadRecord = {...load, status: 'FAILED', ...washValues, note, completedAt: now};
+      setProcessLoads(list => list.map(item => (item.id === loadId ? failed : item)));
+      notify(tr('Το φορτίο {0} απέτυχε: τα αντικείμενα μένουν στον καθαρισμό για νέα πλύση.', named(loadId)), true);
+      return failed;
+    }
+    const stage = sterilizationWorkflow.stages.find(stage => stage.id === 'WASHING');
+    refs.forEach(({ref, asset}) => {
+      const checkpoint: WorkflowCheckpointRecord = {
+        id: `wc${uniqueStamp()}-${ref.id}`,
+        workflowVersion: sterilizationWorkflow.version,
+        assetId: ref.id,
+        assetKind: ref.kind,
+        barcode: asset.barcode,
+        assetName: asset.name,
+        department: asset.department || 'Τμήμα',
+        stageId: 'WASHING',
+        checks: (stage?.checksEl || []).map(() => true),
+        note: `Φορτίο ${loadId} · ${load.equipment} · κύκλος ${load.cycleNumber}${note ? ` · ${note}` : ''}`,
+        completedByUserId: currentUser.id,
+        completedByName: currentUser.name,
+        completedByDepartment: currentUser.department,
+        completedAt: now,
+      };
+      // As it is before, so that an item washed by mistake can be undone (the load itself stays recorded).
+      const undo = takeSnapshot('STAGE', ref.kind, ref.id, sets, tools, {
+        after: nextStateAfter('WASHING') as AssetState,
+        recordId: checkpoint.id,
+        stage: stage?.labelEl || 'Καθαρισμός',
+      });
+      setWorkflowCheckpoints(list => [checkpoint, ...list]);
+      updateState(ref.kind, ref.id, nextStateAfter('WASHING'));
+      addMovement({
+        asset: `${asset.barcode} · ${asset.name}`,
+        assetKind: ref.kind,
+        from: 'Καθαρισμός',
+        to:
+          sterilizationWorkflow.stages.find(s => workflowStageState[s.id] === nextStateAfter('WASHING'))?.labelEl ||
+          'Επόμενο στάδιο',
+        status: `Φορτίο πλυντηρίου ${loadId} · ${label} · ${load.program}`,
+        by: currentUser.name,
+        undo,
+      });
+    });
+    const record: ProcessLoadRecord = {...load, status: 'PASSED', ...washValues, note, completedAt: now};
+    setProcessLoads(list => list.map(item => (item.id === loadId ? record : item)));
+    notify(tr('Το φορτίο {0} ολοκληρώθηκε για {1} αντικείμενα.', named(loadId), refs.length));
+    return record;
+  };
   const finishProcessLoad = (loadId: string, result: 'PASSED' | 'FAILED', note?: string, at?: number) => {
     const load = processLoads.find(item => item.id === loadId && item.kind === 'STERILIZATION');
     if (!load || load.status !== 'OPEN') return;
@@ -629,6 +646,7 @@ export function useLoadActions(
   }, [simulating]);
   return {
     finishProcessLoad,
+    finishWashLoad,
     reopenProcessLoad,
     startCycleSimulation,
     // All its records reach the server together, or none of them (S5).
