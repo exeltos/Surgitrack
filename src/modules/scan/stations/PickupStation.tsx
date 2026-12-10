@@ -11,6 +11,8 @@ import {departmentOf, findScanned} from '../findScanned';
 import ScanCamera from '../ScanCamera';
 import {ScanWaiting, ScanDone, ScanItemList, ScanRefused, ScanScreen} from '../ScanParts';
 import {useScanAnswers} from '../useScanAnswers';
+import {useLibraries} from '../../../core/LibraryStore';
+import CrossDepartmentReason from '../../sterilization/parts/CrossDepartmentReason';
 
 /** The role the handover check gives Sterilization staff (verify-handover). */
 const STERILIZATION_ROLE = 'Αποστείρωση';
@@ -30,6 +32,12 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
   const [received, setReceived] = useState(0);
   const answers = useScanAnswers(feedback);
   const signerFits = !!signer && signer.role === STERILIZATION_ROLE;
+  // Another department's items: picked up with a reason where the hospital allows it (Ρυθμίσεις › Αποστείρωση).
+  const {sterilizationWorkflow} = useLibraries();
+  const otherAllowed = !!sterilizationWorkflow.receiptPolicy?.allowCrossDepartmentDelivery;
+  const [otherReason, setOtherReason] = useState('');
+  const others = [...new Set(items.map(item => item.department || '').filter(d => d !== currentUser.department))];
+  const reasonOk = !others.length || otherReason.trim().length > 0;
 
   const scan = (barcode: string) => {
     const item = findScanned(barcode, sets, tools);
@@ -39,16 +47,27 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
     }
     const label = `${item.asset.barcode} · ${displayAssetName(item.asset.name)}`;
     const refuse = (message: string) => setFeedback({type: 'ERROR', message});
-    if (departmentOf(item, sets) !== currentUser.department) return refuse(tr('{0}: ανήκει σε άλλο τμήμα.', label));
+    const other = departmentOf(item, sets) !== currentUser.department;
+    if (other && !otherAllowed) return refuse(tr('{0}: ανήκει σε άλλο τμήμα.', label));
     if (item.kind === 'TOOL' && item.asset.setId) return refuse(tr('{0}: ανήκει σε Σετ · σαρώστε το Σετ.', label));
     if (item.asset.state !== 'READY_FOR_PICKUP') return refuse(tr('{0}: δεν είναι έτοιμο για παραλαβή.', label));
     if (items.some(row => row.id === item.asset.id)) return refuse(tr('{0}: έχει ήδη σαρωθεί.', label));
     setItems(list => [...list, {...item.asset, kind: item.kind} as SterilizationRow]);
-    setFeedback({type: 'OK', message: label});
+    setFeedback(
+      other
+        ? {
+            type: 'WARN',
+            message: tr('{0}: ανήκει στο {1} · απαιτείται λόγος.', label, trData(departmentOf(item, sets))),
+          }
+        : {type: 'OK', message: label},
+    );
   };
 
   const complete = () => {
-    if (!signer || !signerFits || !items.length) return;
+    if (!signer || !signerFits || !items.length || !reasonOk) return;
+    const reasonNote = others.length
+      ? `Παραλαβή από χρήστη άλλου τμήματος (${currentUser.department || ''}): ${otherReason.trim()}`
+      : '';
     const batchId = `pickup-${Date.now()}`;
     const done = items.filter(item =>
       completeDeliveryToDepartment(item.kind, item.id, {
@@ -58,7 +77,9 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
         receivedByName: currentUser.name,
         receivedByDepartment: currentUser.department || '',
         deliveredBy: {userId: signer.userId, name: signer.name, department: signer.department},
-        note: note.trim() || undefined,
+        note:
+          [note.trim(), item.department !== currentUser.department ? reasonNote : ''].filter(Boolean).join(' · ') ||
+          undefined,
       }),
     );
     setReceived(done.length);
@@ -77,6 +98,7 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
             setItems([]);
             setSigner(null);
             setNote('');
+            setOtherReason('');
             answers.reset();
             setStep('SCAN');
           }}
@@ -97,7 +119,12 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
           setStep('SCAN');
         }}
         footer={
-          <button type="button" className="scan-primary" disabled={!items.length || !signerFits} onClick={complete}>
+          <button
+            type="button"
+            className="scan-primary"
+            disabled={!items.length || !signerFits || !reasonOk}
+            onClick={complete}
+          >
             {tr('Ολοκλήρωση παραλαβής · {0}', items.length)}
           </button>
         }
@@ -116,6 +143,18 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
             <dd>{trData(currentUser.name)}</dd>
           </div>
         </dl>
+        {others.length > 0 && (
+          <div className="identity-mismatch-box">
+            <div className="identity-warning">
+              <TriangleAlert size={15} />
+              <span>
+                {tr('Παραλαμβάνετε για άλλο τμήμα:') + ' '}
+                <b>{others.map(d => trData(d)).join(', ')}</b>.
+              </span>
+            </div>
+            <CrossDepartmentReason reason={otherReason} onReason={setOtherReason} />
+          </div>
+        )}
         <section className="scan-sign">
           <HandoverSignature
             label={tr('Υπογραφή υπαλλήλου Αποστείρωσης (κωδικός χρήστη + συνθηματικό)')}

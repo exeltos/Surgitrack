@@ -168,8 +168,6 @@ describe('ScanApp for a department', () => {
     typeBarcode('S000322');
     const refused = () => within(screen.getByRole('list', {name: 'Δεν προστέθηκαν'}));
     expect(refused().getByText(/S000322 · ΣΕΤ ΛΑΠΑΡΟΣΚΟΠΙΚΟ ΒΑΣΙΚΟ: δεν βρίσκεται στο τμήμα/)).toBeInTheDocument();
-    typeBarcode('S000327');
-    expect(refused().getByText(/ανήκει σε άλλο τμήμα/)).toBeInTheDocument();
     typeBarcode('S000321');
     const send = screen.getByRole('button', {name: /Υπογραφή & αποστολή/});
     expect(send).toBeDisabled();
@@ -181,6 +179,33 @@ describe('ScanApp for a department', () => {
     expect(send).toBeEnabled();
     fireEvent.click(send);
     return screen.findByRole('heading', {name: 'Εστάλη στην Αποστείρωση'});
+  });
+
+  it('sends another department’s Set only with a reason picked from the list', () => {
+    renderPage(<ScanApp onLogout={() => undefined} />, {path: '/scan/send', signedIn: theatre});
+    typeBarcode('S000325');
+    expect(screen.getByText(/ενώ εσείς ανήκετε στο/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Κωδικός ασθενούς/), {target: {value: 'PT-2'}});
+    const lives = screen.queryByRole('region', {name: 'Καταγραφή χρήσης'});
+    if (lives) fireEvent.click(within(lives).getByRole('checkbox', {name: /Επιβεβαιώνω ότι χρησιμοποιήθηκε/}));
+    const count = screen.queryByRole('region', {name: 'Καταμέτρηση εργαλείων'});
+    if (count) for (const box of within(count).getAllByRole('checkbox')) fireEvent.click(box);
+    const send = screen.getByRole('button', {name: /αποστολή|Αποστολή/});
+    expect(send).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Λόγος εξαίρεσης'), {
+      target: {value: 'Κάλυψη βάρδιας / απουσία προσωπικού του τμήματος'},
+    });
+    expect(send).toBeEnabled();
+    fireEvent.click(send);
+    return screen.findByRole('heading', {name: 'Εστάλη στην Αποστείρωση'});
+  });
+
+  it('does not pick up another department’s Set where the hospital does not allow it', () => {
+    renderPage(<ScanApp onLogout={() => undefined} />, {path: '/scan/pickup', signedIn: theatre});
+    typeBarcode('S000326');
+    expect(
+      within(screen.getByRole('list', {name: 'Δεν προστέθηκαν'})).getByText(/ανήκει σε άλλο τμήμα/),
+    ).toBeInTheDocument();
   });
 
   it('records the pickup, signed by the Sterilization person who brought it', async () => {
