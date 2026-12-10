@@ -136,14 +136,17 @@ export type CreateProcessLoadPayload = {
   program: string;
   /** Set when the chemical indicator is part of the load; its result is recorded at release. */
   chemicalIndicatorResult?: SterilizationIndicatorResult;
-  /** A washing load: how the cycle ended. A failed one keeps its items in the washer stage to be washed again. */
-  washResult?: 'PASS' | 'FAIL';
-  washTemperature?: number;
-  washA0?: number;
   /** The cycle already ended (taken from a connected device): the load goes straight to release. */
   cycleCompleted?: boolean;
   /** 'PENDING' when a biological indicator is part of the load; its result is recorded at release. */
   biologicalIndicatorResult?: BiologicalIndicatorResult;
+  note?: string;
+};
+/** The end of a washer cycle: how it ended (a failed one keeps its items to be washed again) and what it measured. */
+export type FinishWashPayload = {
+  washResult: 'PASS' | 'FAIL';
+  washTemperature?: number;
+  washA0?: number;
   note?: string;
 };
 export type ReleaseProcessLoadPayload = {
@@ -345,6 +348,8 @@ export type SurgiStoreValue = {
     /** When the cycle ended (epoch ms), for one that ended by itself; now otherwise. */
     at?: number,
   ) => ProcessLoadRecord | undefined;
+  /** «Ολοκλήρωση πλύσης» of a load in the washer: on to the next stage, or kept for another wash. */
+  finishWashLoad: (loadId: string, payload: FinishWashPayload) => ProcessLoadRecord | undefined;
   /** A load awaiting release, nothing of it released yet, goes back into the sterilizer (with the reason). */
   reopenProcessLoad: (loadId: string, reason: string) => boolean;
   /** Starts a simulated cycle in a load that is in the sterilizer (Demo only). */

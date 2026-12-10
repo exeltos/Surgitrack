@@ -9,6 +9,7 @@ import QueueTabs from './parts/QueueTabs';
 import WorkPanel from './parts/WorkPanel';
 import LoadModal from './parts/LoadModal';
 import ReleaseLoadModal from './parts/ReleaseLoadModal';
+import WashFinishModal from './parts/WashFinishModal';
 import CheckpointModal from './parts/CheckpointModal';
 import ReceiptModal from './parts/ReceiptModal';
 import IssueReportModal from './parts/IssueReportModal';
@@ -133,6 +134,7 @@ export default function SterilizationPage() {
       <WorkPanel s={s} />
       <LoadModal s={s} />
       <ReleaseLoadModal s={s} />
+      <WashFinishModal s={s} />
       <CheckpointModal s={s} />
       <ReceiptModal s={s} />
       <IssueReportModal s={s} />

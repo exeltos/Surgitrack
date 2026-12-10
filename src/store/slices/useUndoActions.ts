@@ -186,6 +186,10 @@ export function useUndoActions(
           l.items.some(i => i.assetKind === kind && i.assetId === id),
       );
     if (holds('OPEN')) return {targets, refusal: 'IN_RUNNING_LOAD'};
+    const inWasher = processLoads.some(
+      l => l.kind === 'WASHING' && l.status === 'OPEN' && l.items.some(i => i.assetKind === kind && i.assetId === id),
+    );
+    if (inWasher) return {targets, refusal: 'IN_WASHER'};
     const waiting = holds('AWAITING_RELEASE');
     // Nothing of its load released yet: it can go back into the sterilizer, with the whole load (the cycle is the
     // load's); the only item left can go nowhere else.

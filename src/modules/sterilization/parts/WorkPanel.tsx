@@ -14,6 +14,7 @@ import {Link} from 'react-router-dom';
 import AssetTypeIcon from '../../../components/assets/AssetTypeIcon';
 import {
   CheckCircle2,
+  Hourglass,
   ScanBarcode,
   PackageCheck,
   Flame,
@@ -91,6 +92,8 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
     releasedLoads,
     rows,
     washing,
+    washLoads,
+    openWashFinish,
   } = s;
   // Each row's open issues, from one pass over them (not the whole list once per row).
   const openIssuesOf = useMemo(() => openIssuesByBarcode(issues), [issues]);
@@ -102,7 +105,12 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
   // Another queue starts with everything picked again.
   useEffect(() => setLeft(new Set()), [queue]);
   const keyOf = (x: {kind: string; id: string}) => `${x.kind}:${x.id}`;
-  const pickedKeys = rows.map(keyOf).filter(key => !left.has(key));
+  // Washing: the items in the washer (under their load, until «Ολοκλήρωση πλύσης») are not loaded again.
+  const washLoadOf = new Map<string, (typeof washLoads)[number]>(
+    washLoads.flatMap(load => load.items.map(item => [`${item.assetKind}:${item.assetId}`, load] as const)),
+  );
+  const freeRows = rows.filter(x => !washLoadOf.has(keyOf(x)));
+  const pickedKeys = freeRows.map(keyOf).filter(key => !left.has(key));
   const withTests = useHasModule('EQUIPMENT_TESTS');
   const order = useTableSort(rows, {
     name: x => x.name,
@@ -126,23 +134,42 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
   type Row = (typeof order.rows)[number];
   // Receipt and delivery list their rows under each department's heading.
   const byDepartment = queue === 'READY' || queue === 'INCOMING';
-  const listed: Array<{load: (typeof awaitingLoads)[number]} | {department: string; items: Row[]} | {x: Row}> =
-    queue === 'READY' || queue === 'INCOMING'
-      ? // Receipt and delivery: the rows under their department (a handover is with one), in the order the list is
-        // sorted.
-        [...new Set(order.rows.map(x => x.department || ''))].flatMap(department => {
-          const its = order.rows.filter(x => (x.department || '') === department);
-          return [{department, items: its}, ...its.map(x => ({x}))];
-        })
-      : queue === 'RELEASE'
-        ? [
-            ...awaitingLoads.flatMap(load => {
-              const its = order.rows.filter(x => loadIdOf.get(keyOf(x)) === load.id);
-              return its.length ? [{load}, ...its.map(x => ({x}))] : [];
-            }),
-            ...order.rows.filter(x => !loadIdOf.has(keyOf(x))).map(x => ({x})),
-          ]
-        : order.rows.map(x => ({x}));
+  type WashLoad = (typeof washLoads)[number];
+  const listed: Array<
+    | {load: (typeof awaitingLoads)[number]}
+    | {washLoad: WashLoad; items: Row[]}
+    | {waiting: Row[]}
+    | {department: string; items: Row[]}
+    | {x: Row}
+  > =
+    queue === 'WASHING' && washLoads.length
+      ? // Washing with loads in the washer: each load with its items, then what waits to be loaded.
+        [
+          ...washLoads.flatMap(washLoad => {
+            const its = order.rows.filter(x => washLoadOf.get(keyOf(x))?.id === washLoad.id);
+            return its.length ? [{washLoad, items: its}, ...its.map(x => ({x}))] : [];
+          }),
+          ...(() => {
+            const waiting = order.rows.filter(x => !washLoadOf.has(keyOf(x)));
+            return waiting.length ? [{waiting}, ...waiting.map(x => ({x}))] : [];
+          })(),
+        ]
+      : queue === 'READY' || queue === 'INCOMING'
+        ? // Receipt and delivery: the rows under their department (a handover is with one), in the order the list is
+          // sorted.
+          [...new Set(order.rows.map(x => x.department || ''))].flatMap(department => {
+            const its = order.rows.filter(x => (x.department || '') === department);
+            return [{department, items: its}, ...its.map(x => ({x}))];
+          })
+        : queue === 'RELEASE'
+          ? [
+              ...awaitingLoads.flatMap(load => {
+                const its = order.rows.filter(x => loadIdOf.get(keyOf(x)) === load.id);
+                return its.length ? [{load}, ...its.map(x => ({x}))] : [];
+              }),
+              ...order.rows.filter(x => !loadIdOf.has(keyOf(x))).map(x => ({x})),
+            ]
+          : order.rows.map(x => ({x}));
   const contentOf = (kinds: string[]) => {
     const sets = kinds.filter(kind => kind === 'SET').length;
     const tools = kinds.length - sets;
@@ -192,9 +219,11 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
               <span className="ster-hint">{tr('Επιλέξτε τι μπαίνει στο πλυντήριο και φορτώστε τα μαζί.')}</span>
               <button
                 className="ster-pick-all"
-                onClick={() => setLeft(pickedKeys.length === rows.length ? new Set(rows.map(keyOf)) : new Set())}
+                onClick={() =>
+                  setLeft(pickedKeys.length === freeRows.length ? new Set(freeRows.map(keyOf)) : new Set())
+                }
               >
-                {pickedKeys.length === rows.length ? tr('Αποεπιλογή όλων') : tr('Επιλογή όλων')}
+                {pickedKeys.length === freeRows.length ? tr('Αποεπιλογή όλων') : tr('Επιλογή όλων')}
               </button>
               <button
                 className="primary compact"
@@ -406,6 +435,34 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                   </div>
                 );
               }
+              if ('washLoad' in item) {
+                const load = item.washLoad;
+                // A load in the washer: its washer and cycle, since when, and the end of its wash.
+                return (
+                  <div className="ster-load-group in-washer" key={`wash-${load.id}`}>
+                    <span>
+                      <b>{trData(load.equipment)}</b> · {tr('κύκλος {0}', shortCycleNumber(load.cycleNumber))}
+                      <em className="ster-washer-since">
+                        <Hourglass size={13} aria-hidden="true" />
+                        {tr('Στο πλυντήριο από {0}', load.createdAt.split(' ')[1] || load.createdAt)}
+                      </em>
+                      <small>{contentOf(item.items.map(x => x.kind))}</small>
+                    </span>
+                    <button className="primary compact" onClick={() => openWashFinish(load.id)}>
+                      <CheckCircle2 size={15} /> {tr('Ολοκλήρωση πλύσης')}
+                    </button>
+                  </div>
+                );
+              }
+              if ('waiting' in item)
+                return (
+                  <div className="ster-load-group" key="wash-waiting">
+                    <span>
+                      <b>{tr('Αναμένουν πλύση')}</b>
+                      <small>{contentOf(item.waiting.map(x => x.kind))}</small>
+                    </span>
+                  </div>
+                );
               if ('department' in item)
                 return (
                   <div className="ster-load-group" key={`department-${item.department}`}>
@@ -433,15 +490,17 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                   </div>
                 );
               const x = item.x;
+              const washLoad = washLoadOf.get(keyOf(x));
               const assetIssues = openIssuesOf(x.barcode);
               const detail = x.kind === 'SET' ? `/sets/${x.id}` : `/tools/${x.id}`;
               const again = showsReprocess
                 ? reprocessReason(x.id, sterilizationCycles, sterilizationReleases, processLoads, recallCases)
                 : undefined;
               return (
-                <div className="ster-work-row" key={`${x.kind}-${x.id}`}>
+                <div className={`ster-work-row${washLoad ? ' in-washer' : ''}`} key={`${x.kind}-${x.id}`}>
                   <div className={`ster-asset-cell${picking ? ' with-pick' : ''}`}>
-                    {picking && (
+                    {picking && washLoad && <span className="ster-row-pick-spacer" aria-hidden="true" />}
+                    {picking && !washLoad && (
                       <input
                         type="checkbox"
                         className="ster-row-pick"
@@ -563,8 +622,12 @@ export default function WorkPanel({s}: {s: SterilizationPageState}) {
                       </button>
                     ) : queue === 'WASHING' ? (
                       // Loaded from the header button with the ticked items; washing without a washer only where
-                      // Studio allows it, one item at a time.
-                      washWithoutWasher ? (
+                      // Studio allows it, one item at a time. In the washer: there until «Ολοκλήρωση πλύσης».
+                      washLoad ? (
+                        <span className="ster-load-badge washer">
+                          <Hourglass size={13} /> {tr('Στο πλυντήριο')}
+                        </span>
+                      ) : washWithoutWasher ? (
                         <button className="ster-row-alt" onClick={() => openCheckpoint(x.kind, x, 'WASHING')}>
                           {tr('Χωρίς πλυντήριο')}
                         </button>

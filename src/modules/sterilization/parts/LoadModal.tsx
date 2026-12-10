@@ -89,13 +89,8 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
                     setLoadEquipment(device.name);
                     setLoadCycleNumber(reading.cycleNumber);
                     if (reading.program) setLoadProgram(reading.program);
-                    if (reading.result === 'FAIL') setLoadChemical('FAIL');
-                    else if (loadModal === 'WASHING' && reading.result === 'PASS') setLoadChemical('PASS');
-                    // Each cycle has its own values: nothing of the previously picked cycle stays.
-                    if (loadModal === 'WASHING') {
-                      s.setLoadWashTemp(reading.maxTemperature !== undefined ? String(reading.maxTemperature) : '');
-                      s.setLoadWashA0('');
-                    }
+                    // A washer's result is recorded at «Ολοκλήρωση πλύσης», not when it is loaded.
+                    if (loadModal === 'STERILIZATION' && reading.result === 'FAIL') setLoadChemical('FAIL');
                     setLoadNote(note => note || deviceNote(reading));
                     s.setLoadFromDevice(true);
                   }}
@@ -177,28 +172,6 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
                     onChange={setLoadProgram}
                   />
                 )}
-                {loadModal === 'WASHING' && (
-                  <>
-                    <label>
-                      {tr('Θερμοκρασία (°C)')}
-                      <input
-                        inputMode="decimal"
-                        value={s.loadWashTemp}
-                        onChange={e => s.setLoadWashTemp(e.target.value)}
-                        placeholder={tr('προαιρετικό')}
-                      />
-                    </label>
-                    <label>
-                      {tr('Τιμή A0')}
-                      <input
-                        inputMode="decimal"
-                        value={s.loadWashA0}
-                        onChange={e => s.setLoadWashA0(e.target.value)}
-                        placeholder={tr('προαιρετικό')}
-                      />
-                    </label>
-                  </>
-                )}
               </div>
               {inside && blocked && (
                 <div className="load-cycle-open" role="alert">
@@ -259,12 +232,6 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
                   {tr('Η συσκευή δήλωσε αποτυχία κύκλου: το φορτίο θα επιστρέψει σε επανεπεξεργασία.')}
                 </div>
               )}
-              {loadModal === 'WASHING' && loadChemical === 'FAIL' && (
-                <div className="load-device-fail" role="alert">
-                  <TriangleAlert size={16} />
-                  {tr('Αποτυχία πλύσης: τα αντικείμενα μένουν στον καθαρισμό για νέα πλύση.')}
-                </div>
-              )}
               {loadModal === 'STERILIZATION' && (
                 <BarcodeCapture feedback={loadScanFeedback} onBarcode={addBarcodeToLoad} suggest={loadCandidates} />
               )}
@@ -312,8 +279,8 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
                   })}
                 </div>
               </section>
-              {/* The last things said before completing: the indicators (a sterilizer) or the washing result (a washer), and
-                  the note, side by side. */}
+              {/* The last things said before completing: the indicators (a sterilizer) and the note, side by side. A
+                  washer's result is recorded when its cycle ends («Ολοκλήρωση πλύσης»). */}
               <div className="load-finish-row">
                 {loadModal === 'STERILIZATION' && (
                   <div className="load-indicator-pick" role="group" aria-labelledby="load-indicator-title">
@@ -338,31 +305,6 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
                     </div>
                   </div>
                 )}
-                {loadModal === 'WASHING' && (
-                  <div className="load-indicator-pick" role="group" aria-labelledby="load-wash-result">
-                    <span id="load-wash-result">{tr('Αποτέλεσμα πλύσης')}</span>
-                    <div className="load-indicator-chips">
-                      <label>
-                        <input
-                          type="radio"
-                          name="load-wash-result"
-                          checked={loadChemical !== 'FAIL'}
-                          onChange={() => setLoadChemical('PASS')}
-                        />
-                        {tr('Επιτυχές')}
-                      </label>
-                      <label>
-                        <input
-                          type="radio"
-                          name="load-wash-result"
-                          checked={loadChemical === 'FAIL'}
-                          onChange={() => setLoadChemical('FAIL')}
-                        />
-                        {tr('Αποτυχία')}
-                      </label>
-                    </div>
-                  </div>
-                )}
                 <label className="cycle-note">
                   {tr('Παρατήρηση φορτίου')}
                   <textarea
@@ -376,7 +318,9 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
             <div className="modal-actions workflow-modal-actions">
               <button onClick={closeLoad}>{tr('Ακύρωση')}</button>
               <button
-                className={loadChemical === 'FAIL' ? 'danger-action primary' : 'primary'}
+                className={
+                  loadModal === 'STERILIZATION' && loadChemical === 'FAIL' ? 'danger-action primary' : 'primary'
+                }
                 disabled={
                   blocked ||
                   !loadSelected.size ||
@@ -387,10 +331,16 @@ export default function LoadModal({s}: {s: SterilizationPageState}) {
                 title={blocked ? tr('Πρώτα τελειώνει ο κύκλος που είναι στον κλίβανο.') : undefined}
                 onClick={completeLoad}
               >
-                {loadChemical === 'FAIL' ? <TriangleAlert size={16} /> : <CheckCircle2 size={16} />}{' '}
-                {loadModal === 'STERILIZATION' && !s.loadFromDevice && loadChemical !== 'FAIL'
-                  ? tr('Έναρξη κύκλου') + ' · '
-                  : tr('Ολοκλήρωση φορτίου') + ' · '}
+                {loadModal === 'STERILIZATION' && loadChemical === 'FAIL' ? (
+                  <TriangleAlert size={16} />
+                ) : (
+                  <CheckCircle2 size={16} />
+                )}{' '}
+                {loadModal === 'WASHING'
+                  ? tr('Ολοκλήρωση φόρτωσης') + ' · '
+                  : !s.loadFromDevice && loadChemical !== 'FAIL'
+                    ? tr('Έναρξη κύκλου') + ' · '
+                    : tr('Ολοκλήρωση φορτίου') + ' · '}
                 {loadSelected.size}
               </button>
             </div>

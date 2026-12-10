@@ -4528,7 +4528,7 @@ td {
 }
 .receipt-card-modal.workflow-modal:not(.load-modal):not(.load-release-modal):not(.delivery-batch-modal):not(
     .prep-workspace-modal
-  ) {
+  ):not(.wash-finish-modal) {
   width: min(920px, calc(100vw - 40px)) !important;
   max-width: calc(100vw - 40px) !important;
 }

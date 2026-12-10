@@ -5,7 +5,7 @@
   .sterilization-workspace > .ster-work-panel > .ster-list-head {
     flex: 0 0 auto;
   }
-  .receipt-card-modal:not(.completed):not(.prep-workspace-modal):not(.load-release-modal) {
+  .receipt-card-modal:not(.completed):not(.prep-workspace-modal):not(.load-release-modal):not(.wash-finish-modal) {
     height: min(94vh, 940px) !important;
   }
   .receipt-card-modal:not(.completed):not(.prep-workspace-modal) .receipt-card-body.receipt-two-column {
@@ -3773,4 +3773,67 @@ html body .sterilization-workspace .ster-list-scroll {
     flex: 1 1 auto;
     max-height: none;
   }
+}
+/* Washing: a load in the washer heads its items (violet) until «Ολοκλήρωση πλύσης»; its rows are not picked again. */
+html body .sterilization-workspace .ster-load-group.in-washer {
+  background: var(--c-violet-95);
+  border-left: 4px solid var(--c-violet-45);
+}
+html body .sterilization-workspace .ster-load-group .ster-washer-since {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-violet-30);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+html body .ster-load-badge.washer {
+  background: var(--c-violet-95);
+  color: var(--c-violet-30);
+}
+html body .sterilization-workspace .ster-row-pick-spacer {
+  display: block;
+  width: 18px;
+}
+html body .receipt-card-modal.workflow-modal.wash-finish-modal {
+  width: min(560px, calc(100vw - 32px)) !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+html body .wash-finish-modal .wash-finish-body {
+  display: grid;
+  flex: 0 0 auto;
+  align-content: start;
+  gap: 14px;
+}
+html body .wash-finish-modal .cycle-note {
+  padding: 0;
+}
+html body .wash-finish-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+html body .wash-finish-modal .wash-finish-values {
+  padding: 0;
+}
+/* Another department's person: the reason picked from the list, «Άλλο» written below it. */
+html body .cross-department-reason {
+  display: grid;
+  gap: 8px;
+}
+html body .cross-department-reason select {
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--c-gray-90-4);
+  border-radius: 8px;
+  background: var(--c-white);
+  color: var(--c-cyan-20-3);
+  font: inherit;
+  font-size: 13px;
+}
+html body .cross-department-reason textarea {
+  font: inherit;
+  font-size: 13px;
 }

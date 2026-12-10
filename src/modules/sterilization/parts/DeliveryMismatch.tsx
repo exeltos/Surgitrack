@@ -1,4 +1,5 @@
 import {TriangleAlert} from 'lucide-react';
+import CrossDepartmentReason from './CrossDepartmentReason';
 import {tr, trData} from '../../../i18n';
 
 /**
@@ -29,14 +30,7 @@ export default function DeliveryMismatch({
         </span>
       </div>
       {allowed ? (
-        <label>
-          {tr('Αιτιολόγηση εξαίρεσης')}
-          <textarea
-            value={reason}
-            onChange={e => onReason(e.target.value)}
-            placeholder={tr('Π.χ. εξουσιοδοτημένη παραλαβή για άλλο τμήμα…')}
-          />
-        </label>
+        <CrossDepartmentReason reason={reason} onReason={onReason} />
       ) : (
         <div className="identity-error">{tr('Η πολιτική της μονάδας δεν επιτρέπει παράδοση σε άλλο τμήμα.')}</div>
       )}

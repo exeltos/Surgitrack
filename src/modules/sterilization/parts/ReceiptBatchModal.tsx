@@ -1,4 +1,5 @@
 import {displayAssetName} from '../../../core/demoNames';
+import CrossDepartmentReason from './CrossDepartmentReason';
 import {Fragment, useEffect, useState} from 'react';
 import BatchDepartmentPicker from './BatchDepartmentPicker';
 import {departmentsOf} from '../batchDepartments';
@@ -204,14 +205,10 @@ export default function ReceiptBatchModal({s}: {s: SterilizationPageState}) {
                                 </span>
                               </div>
                               {receiptPolicy.allowCrossDepartmentHandover ? (
-                                <label>
-                                  {tr('Αιτιολόγηση εξαίρεσης')}
-                                  <textarea
-                                    value={receiptBatchMismatchReason}
-                                    onChange={e => setReceiptBatchMismatchReason(e.target.value)}
-                                    placeholder={tr('Υποχρεωτική αιτιολόγηση…')}
-                                  />
-                                </label>
+                                <CrossDepartmentReason
+                                  reason={receiptBatchMismatchReason}
+                                  onReason={setReceiptBatchMismatchReason}
+                                />
                               ) : (
                                 <div className="identity-error">
                                   {tr('Η πολιτική της μονάδας δεν επιτρέπει αυτή την εξαίρεση.')}

@@ -78,6 +78,11 @@ describe('returning an item to an earlier stage', () => {
           program: 'ΘΕΡΜΙΚΗ',
         }),
       );
+      run(() =>
+        s().finishWashLoad(s().processLoads.find(l => l.kind === 'WASHING' && l.status === 'OPEN')!.id, {
+          washResult: 'PASS',
+        }),
+      );
     };
     return {s, asset, tool, run, through};
   };

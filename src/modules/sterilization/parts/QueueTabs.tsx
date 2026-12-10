@@ -27,7 +27,10 @@ export default function QueueTabs({s}: {s: SterilizationPageState}) {
     stageEnabled,
     storage,
     washing,
+    inWasher,
   } = s;
+  // The washing stage counts what waits for the washer and what is in it.
+  const washingCount = washing.length + inWasher.length;
   const strip = useRef<HTMLDivElement>(null);
   // The open stage stands out; a stage with nothing in it fades (it stays clickable). Not «empty»: that class is the
   // app's empty-list message, whose spacing pushed the stage's name down.
@@ -53,16 +56,16 @@ export default function QueueTabs({s}: {s: SterilizationPageState}) {
           <span>{tr('Παραλαβή')}</span>
           <strong>{incoming.length}</strong>
         </button>,
-        (stageEnabled('WASHING') || washing.length > 0) && (
+        (stageEnabled('WASHING') || washingCount > 0) && (
           <button
             key="WASHING"
-            className={step('WASHING', washing.length)}
+            className={step('WASHING', washingCount)}
             data-tour="queue-WASHING"
             onClick={() => setQueue('WASHING')}
           >
             <PackageOpen />
             <span>{trc('stage', 'Καθαρισμός')}</span>
-            <strong>{washing.length}</strong>
+            <strong>{washingCount}</strong>
           </button>
         ),
         (stageEnabled('PREPARATION') || preparation.length > 0) && (
