@@ -17,6 +17,11 @@ reset role;
 select tests.eq((select state || '|' || patient_code from public.instrument_sets where id = 'set-a1'),
   'PENDING_STERILIZATION|PT-1', '... and it is saved');
 
+-- The hospital does not allow another department's sending (Ρυθμίσεις › Αποστείρωση).
+insert into public.hospital_settings (organization_id, id, sterilization_workflow)
+  values (tests.org('A'), 'state', '{"receiptPolicy": {"allowCrossDepartmentHandover": false}}')
+  on conflict (organization_id, id) do update set sterilization_workflow = excluded.sterilization_workflow;
+
 select tests.login('dept_a');
 -- Another department's: the update goes through (a batch sync is not refused) but nothing changes.
 select tests.eq(tests.rows($$update public.instrument_sets set state = 'PENDING_STERILIZATION', patient_code = 'PT-2',
@@ -28,6 +33,21 @@ select tests.eq((select state || '|' || coalesce(patient_code, '-') || '|' || co
   from public.instrument_sets where id = 'set-icu'), 'IN_DEPARTMENT|-|0|2', '… but the Set keeps every value');
 select tests.eq((select state || '|' || uses from public.instruments where id = 'tool-icu'), 'IN_DEPARTMENT|3',
   '… and so does the instrument');
+
+-- Where the hospital allows it, another department's Set is sent (with the reason in its movement), and its
+-- instrument; nothing else of theirs changes.
+update public.hospital_settings set sterilization_workflow = '{"receiptPolicy": {"allowCrossDepartmentHandover": true}}'
+  where organization_id = tests.org('A') and id = 'state';
+select tests.login('dept_a');
+select tests.eq(tests.rows($$update public.instrument_sets set state = 'PENDING_STERILIZATION', patient_code = 'PT-3'
+  where id = 'set-icu'$$), 1, 'with the hospital''s leave, another department''s Set is sent…');
+select tests.eq(tests.rows($$update public.instruments set state = 'RETIRED' where id = 'tool-icu'$$), 1,
+  '… while another change to their instrument is accepted…');
+reset role;
+select tests.eq((select state || '|' || patient_code from public.instrument_sets where id = 'set-icu'),
+  'PENDING_STERILIZATION|PT-3', '… the Set is saved as sent');
+select tests.eq((select state from public.instruments where id = 'tool-icu'), 'IN_DEPARTMENT',
+  '… and the instrument is kept as it was');
 
 -- Sterilization still works on every department's equipment.
 select tests.login('ster_a');
