@@ -34,6 +34,7 @@ import {pieces} from './pieces';
 import {purchaseOrderHtml, replacementListHtml} from './replacementPrint';
 import {tr, trData, quoted} from '../../i18n';
 import QuickFilters from '../../components/ui/QuickFilters';
+import ReplacementDetailDialog from './ReplacementDetailDialog';
 
 type Tab = 'ITEMS' | 'ORDERS';
 type StatusFilter = '' | 'NEEDED' | 'IN_ORDER' | 'REPLACED';
@@ -87,6 +88,7 @@ export default function ReplacementsPage({
   const [ordering, setOrdering] = useState<PurchaseOrderLine[] | null>(null);
   const [receiving, setReceiving] = useState<PurchaseOrder | null>(null);
   const [preview, setPreview] = useState<{title: string; html: string} | null>(null);
+  const [detail, setDetail] = useState<ReplacementItem | null>(null);
 
   const departments = useMemo(
     () =>
@@ -456,7 +458,15 @@ export default function ReplacementsPage({
                   {rows.visible.map(item => {
                     const canReplace = canReplaceItem(item);
                     return (
-                      <tr key={item.tool.id} className={selected.has(item.tool.id) ? 'selected' : ''}>
+                      <tr
+                        key={item.tool.id}
+                        className={`report-row-open${selected.has(item.tool.id) ? ' selected' : ''}`}
+                        title={tr('Λεπτομέρειες')}
+                        // The row opens the instrument in full; its links, buttons and tick keep their own job.
+                        onClick={e => {
+                          if (!(e.target as HTMLElement).closest('a, button, input, label')) setDetail(item);
+                        }}
+                      >
                         {editable && (
                           <td className="pick">
                             <input
@@ -503,9 +513,6 @@ export default function ReplacementsPage({
                                   .join(' · ')}
                               </small>
                             )}
-                          {item.reason === 'RETIRED' && withdrawnBy.get(item.tool.barcode) && (
-                            <small title={tr('Αξιολόγησε')}>{trData(withdrawnBy.get(item.tool.barcode)!)}</small>
-                          )}
                         </td>
                         <td>
                           {item.stock.length ? (
@@ -630,6 +637,14 @@ export default function ReplacementsPage({
         />
       )}
 
+      {detail && (
+        <ReplacementDetailDialog
+          item={detail}
+          status={statusText(detail)}
+          withdrawnBy={detail.reason === 'RETIRED' ? withdrawnBy.get(detail.tool.barcode) : undefined}
+          onClose={() => setDetail(null)}
+        />
+      )}
       {ordering && (
         <OrderDialog
           initialLines={ordering}

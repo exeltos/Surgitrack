@@ -14,13 +14,13 @@ import {IssueCell} from './loadCells';
  * corrects the note from here; everyone opens the instrument's or Set's card.
  */
 export default function IssueDetailDialog({issueId, onClose}: {issueId: string; onClose: () => void}) {
-  const {issues, tools, sets, role, editIssueNote} = useSurgi();
+  const {issues, tools, retiredTools, sets, role, editIssueNote} = useSurgi();
   const [confirm, ask] = useConfirm();
   const navigate = useNavigate();
   const issue = issues.find(i => i.id === issueId);
   if (!issue) return null;
   const barcode = issue.asset.split(' ')[0];
-  const tool = tools.find(t => t.barcode === barcode);
+  const tool = [...tools, ...retiredTools].find(t => t.barcode === barcode);
   const set = tool ? undefined : sets.find(s => s.barcode === barcode);
   const to = tool ? `/tools/${tool.id}` : set ? `/sets/${set.id}` : undefined;
   const status = issue.status === 'OPEN' ? 'Ανοικτή' : issueWithdrawn(issue) ? 'Αποσύρθηκε' : 'Επιλυμένη';
