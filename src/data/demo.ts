@@ -2271,7 +2271,7 @@ issues.push(
     issue(
       `i${10 + i}`,
       takenOutTools[i],
-      item.state === 'LOST' ? 'Απώλεια' : 'Βλάβη / Service',
+      item.state === 'LOST' ? 'Απώλεια' : 'Service',
       item.at,
       item.state === 'LOST' ? people.del : people.ster,
       item.state === 'LOST'

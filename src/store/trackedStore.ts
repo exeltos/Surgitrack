@@ -60,6 +60,7 @@ export const ACTIONS = new Set([
   'resolveIssues',
   'deleteIssue',
   'editIssueNote',
+  'editIssueType',
   'retireForWear',
   'addAssetPhotos',
   'removeAssetPhoto',

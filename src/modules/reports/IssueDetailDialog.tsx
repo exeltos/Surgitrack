@@ -4,6 +4,7 @@ import AppButton from '../../components/ui/AppButton';
 import {useConfirm} from '../../components/ui/useConfirm';
 import {askEditIssueNote} from '../../components/assets/issueDialogs';
 import {issueWithdrawn} from '../../core/issueOutcome';
+import {ISSUE_TYPES} from '../../core/issueTypes';
 import {useSurgi} from '../../store/SurgiStore';
 import {tr, trData} from '../../i18n';
 import {IssueCell} from './loadCells';
@@ -14,7 +15,7 @@ import {IssueCell} from './loadCells';
  * corrects the note from here; everyone opens the instrument's or Set's card.
  */
 export default function IssueDetailDialog({issueId, onClose}: {issueId: string; onClose: () => void}) {
-  const {issues, tools, retiredTools, sets, role, can, editIssueNote} = useSurgi();
+  const {issues, tools, retiredTools, sets, role, can, currentUser, editIssueNote, editIssueType} = useSurgi();
   const [confirm, ask] = useConfirm();
   const navigate = useNavigate();
   const issue = issues.find(i => i.id === issueId);
@@ -26,6 +27,11 @@ export default function IssueDetailDialog({issueId, onClose}: {issueId: string; 
   const status = issue.status === 'OPEN' ? 'Ανοικτή' : issueWithdrawn(issue) ? 'Αποσύρθηκε' : 'Επιλυμένη';
   const others = issues.filter(i => i.id !== issue.id && i.asset.split(' ')[0] === barcode);
   const canEdit = role === 'ADMIN';
+  // The type is corrected by the hospital admin or the Sterilization supervisor, from the common list.
+  const canEditType = role === 'ADMIN' || !!currentUser.supervisor;
+  const types: string[] = ISSUE_TYPES.includes(issue.type as (typeof ISSUE_TYPES)[number])
+    ? [...ISSUE_TYPES]
+    : [issue.type, ...ISSUE_TYPES];
   // The note's correction opens beside this window, not inside it, so it shows on top of it.
   return (
     <>
@@ -50,6 +56,28 @@ export default function IssueDetailDialog({issueId, onClose}: {issueId: string; 
             </button>
           </header>
           <dl className="issue-detail-fields">
+            <dt>{tr('Τύπος')}</dt>
+            <dd>
+              {canEditType ? (
+                <select
+                  className="issue-detail-type"
+                  aria-label={tr('Αλλαγή τύπου')}
+                  value={issue.type}
+                  onChange={e => editIssueType(issue.id, e.target.value)}
+                >
+                  {types.map(type => (
+                    <option key={type} value={type}>
+                      {trData(type)}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                trData(issue.type)
+              )}
+              {issue.typeBefore && (
+                <small className="issue-detail-before">{tr('Πριν: «{0}»', trData(issue.typeBefore))}</small>
+              )}
+            </dd>
             <dt>{tr('Τμήμα')}</dt>
             <dd>{trData(issue.department) || '—'}</dd>
             <dt>{tr('Δήλωσε')}</dt>

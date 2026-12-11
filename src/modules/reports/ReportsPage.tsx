@@ -476,6 +476,14 @@ export default function ReportsPage() {
     );
     return sizes;
   }, [groupKey, viewRows]);
+  // Damage & loss: the reports of the same Set or instrument under one heading (its name, how many), when it has
+  // more than one; sorting by a column shows the plain list.
+  const issueCounts = useMemo(() => {
+    if (active !== 'issues' || order.sort) return null;
+    const counts = new Map<string, number>();
+    for (const row of viewRows) counts.set(String(row.asset), (counts.get(String(row.asset)) || 0) + 1);
+    return counts;
+  }, [active, order.sort, viewRows]);
   const shownRows = useProgressiveList(
     order.rows,
     [
@@ -640,8 +648,18 @@ export default function ReportsPage() {
                       // how many it holds — instead of a column written on the first row and blank below it.
                       const previous = index ? shownRows.visible[index - 1] : undefined;
                       const opens = Boolean(groupKey && (!previous || previous[groupKey] !== row[groupKey]));
+                      const issueGroup = issueCounts?.get(String(row.asset)) || 0;
+                      const inIssueGroup = issueGroup > 1;
                       return (
                         <Fragment key={index}>
+                          {inIssueGroup && previous?.asset !== row.asset && (
+                            <tr className="report-group-row report-issue-group">
+                              <th colSpan={tableColumns.length} scope="rowgroup">
+                                {String(row.asset)}
+                                <span className="report-group-total">{tr('{0} αναφορές', issueGroup)}</span>
+                              </th>
+                            </tr>
+                          )}
                           {opens && (
                             <tr className="report-group-row">
                               <th colSpan={tableColumns.length} scope="rowgroup">
@@ -663,7 +681,11 @@ export default function ReportsPage() {
                             </tr>
                           )}
                           <tr
-                            className={active === 'issues' && row.issueId ? 'report-row-open' : undefined}
+                            className={
+                              active === 'issues' && row.issueId
+                                ? `report-row-open${inIssueGroup ? ' report-in-group' : ''}`
+                                : undefined
+                            }
                             onClick={
                               active === 'issues' && row.issueId ? () => setOpenIssue(String(row.issueId)) : undefined
                             }
@@ -688,6 +710,11 @@ export default function ReportsPage() {
                                 ) : active === 'loads' &&
                                   ['indicators', 'loadStatus', 'items', 'endedInfo', 'releasedInfo'].includes(c.key) ? (
                                   <LoadCell column={c.key} row={row} />
+                                ) : inIssueGroup && c.key === 'asset' ? (
+                                  // The name is on the group's heading.
+                                  <span className="report-group-mark" aria-hidden="true">
+                                    ↳
+                                  </span>
                                 ) : active === 'issues' && (c.key === 'type' || c.key === 'status') && row[c.key] ? (
                                   <IssueCell column={c.key} value={String(row[c.key])} />
                                 ) : (

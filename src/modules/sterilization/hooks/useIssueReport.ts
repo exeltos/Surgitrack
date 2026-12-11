@@ -41,14 +41,14 @@ export function useIssueReport(
   const openIssueReport = (kind: Kind, id: string, source: string) => {
     setIssueSource(source);
     setIssueTarget({kind, id});
-    setIssueType('Βλάβη / μη λειτουργικό');
+    setIssueType('Βλάβη');
     setIssueNote('');
     setIssuePhotos([]);
   };
   const openCompositionShortageReport = () => {
     if (!prepDraft || prepDraft.kind !== 'SET') return;
     openIssueReport('SET', prepDraft.asset.id, 'Αποστείρωση · σύνθεση & προετοιμασία');
-    setIssueType('Έλλειψη σύνθεσης');
+    setIssueType('Έλλειψη');
     setIssueNote(prepMissingRequirements.map(req => `${req.missing}× ${req.name} (${req.code})`).join(' · '));
   };
   const closeIssueReport = () => {
@@ -73,7 +73,7 @@ export function useIssueReport(
       }
     }
     closeIssueReport();
-    setIssueType('Βλάβη / μη λειτουργικό');
+    setIssueType('Βλάβη');
     setIssueNote('');
   };
   return {addIssuePhotos, closeIssueReport, openCompositionShortageReport, openIssueReport, saveIssueReport};

@@ -14,7 +14,8 @@ import {useScanAnswers} from '../useScanAnswers';
 /** Where the report says it came from (as «Καρτέλα Εργαλείου» on the instrument's page). */
 const SOURCE = 'Εφαρμογή κινητού';
 
-const TYPES = ['Βλάβη / μη λειτουργικό', 'Φθορά', 'Κατεστραμμένο', 'Έλλειψη σύνθεσης', 'Άλλο πρόβλημα'];
+/** The common list of types, as on the card and in Sterilization. */
+const TYPES = ['Βλάβη', 'Φθορά', 'Έλλειψη', 'Άλλο'];
 
 /**
  * A fault report from the phone: scan the instrument (or the Set, and pick which of its instruments), the
@@ -88,7 +89,7 @@ export default function IssueStation({onStations}: {onStations: () => void}) {
 
   const {kind, asset} = found;
   const members = kind === 'SET' ? tools.filter(t => t.setId === asset.id && t.state !== 'RETIRED') : [];
-  const types = TYPES.filter(item => kind === 'SET' || item !== 'Έλλειψη σύνθεσης');
+  const types = TYPES.filter(item => kind === 'SET' || item !== 'Έλλειψη');
   const togglePick = (id: string) =>
     setPicked(current => {
       const next = new Set(current);

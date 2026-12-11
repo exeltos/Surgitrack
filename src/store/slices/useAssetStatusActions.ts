@@ -1,4 +1,5 @@
 import type {AssetKind, AssetPhoto, Issue} from '../../types/domain';
+import {issueType} from '../../core/issueTypes';
 import {formatStoreDateTime, uniqueStamp} from '../helpers';
 import {tr, trData} from '../../i18n';
 import type {ColorPlan} from '../../core/colorTapes';
@@ -123,7 +124,9 @@ export function useAssetStatusActions(
     }
     setIssues(x =>
       x.map(i =>
-        i.status === 'OPEN' && i.asset.startsWith(a.barcode) && (i.type === 'Απώλεια' || i.type === 'Βλάβη / Service')
+        i.status === 'OPEN' &&
+        i.asset.startsWith(a.barcode) &&
+        (issueType(i.type) === 'Απώλεια' || issueType(i.type) === 'Service')
           ? {...i, status: 'RESOLVED', resolvedBy: currentUser.name, resolvedAt: formatStoreDateTime()}
           : i,
       ),
@@ -176,7 +179,7 @@ export function useAssetStatusActions(
     const s = sets.find(x => x.id === id);
     if (!s) return;
     updateState('SET', id, 'SERVICE');
-    openIssue(s, 'Βλάβη / Service', s.department || 'Αποστείρωση', note || 'Το Σετ στάλθηκε για Service.');
+    openIssue(s, 'Service', s.department || 'Αποστείρωση', note || 'Το Σετ στάλθηκε για Service.');
     addMovement({
       asset: `${s.barcode} · ${s.name}`,
       assetKind: 'SET',

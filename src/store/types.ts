@@ -404,6 +404,7 @@ export type SurgiStoreValue = {
   deleteIssue: (issueId: string, reason: string) => void;
   /** Hospital admin only: corrects the text of a report. */
   editIssueNote: (issueId: string, note: string) => void;
+  editIssueType: (issueId: string, type: string) => void;
   /** An instrument counted until wear, checked after a wear report and taken out of use, with why. */
   retireForWear: (toolId: string, note: string) => void;
   addAssetPhotos: (kind: AssetKind, id: string, photos: AssetPhoto[]) => void;

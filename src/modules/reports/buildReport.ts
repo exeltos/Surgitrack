@@ -132,6 +132,10 @@ export function buildReport(
         note: i.note,
         issueId: i.id,
       }));
+    // The reports of the same Set or instrument together, in the order each first appears (the newest first).
+    const byAsset = new Map<string, typeof rows>();
+    for (const row of rows) byAsset.set(row.asset, [...(byAsset.get(row.asset) || []), row]);
+    rows.splice(0, rows.length, ...[...byAsset.values()].flat());
     return {
       columns: [
         {key: 'asset', label: tr('Σετ / Εργαλείο')},

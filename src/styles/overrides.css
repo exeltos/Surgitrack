@@ -5124,3 +5124,28 @@ html body .replacements-table .replacements-fixed .replacement-open:hover {
 html body .replacements-table .replacements-fixed td > .replacement-set {
   color: var(--primary, var(--c-cyan-40));
 }
+
+/* Damage & loss: the reports of one Set or instrument under its heading; the rows under it point to it. */
+html body .reports-table tr.report-issue-group th {
+  font-weight: 700;
+}
+html body .reports-table tr.report-in-group > td:first-child {
+  padding-left: 22px;
+}
+html body .reports-table .report-group-mark {
+  color: var(--c-gray-45);
+}
+/* The report's type, corrected from the common list in its window. */
+html body .issue-detail-dialog .issue-detail-type {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--c-gray-90);
+  border-radius: 8px;
+  background: var(--c-white);
+  font: inherit;
+}
+html body .issue-detail-dialog .issue-detail-before {
+  display: block;
+  margin-top: 4px;
+  color: var(--c-gray-45);
+}

@@ -2,7 +2,8 @@ import type {AssetKind, AssetPhoto, AssetState, SetAsset, Tool} from '../../type
 import {normalizeCode} from '../../core/toolCode';
 import {formatStoreDateTime, uniqueStamp} from '../helpers';
 import type {CreateSetPayload, CreateToolPayload, SurgicalCount} from '../types';
-import {tr} from '../../i18n';
+import {tr, trData} from '../../i18n';
+import {ISSUE_TYPES} from '../../core/issueTypes';
 import {canRetireNow} from '../../core/replacements';
 import {templateWithAdded} from '../../core/compositionCheck';
 import {binEntryForSet, binEntryForTool} from '../../core/recycleBin';
@@ -212,7 +213,7 @@ export function useAssetCatalogActions(
     if (sourceSetId) setSets(x => x.map(a => (a.id === sourceSetId ? {...a, actual: Math.max(0, a.actual - 1)} : a)));
     openIssue(
       t,
-      'Βλάβη / Service',
+      'Service',
       sourceSet?.department || t.department || 'Αποστείρωση',
       note || 'Αποστείρωση · σύνθεση & προετοιμασία: μεταφέρθηκε στα χαλασμένα / Service.',
     );
@@ -286,7 +287,7 @@ export function useAssetCatalogActions(
         {
           id: `i${uniqueStamp()}`,
           asset: `${outgoing.barcode} · ${outgoing.name}`,
-          type: 'Βλάβη / Service',
+          type: 'Service',
           status: 'OPEN',
           created: formatStoreDateTime(),
           department: target.department,
@@ -390,6 +391,29 @@ export function useAssetCatalogActions(
     notify(tr('Η αναφορά διαγράφηκε· μπορεί να επανέλθει από τον Κάδο.'));
   };
   /** Hospital admin only: corrects the text of a report (a typo in it or in how it was closed); who and when are kept. */
+  /**
+   * Corrects a report's type (written as «Βλάβη» when it went for Service): the hospital admin or the Sterilization
+   * supervisor, from the common list. The type before is kept with who changed it and when.
+   */
+  const editIssueType = (issueId: string, type: string) => {
+    if (!(role === 'ADMIN' || currentUser.supervisor) || !(ISSUE_TYPES as readonly string[]).includes(type)) return;
+    const issue = issues.find(i => i.id === issueId);
+    if (!issue || issue.type === type) return;
+    setIssues(list =>
+      list.map(i =>
+        i.id === issueId
+          ? {
+              ...i,
+              type,
+              typeBefore: i.typeBefore || i.type,
+              editedBy: currentUser.name,
+              editedAt: formatStoreDateTime(),
+            }
+          : i,
+      ),
+    );
+    notify(tr('Ο τύπος άλλαξε σε «{0}».', trData(type)));
+  };
   const editIssueNote = (issueId: string, note: string) => {
     if (role !== 'ADMIN' || !note.trim()) return;
     setIssues(list =>
@@ -748,6 +772,7 @@ export function useAssetCatalogActions(
     resolveIssues,
     deleteIssue,
     editIssueNote,
+    editIssueType,
     retireForWear,
   };
 }
