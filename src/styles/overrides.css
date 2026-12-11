@@ -5099,3 +5099,28 @@ html body .content tbody tr.row-last-visited:hover > td {
     transition: none;
   }
 }
+
+/* Replacements: the instrument's name opens its details (it looks as before, a link in the brand colour);
+   the Set is plain text in the same colour — the row opens the details. */
+html body .replacements-table .replacements-fixed .replacement-open {
+  display: block;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary, var(--c-cyan-40));
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html body .replacements-table .replacements-fixed .replacement-open:hover {
+  text-decoration: underline;
+}
+html body .replacements-table .replacements-fixed td > .replacement-set {
+  color: var(--primary, var(--c-cyan-40));
+}

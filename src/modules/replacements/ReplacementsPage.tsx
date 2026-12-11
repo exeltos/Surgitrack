@@ -1,7 +1,7 @@
 import {displayAssetName} from '../../core/demoNames';
 import type {CSSProperties, ReactNode} from 'react';
 import {useMemo, useState} from 'react';
-import {Link, useSearchParams} from 'react-router-dom';
+import {useSearchParams} from 'react-router-dom';
 import {CheckCircle2, ClipboardList, PackageCheck, RefreshCcw, ShoppingCart, Undo2, X} from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader';
 import AppButton from '../../components/ui/AppButton';
@@ -479,7 +479,10 @@ export default function ReplacementsPage({
                         )}
                         <td>
                           <strong title={displayAssetName(item.tool.name)}>
-                            <Link to={`/tools/${item.tool.id}`}>{displayAssetName(item.tool.name)}</Link>
+                            {/* The name opens the details too (from there, the instrument's or the Set's card). */}
+                            <button type="button" className="replacement-open" onClick={() => setDetail(item)}>
+                              {displayAssetName(item.tool.name)}
+                            </button>
                           </strong>
                           <small>
                             <span className="mono">{item.tool.barcode}</span>
@@ -489,13 +492,12 @@ export default function ReplacementsPage({
                         </td>
                         <td>
                           {item.set ? (
-                            <Link
+                            <span
                               className="replacement-set"
-                              to={`/sets/${item.set.id}`}
                               title={`${item.set.barcode} · ${displayAssetName(item.set.name)}`}
                             >
                               <b className="mono">{item.set.barcode}</b> {displayAssetName(item.set.name)}
-                            </Link>
+                            </span>
                           ) : (
                             '—'
                           )}
