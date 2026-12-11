@@ -328,6 +328,11 @@ export type SurgiStoreValue = {
      * the uses are counted all the same, and the history says who recorded it and where.
      */
     atReceipt?: boolean,
+    /**
+     * Sent back for reprocessing without being used (opened by mistake, or its sterility expired): no patient, no
+     * use counted, no count; the reason is recorded in the history.
+     */
+    notUsedReason?: string,
   ) => boolean;
   /** Whether the item may circulate (not used up, not recalled); when not, the reason is shown as a toast. */
   circulationAllowed: (kind: AssetKind, id: string) => boolean;

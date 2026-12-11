@@ -1,6 +1,6 @@
 import {displayAssetName} from '../../core/demoNames';
 import type {ReactNode} from 'react';
-import {shortCycleNumber} from '../../core/cycleNumber';
+import {normalizeCycleNumber} from '../../core/cycleNumber';
 import {Link} from 'react-router-dom';
 import {ExternalLink} from 'lucide-react';
 import {useUndoneMovements} from '../../components/assets/useUndoneMovements';
@@ -84,7 +84,7 @@ export default function ItemTrace({asset, carrierSet, moves, cycles, rounds, onP
             value: lastCycle ? (
               <>
                 <b>
-                  {trData(lastCycle.sterilizer)} · #{shortCycleNumber(lastCycle.cycleNumber)}
+                  {trData(lastCycle.sterilizer)} · {normalizeCycleNumber(lastCycle.cycleNumber)}
                 </b>
                 <small>{lastCycle.at}</small>
                 <i className={`trace-tone ${lastCycle.tone}`}>{tr(lastCycle.label)}</i>

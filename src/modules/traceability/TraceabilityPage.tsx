@@ -22,6 +22,13 @@ import LoadTrace from './LoadTrace';
 import {SplitEmpty} from './InfoList';
 import {barcodeOf, time, traceOf} from './traceModel';
 
+const fold = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
 type Tab = 'SEARCH' | 'PATIENTS' | 'LOAD' | 'HISTORY';
 const TAB_PARAM: Record<Tab, string | undefined> = {
   SEARCH: undefined,
@@ -80,10 +87,20 @@ export default function TraceabilityPage() {
   const exact = needle
     ? all.find(x => x.barcode.toLowerCase() === needle || x.legacyBarcodes?.some(b => b.toLowerCase() === needle))
     : undefined;
+  // A part of the name (accents and case aside), of the barcode, or the code: every item it fits, to choose from.
+  const folded = fold(needle);
   const nameMatches =
-    needle && !exact ? all.filter(x => x.name.toLowerCase().includes(needle) || x.code?.toLowerCase() === needle) : [];
-  // Typing a name or code offers the Sets and instruments (members of Sets too) to pick from.
-  const suggest = useAssetSuggest(q, picked => commit(picked), all);
+    needle && !exact
+      ? all.filter(
+          x =>
+            fold(x.name).includes(folded) ||
+            (folded.length >= 3 && fold(x.barcode).includes(folded)) ||
+            fold(x.code || '') === folded,
+        )
+      : [];
+  // Typing a name or code offers the Sets and instruments (members of Sets too) to pick from; Enter with several
+  // shows them all in the list, it does not open the first.
+  const suggest = useAssetSuggest(q, picked => commit(picked), all, false);
   const asset = exact || (nameMatches.length === 1 ? nameMatches[0] : undefined);
   const choosing = !asset && nameMatches.length > 1;
   // A load's own moves begin with its record id («Φορτίο L1795…-8wmny8 · ΚΛΙΒΑΝΟΣ Α · …»): the sterilizer and
@@ -244,7 +261,8 @@ export default function TraceabilityPage() {
               <button className="asset-filter-toggle" type="submit">
                 {tr('Αναζήτηση')}
               </button>
-              {suggest.listbox}
+              {/* The list below already shows what fits several: no second list over it. */}
+              {!choosing && suggest.listbox}
               {/* The last searches, in the field while it is empty and in use: they do not fill the list. */}
               {recentOpen && !needle && recent.length > 0 && (
                 <ul className="barcode-suggest trace-recent-menu" aria-label={tr('Πρόσφατες αναζητήσεις')}>

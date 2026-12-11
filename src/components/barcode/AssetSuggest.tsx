@@ -50,9 +50,10 @@ export function matchAssets(list: AssetSuggestion[], typed: string) {
  * What Enter takes: the highlighted suggestion; else the first one when the text cannot be a barcode (a space, no
  * digit, or a single match); else nothing, and the field sends the typed barcode as a scanner would.
  */
-export function enterChoice(typed: string, suggestions: AssetSuggestion[], active: number) {
+export function enterChoice(typed: string, suggestions: AssetSuggestion[], active: number, firstOnEnter = true) {
   if (!suggestions.length) return undefined;
   if (active >= 0) return suggestions[active];
+  if (!firstOnEnter) return suggestions.length === 1 ? suggestions[0] : undefined;
   const text = typed.trim();
   return /\s/.test(text) || !/\d/.test(text) || suggestions.length === 1 ? suggestions[0] : undefined;
 }
@@ -64,7 +65,13 @@ export function enterChoice(typed: string, suggestions: AssetSuggestion[], activ
  * the scanner's behaviour (the typed barcode is sent), except when the text cannot be a barcode (it has a space,
  * no digit, or a single match): then the first suggestion is taken.
  */
-export function useAssetSuggest(query: string, onPick: (barcode: string) => void, pool?: AssetSuggestion[]) {
+export function useAssetSuggest(
+  query: string,
+  onPick: (barcode: string) => void,
+  pool?: AssetSuggestion[],
+  /** false: Enter with several suggestions and none highlighted leaves the choice to the field (a search shows them all). */
+  firstOnEnter = true,
+) {
   const everything = useAllAssets();
   const [active, setActive] = useState(-1);
   const [shownFor, setShownFor] = useState('');
@@ -95,7 +102,7 @@ export function useAssetSuggest(query: string, onPick: (barcode: string) => void
       return false;
     }
     if (e.key !== 'Enter') return false;
-    const chosen = enterChoice(text, suggestions, active);
+    const chosen = enterChoice(text, suggestions, active, firstOnEnter);
     if (!chosen) return false;
     e.preventDefault();
     pick(chosen);

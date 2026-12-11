@@ -12,6 +12,12 @@ html body .expiry-table th.col-until {
 html body .expiry-table th.col-left {
   width: 140px;
 }
+html body .expiry-table th.col-resend {
+  width: 170px;
+}
+html body .expiry-table td.col-resend .expiry-resend {
+  white-space: nowrap;
+}
 html body .expiry-table th.col-open {
   width: 40px;
 }

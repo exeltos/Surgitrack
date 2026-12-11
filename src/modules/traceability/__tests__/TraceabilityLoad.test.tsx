@@ -10,11 +10,23 @@ describe('Ιχνηλάτηση › Φορτίο κλιβάνου', () => {
     fireEvent.change(screen.getByLabelText('Κλίβανος'), {target: {value: 'Κλίβανος Ατμού 01'}});
     fireEvent.change(screen.getByLabelText('Κύκλος'), {target: {value: '2026-0928'}});
     fireEvent.click(screen.getByRole('button', {name: 'Αναζήτηση'}));
-    expect(screen.getByRole('heading', {name: /Κλίβανος Ατμού 01 · κύκλος #2026-0928/})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: /Κλίβανος Ατμού 01 · κύκλος 2026-0928/})).toBeInTheDocument();
     const held = screen.getByRole('region', {name: 'Τι ήταν στο φορτίο'});
     expect(within(held).getAllByRole('row')).toHaveLength(3);
     // A released load can be recalled.
     expect(screen.getByRole('button', {name: /Ανάκληση φορτίου/})).toBeInTheDocument();
+  });
+
+  it('finds a load by its full cycle number or by its id as the moves write it', () => {
+    renderPage(<TraceabilityPage />, {path: '/traceability?tab=load'});
+    const rows = () => [...screen.getByRole('complementary', {name: 'Φορτία'}).querySelectorAll('.trace-loads li')];
+    // «A1»: the letter counts, «B1» is another sterilizer's cycle.
+    fireEvent.change(screen.getByLabelText('Κύκλος'), {target: {value: 'A1'}});
+    expect(rows().length).toBeGreaterThan(0);
+    rows().forEach(row => expect(row.querySelector('b')?.textContent).toMatch(/^A1 · /));
+    fireEvent.change(screen.getByLabelText('Κύκλος'), {target: {value: 'L-DEMO-0928'}});
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0].textContent).toContain('2026-0928');
   });
 
   it('narrows the list as the sterilizer is chosen and the number typed', () => {
@@ -50,7 +62,7 @@ describe('Ιχνηλάτηση › Φορτίο κλιβάνου', () => {
     expect(screen.getByRole('tablist', {name: 'Τι ψάχνετε'})).toBeInTheDocument();
     expect(screen.getByRole('link', {name: /Καρτέλα (Σετ|εργαλείου)/})).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', {name: 'Φορτίο'})[0]);
-    expect(screen.getByRole('heading', {name: /κύκλος #/})).toBeInTheDocument();
+    expect(screen.getByRole('heading', {name: /κύκλος \S/})).toBeInTheDocument();
   });
 
   it('for a load not released, says what became of each item: its next cycle, or none yet', () => {

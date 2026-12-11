@@ -14,6 +14,7 @@ import {useSurgi} from '../../store/SurgiStore';
 import type {AssetKind} from '../../types/domain';
 import {tr, trData} from '../../i18n';
 import {usesThisTime} from '../../core/usageStatus';
+import {OPENED_UNUSED} from '../../core/notUsedReasons';
 
 export default function DepartmentDispatchModal({
   kind,
@@ -46,6 +47,8 @@ export default function DepartmentDispatchModal({
   const [patientCode, setPatientCode] = useState('');
   const [note, setNote] = useState('');
   const [livesConfirmed, setLivesConfirmed] = useState(false);
+  // Opened by mistake and not used on a patient: back for reprocessing with no patient, no count and no use.
+  const [openedUnused, setOpenedUnused] = useState(false);
   // Operating theatres sign the instrument count (its own window) before the Set can be sent.
   const asset = kind === 'SET' ? sets.find(x => x.id === id) : tools.find(x => x.id === id);
   const withCount = useHasModule('SURGICAL_COUNT');
@@ -78,7 +81,7 @@ export default function DepartmentDispatchModal({
   const several = usedTools.filter(t => t.multiUse && t.maxUses);
   const clipsGiven = several.every(t => Number(clips[t.id]) >= 1);
   const usesById = Object.fromEntries(several.map(t => [t.id, usesThisTime(t, Number(clips[t.id]))]));
-  const consumesLives = usedTools.length > 0 || limitedSet;
+  const consumesLives = !openedUnused && (usedTools.length > 0 || limitedSet);
   const toggleUnused = (toolId: string) =>
     setUnused(current => {
       const next = new Set(current);
@@ -90,9 +93,10 @@ export default function DepartmentDispatchModal({
   // unused (no use recorded) were used on no patient, so they do not ask for it.
   // A Set may hold instruments without a limit that were used: only a standalone instrument is exempt.
   const sentUnused = kind === 'TOOL' && limitedTools.length > 0 && !consumesLives;
-  const patientRequired = consumesLives || (!sentUnused && patientCodeRequired(asset?.department, systemSettings));
+  const patientRequired =
+    !openedUnused && (consumesLives || (!sentUnused && patientCodeRequired(asset?.department, systemSettings)));
   const canSend =
-    (!counting || !!count) &&
+    (openedUnused || !counting || !!count) &&
     (!patientRequired || patientCode.trim().length > 0) &&
     (!consumesLives || livesConfirmed) &&
     clipsGiven;
@@ -100,17 +104,20 @@ export default function DepartmentDispatchModal({
     if (!canSend) return;
     // A standalone instrument whose last use this is goes out of use instead of to Sterilization.
     const retired =
-      kind === 'TOOL' && usedTools.some(t => t.id === id && !!t.maxUses && t.uses + (usesById[t.id] ?? 1) >= t.maxUses);
+      !openedUnused &&
+      kind === 'TOOL' &&
+      usedTools.some(t => t.id === id && !!t.maxUses && t.uses + (usesById[t.id] ?? 1) >= t.maxUses);
     // Refused (used up, recalled): nothing was recorded, so the dialog stays and nothing is said to be sent.
     if (
       !sendToSterilization(
         kind,
         id,
-        patientCode.trim() || undefined,
+        openedUnused ? undefined : patientCode.trim() || undefined,
         note.trim() || undefined,
         [...unused],
         usesById,
         atReceipt,
+        openedUnused ? OPENED_UNUSED : undefined,
       )
     )
       return;
@@ -156,19 +163,29 @@ export default function DepartmentDispatchModal({
           <label className="department-patient-code">
             {tr('Κωδικός ασθενούς') + ' '}
             <small>
-              {consumesLives
-                ? tr('υποχρεωτικός · εργαλείο περιορισμένων χρήσεων, όχι ονοματεπώνυμο')
-                : patientRequired
-                  ? tr('υποχρεωτικός για το τμήμα · όχι ονοματεπώνυμο')
-                  : tr('προαιρετικός · μόνο για ιχνηλασιμότητα, όχι ονοματεπώνυμο')}
+              {openedUnused
+                ? tr('δεν χρειάζεται · ανοίχθηκε χωρίς χρήση')
+                : consumesLives
+                  ? tr('υποχρεωτικός · εργαλείο περιορισμένων χρήσεων, όχι ονοματεπώνυμο')
+                  : patientRequired
+                    ? tr('υποχρεωτικός για το τμήμα · όχι ονοματεπώνυμο')
+                    : tr('προαιρετικός · μόνο για ιχνηλασιμότητα, όχι ονοματεπώνυμο')}
             </small>
             <input
-              value={patientCode}
+              value={openedUnused ? '' : patientCode}
               onChange={e => setPatientCode(e.target.value)}
-              placeholder={tr('π.χ. PT-2026-00125')}
+              placeholder={openedUnused ? tr('Χωρίς ασθενή') : tr('π.χ. PT-2026-00125')}
+              disabled={openedUnused}
             />
           </label>
-          {counting && (
+          <label className={`department-opened-unused ${openedUnused ? 'on' : ''}`}>
+            <input type="checkbox" checked={openedUnused} onChange={e => setOpenedUnused(e.target.checked)} />
+            <span>
+              <strong>{tr('Ανοίχθηκε, δεν χρησιμοποιήθηκε')}</strong>
+              <small>{tr('Επαναποστείρωση χωρίς ασθενή, καταμέτρηση ή χρήση')}</small>
+            </span>
+          </label>
+          {counting && !openedUnused && (
             <div className={`department-count-step ${count ? 'signed' : ''}`}>
               {count ? <CheckCircle2 size={20} /> : <ClipboardCheck size={20} />}
               <div>
@@ -193,7 +210,7 @@ export default function DepartmentDispatchModal({
               )}
             </div>
           )}
-          {(limitedTools.length > 0 || limitedSet) && (
+          {!openedUnused && (limitedTools.length > 0 || limitedSet) && (
             <div className="department-lives-card">
               <div className="department-lives-head">
                 <Gauge size={18} />

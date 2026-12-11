@@ -654,7 +654,7 @@ html body .trace-flow-others .correction-badge {
   vertical-align: middle;
 }
 /* Narrow (a phone, or the card on a Set's page): the stages one under the other, the line down their left. */
-@container trace-round (max-width: 860px) {
+@container trace-round (max-width: 1100px) {
   html body .trace-flow {
     grid-template-columns: 1fr;
     gap: 10px;

@@ -9,6 +9,7 @@ import {askConfirm} from '../../../components/ui/confirmService';
 import {useLibraries} from '../../../core/LibraryStore';
 import {sterilizedOnOf} from '../../../core/sterileExpiry';
 import {patientCodeRequired} from '../../../core/patientCode';
+import {OPENED_UNUSED} from '../../../core/notUsedReasons';
 import {countsAtDepartment} from '../../../core/surgicalCount';
 import {tr, trData} from '../../../i18n';
 import {useSurgi} from '../../../store/SurgiStore';
@@ -35,6 +36,8 @@ export default function SendStation({onStations}: {onStations: () => void}) {
   const [countFeedback, setCountFeedback] = useState<BarcodeFeedback | null>(null);
   const [sent, setSent] = useState<Scanned | null>(null);
   const [patientCode, setPatientCode] = useState('');
+  // Opened by mistake and not used on a patient: back for reprocessing with no patient, no count and no use.
+  const [openedUnused, setOpenedUnused] = useState(false);
   const [note, setNote] = useState('');
   const [livesConfirmed, setLivesConfirmed] = useState(false);
   // Limited-use instruments not used this time: sent without losing a use.
@@ -68,6 +71,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
     );
     setOtherReason('');
     setPatientCode('');
+    setOpenedUnused(false);
     setNote('');
     setLivesConfirmed(false);
     setUnused(new Set());
@@ -117,7 +121,10 @@ export default function SendStation({onStations}: {onStations: () => void}) {
     );
 
   const {kind, asset} = found;
-  const counting = withCount && countsAtDepartment(departmentOf(found, sets), systemSettings.surgicalCountDepartments);
+  const counting =
+    !openedUnused &&
+    withCount &&
+    countsAtDepartment(departmentOf(found, sets), systemSettings.surgicalCountDepartments);
   const members = kind === 'SET' ? tools.filter(t => t.setId === asset.id && t.state !== 'RETIRED') : [found.asset];
   const missing = members.filter(t => !ticked.has(t.id));
   const counted = members.length - missing.length;
@@ -125,7 +132,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
   const limited = kind === 'TOOL' ? (usesAreCounted(found.asset) ? [found.asset] : []) : members.filter(usesAreCounted);
   const used = limited.filter(t => !unused.has(t.id));
   const limitedSet = kind === 'SET' && !!found.asset.maxUses;
-  const consumesLives = used.length > 0 || limitedSet;
+  const consumesLives = !openedUnused && (used.length > 0 || limitedSet);
   const several = used.filter(t => t.multiUse && t.maxUses);
   const clipsGiven = several.every(t => Number(clips[t.id]) >= 1);
   const usesById = Object.fromEntries(several.map(t => [t.id, usesThisTime(t, Number(clips[t.id]))]));
@@ -134,7 +141,8 @@ export default function SendStation({onStations}: {onStations: () => void}) {
   // A Set may hold instruments without a limit that were used: only a standalone instrument is exempt.
   const sentUnused = kind === 'TOOL' && limited.length > 0 && !consumesLives;
   const needsPatient =
-    counting || consumesLives || (!sentUnused && patientCodeRequired(departmentOf(found, sets), systemSettings));
+    !openedUnused &&
+    (counting || consumesLives || (!sentUnused && patientCodeRequired(departmentOf(found, sets), systemSettings)));
   const itemDepartment = departmentOf(found, sets);
   const other = role === 'DEPARTMENT' && itemDepartment !== currentUser.department;
   const ready =
@@ -208,7 +216,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
       !sendToSterilization(
         kind,
         asset.id,
-        patientCode.trim() || undefined,
+        openedUnused ? undefined : patientCode.trim() || undefined,
         [
           note.trim(),
           other ? `Αποστολή από χρήστη άλλου τμήματος (${currentUser.department || ''}): ${otherReason.trim()}` : '',
@@ -217,6 +225,8 @@ export default function SendStation({onStations}: {onStations: () => void}) {
           .join(' · ') || undefined,
         [...unused],
         usesById,
+        false,
+        openedUnused ? OPENED_UNUSED : undefined,
       )
     )
       return;
@@ -266,12 +276,22 @@ export default function SendStation({onStations}: {onStations: () => void}) {
       <label className="scan-field">
         {needsPatient ? tr('Κωδικός ασθενούς · υποχρεωτικός') : tr('Κωδικός ασθενούς · προαιρετικός')}
         <input
-          value={patientCode}
+          value={openedUnused ? '' : patientCode}
           onChange={e => setPatientCode(e.target.value)}
-          placeholder={tr('π.χ. PT-2026-00125')}
+          placeholder={openedUnused ? tr('Χωρίς ασθενή') : tr('π.χ. PT-2026-00125')}
           autoComplete="off"
+          disabled={openedUnused}
         />
       </label>
+      <div className="scan-checks">
+        <label className={openedUnused ? 'on' : ''}>
+          <input type="checkbox" checked={openedUnused} onChange={e => setOpenedUnused(e.target.checked)} />
+          <span>
+            <b>{tr('Ανοίχθηκε, δεν χρησιμοποιήθηκε')}</b>
+            <small>{tr('Επαναποστείρωση χωρίς ασθενή, καταμέτρηση ή χρήση')}</small>
+          </span>
+        </label>
+      </div>
       {counting && (
         <section className="scan-count-form" aria-label={tr('Καταμέτρηση εργαλείων')}>
           <h2 className="scan-section">
@@ -307,7 +327,7 @@ export default function SendStation({onStations}: {onStations: () => void}) {
           )}
         </section>
       )}
-      {(limited.length > 0 || limitedSet) && (
+      {!openedUnused && (limited.length > 0 || limitedSet) && (
         <section className="scan-sign" aria-label={tr('Καταγραφή χρήσης')}>
           <h2 className="scan-section">
             <Gauge size={17} /> {tr('Καταγραφή χρήσης')}

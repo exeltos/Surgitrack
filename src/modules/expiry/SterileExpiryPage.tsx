@@ -3,7 +3,7 @@ import {statusLabel} from '../../components/ui/statusLabel';
 import {SortTh} from '../../components/ui/SortHeader';
 import {useTableSort} from '../../components/ui/useTableSort';
 import {Link, useSearchParams} from 'react-router-dom';
-import {ChevronRight} from 'lucide-react';
+import {ChevronRight, RotateCcw} from 'lucide-react';
 import {useSurgi} from '../../store/SurgiStore';
 import PageHeader from '../../components/ui/PageHeader';
 import QuickFilters from '../../components/ui/QuickFilters';
@@ -16,13 +16,17 @@ import {useRememberedState} from '../../core/listMemory';
 import {formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
 import ExpiryBadge from '../../components/ui/ExpiryBadge';
 import {tr, trData} from '../../i18n';
+import AppButton from '../../components/ui/AppButton';
+import {askConfirm} from '../../components/ui/confirmService';
+import {EXPIRED_RESTERILIZE} from '../../core/notUsedReasons';
+import type {ExpiryEntry} from '../../core/sterileExpiry';
 
 const VIEWS = ['ALERT', 'EXPIRING', 'EXPIRED', 'ALL'] as const;
 type View = (typeof VIEWS)[number];
 
 /** Sterile Sets and instruments with their expiry: the ones to watch first. On expiry the app only warns. */
 export default function SterileExpiryPage() {
-  const {sets, tools, role, currentUser} = useSurgi();
+  const {sets, tools, role, currentUser, can, sendToSterilization} = useSurgi();
   // A department user sees only their own department's Sets and instruments (none, without a department).
   const departmentUser = role === 'DEPARTMENT';
   const own = departmentUser ? currentUser.department || '' : '';
@@ -51,12 +55,45 @@ export default function SterileExpiryPage() {
     until: item => item.sterileUntil,
     left: item => item.daysLeft,
   });
+  // Expired or expiring and still at the department: it goes back for reprocessing, no patient, count or use.
+  const resendable = (item: ExpiryEntry) =>
+    can('department.dispatch') && item.state !== 'OK' && item.assetState === 'IN_DEPARTMENT';
+  const toResend = shown.filter(resendable);
+  const resend = async (items: ExpiryEntry[]) => {
+    if (!items.length) return;
+    const sure = await askConfirm({
+      title: tr('Αποστολή για επαναποστείρωση'),
+      message:
+        items.length === 1
+          ? tr(
+              '{0} · {1}: ηλεκτρονική αποστολή στην Αποστείρωση με αιτιολογία «Επαναποστείρωση λόγω λήξης», χωρίς ασθενή, καταμέτρηση ή χρήση.',
+              items[0].barcode,
+              displayAssetName(items[0].name),
+            )
+          : tr(
+              '{0} Σετ/εργαλεία: ηλεκτρονική αποστολή στην Αποστείρωση με αιτιολογία «Επαναποστείρωση λόγω λήξης», χωρίς ασθενή, καταμέτρηση ή χρήση.',
+              items.length,
+            ),
+      confirmLabel: tr('Αποστολή'),
+    });
+    if (sure === false) return;
+    items.forEach(item =>
+      sendToSterilization(item.kind, item.id, undefined, undefined, [], {}, false, EXPIRED_RESTERILIZE),
+    );
+  };
   const departments = [...new Set(all.map(item => item.department || '').filter(Boolean))].sort();
   return (
     <div className="tools-list-workspace sterile-expiry-page">
       <PageHeader
         title={tr('Λήξεις αποστείρωσης')}
         description={tr('Σετ και εργαλεία που λήγουν ή έληξαν· όταν λήξουν χρειάζονται νέα επεξεργασία.')}
+        actions={
+          toResend.length > 0 && (
+            <AppButton variant="primary" icon={<RotateCcw size={16} />} onClick={() => void resend(toResend)}>
+              {tr('Αποστολή για επαναποστείρωση ({0})', toResend.length)}
+            </AppButton>
+          )
+        }
       />
       <QuickFilters
         items={[
@@ -148,6 +185,11 @@ export default function SterileExpiryPage() {
                   sort={order.sort}
                   onSort={order.toggle}
                 />
+                {toResend.length > 0 && (
+                  <th className="col-resend">
+                    <span className="visually-hidden">{tr('Επαναποστείρωση')}</span>
+                  </th>
+                )}
                 <th className="col-open">
                   <span className="visually-hidden">{tr('Άνοιγμα')}</span>
                 </th>
@@ -193,6 +235,21 @@ export default function SterileExpiryPage() {
                     <td>
                       <ExpiryBadge entry={item} />
                     </td>
+                    {toResend.length > 0 && (
+                      <td className="col-resend">
+                        {resendable(item) && (
+                          <AppButton
+                            className="expiry-resend"
+                            size="sm"
+                            icon={<RotateCcw size={14} />}
+                            onClick={() => void resend([item])}
+                            aria-label={tr('Επαναποστείρωση: {0}', item.barcode)}
+                          >
+                            {tr('Επαναποστείρωση')}
+                          </AppButton>
+                        )}
+                      </td>
+                    )}
                     <td>
                       <Link className="icon-link" to={to} aria-label={tr('Άνοιγμα {0}', item.barcode)}>
                         <ChevronRight size={17} />
