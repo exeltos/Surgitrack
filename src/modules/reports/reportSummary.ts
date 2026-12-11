@@ -32,10 +32,17 @@ export function reportSummary(active: ReportId, rows: Row[], warningThreshold: n
         test: r => r.status === 'Επιλυμένη',
       },
       {
+        // Instruments and Sets, not reports: two reports closed by one withdrawal are one withdrawn instrument.
         label: tr('Αποσύρθηκαν'),
-        value: count(rows, r => r.status === 'Αποσύρθηκε'),
+        value: new Set(rows.filter(r => r.status === 'Αποσύρθηκε').map(r => String(r.asset).split(' ')[0])).size,
         test: r => r.status === 'Αποσύρθηκε',
       },
+    ];
+  if (active === 'corrections')
+    return [
+      {label: tr('Σύνολο'), value: rows.length, test: all},
+      {label: tr('Αναιρέσεις'), value: count(rows, r => r.type === 'Αναίρεση'), test: r => r.type === 'Αναίρεση'},
+      {label: tr('Επιστροφές'), value: count(rows, r => r.type === 'Επιστροφή'), test: r => r.type === 'Επιστροφή'},
     ];
   if (active === 'usage')
     return [

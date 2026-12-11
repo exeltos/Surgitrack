@@ -9,6 +9,9 @@ import {useLocation, useNavigate} from 'react-router-dom';
 const STATE_KEY = 'surgitrack.list.state';
 const SCROLL_KEY = 'surgitrack.list.scroll';
 const VISITED_KEY = 'surgitrack.list.visited';
+/** The barcode in the row last opened, for rows that open their record by a click instead of a link. */
+const VISITED_CODE_KEY = 'surgitrack.list.visitedCode';
+const CODE = /\b[ST]\d{6}\b/;
 const DETAIL_PATH = /^\/(sets|tools)\/[^/]+$/;
 
 const read = <T>(key: string): Record<string, T> => {
@@ -66,6 +69,13 @@ const nameOf = (el: HTMLElement, all: HTMLElement[]) => {
 };
 
 const ROW = 'tr, article, li, [role="row"], .ledger-row, .registry-row, .set-tool-row, .asset-row';
+/** A row of a list that opens something when clicked (not a header, not inside a dialog). */
+const LIST_ROW = 'tbody tr, [role="row"], .ledger-row, .registry-row, .set-tool-row, .asset-row';
+
+const markRow = (root: Element, row: HTMLElement) => {
+  root.querySelectorAll('.row-last-visited').forEach(el => el.classList.remove('row-last-visited'));
+  row.classList.add('row-last-visited');
+};
 
 /** Mounted once in the app shell around the page content. */
 export function useListMemory(contentRef: React.RefObject<HTMLElement>) {
@@ -73,6 +83,7 @@ export function useListMemory(contentRef: React.RefObject<HTMLElement>) {
   const navigate = useNavigate();
   const path = location.pathname;
   const previous = useRef(path);
+  const clicked = useRef<{path: string; code?: string} | null>(null);
 
   // A preset link has set the page's filters; start at the top and drop the parameters so a
   // later "back" returns to the list as the user leaves it.
@@ -85,6 +96,9 @@ export function useListMemory(contentRef: React.RefObject<HTMLElement>) {
       delete visited[path];
       write(SCROLL_KEY, scroll);
       write(VISITED_KEY, visited);
+      const codes = read<unknown>(VISITED_CODE_KEY);
+      delete codes[path];
+      write(VISITED_CODE_KEY, codes);
     }
   }
   useEffect(() => {
@@ -115,6 +129,30 @@ export function useListMemory(contentRef: React.RefObject<HTMLElement>) {
     };
   }, [contentRef, path]);
 
+  // A click on a row: remember its barcode (for a row that opens its record by a click), and when it opens a
+  // window over the list, mark the row at once so it is still lit when the window closes.
+  useEffect(() => {
+    const root = contentRef.current;
+    if (!root) return;
+    let timer = 0;
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.closest('input, select, textarea, label')) return;
+      const row = target.closest<HTMLElement>(LIST_ROW);
+      if (!row || !root.contains(row) || row.closest('[role="dialog"]')) return;
+      clicked.current = {path, code: row.textContent?.match(CODE)?.[0]};
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (row.isConnected && document.querySelector('[aria-modal="true"]')) markRow(root, row);
+      }, 150);
+    };
+    root.addEventListener('click', onClick, true);
+    return () => {
+      window.clearTimeout(timer);
+      root.removeEventListener('click', onClick, true);
+    };
+  }, [contentRef, path]);
+
   // Opening a record from a list: remember which one, for that list.
   useLayoutEffect(() => {
     const from = previous.current;
@@ -123,7 +161,13 @@ export function useListMemory(contentRef: React.RefObject<HTMLElement>) {
       const visited = read<string>(VISITED_KEY);
       visited[from] = path;
       write(VISITED_KEY, visited);
+      const codes = read<string>(VISITED_CODE_KEY);
+      const code = clicked.current?.path === from ? clicked.current.code : undefined;
+      if (code) codes[from] = code;
+      else delete codes[from];
+      write(VISITED_CODE_KEY, codes);
     }
+    clicked.current = null;
   }, [path]);
 
   // Arriving on a page: put its lists back where they were and mark the record last opened.
@@ -154,10 +198,16 @@ export function useListMemory(contentRef: React.RefObject<HTMLElement>) {
       }
       if (!marked) {
         const link = root.querySelector<HTMLElement>(`a[href="#${visited}"]`);
-        if (link) {
-          const row = link.closest<HTMLElement>(ROW) || link;
-          root.querySelectorAll('.row-last-visited').forEach(el => el.classList.remove('row-last-visited'));
-          row.classList.add('row-last-visited');
+        // A row without a link to the record: the one showing the barcode clicked last.
+        const code = link ? undefined : read<string>(VISITED_CODE_KEY)[path];
+        const byCode = code
+          ? [...root.querySelectorAll<HTMLElement>(LIST_ROW)].find(
+              row => !row.closest('[role="dialog"]') && row.textContent?.includes(code),
+            )
+          : undefined;
+        if (link || byCode) {
+          const row = byCode || link!.closest<HTMLElement>(ROW) || link!;
+          markRow(root, row);
           if (Object.keys(positions).length === 0) row.scrollIntoView({block: 'nearest'});
           marked = true;
         }

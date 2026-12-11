@@ -151,7 +151,8 @@ export const usesOnDay = (tools: Tool[], movements: Movement[], day: string, now
   // The movements are kept newest first: walking them oldest first keeps corrections of the same minute in order.
   const toolsById = new Map(tools.map(t => [t.id, t]));
   for (const m of [...movements].reverse()) {
-    if (m.undoes || undone.has(m.id)) continue;
+    // Undone too: what a move undone recorded with it (the uses a return gave back, when the return is undone).
+    if (m.undoes || undone.has(m.id) || (m.causedBy && undone.has(m.causedBy))) continue;
     const stamp = movementStamp(m.at);
     if (!stamp) continue;
     // A send keeps its instruments as they were before it: the uses it took are read from there, whatever the text.

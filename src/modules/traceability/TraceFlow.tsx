@@ -1,5 +1,5 @@
-import {shortCycleNumber} from '../../core/cycleNumber';
-import {movementKindOf, movementText, type MovementKind} from '../../core/movementText';
+import {normalizeCycleNumber} from '../../core/cycleNumber';
+import {correctionKind, movementKindOf, movementText, type MovementKind} from '../../core/movementText';
 import {tr, trc, trData} from '../../i18n';
 import type {Movement} from '../../types/domain';
 import {time, type CycleEntry, type Round} from './traceModel';
@@ -22,7 +22,7 @@ const STAGES: Array<{key: string; label: string; kinds: MovementKind[]}> = [
   {key: 'cycle', label: 'Φόρτωση', kinds: ['CYCLE']},
   {key: 'release', label: 'Αποδέσμευση', kinds: ['RELEASE']},
   {key: 'delivery', label: 'Παράδοση', kinds: ['DELIVERY']},
-  {key: 'patient', label: 'Ασθενής', kinds: []},
+  {key: 'patient', label: 'Χρήση σε ασθενή', kinds: []},
 ];
 
 /**
@@ -89,7 +89,8 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
           .filter(m => !loadText || !m.status.startsWith(loadText))
           .sort((a, b) => time(a.at) - time(b.at))
           .forEach(m => {
-            const stage = stageOf(m);
+            // A return by hand is a correction, not a step: said under the flow, as an undo.
+            const stage = correctionKind(m) === 'RETURN' ? undefined : stageOf(m);
             if (!stage) return others.push(m);
             byStage.set(stage, [...(byStage.get(stage) || []), m]);
           });
@@ -123,7 +124,12 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
                 return (
                   <li key={stage.key} className={`trace-flow-step ${stage.key}${empty ? ' is-empty' : ''}`}>
                     <strong>{trc('stage', stage.label)}</strong>
-                    {empty && <span className="trace-flow-none">—</span>}
+                    {empty && (
+                      <span className="trace-flow-none">
+                        {/* The round going on: not used on a patient since this sterilization, said so, not a gap. */}
+                        {stage.key === 'patient' && index === 0 ? tr('Δεν έχει χρησιμοποιηθεί ακόμη') : '—'}
+                      </span>
+                    )}
                     {cycle && <CycleStep cycle={cycle} people={loadPeople} onLoad={onLoad} />}
                     {released && (
                       <div className="trace-flow-event">
@@ -135,7 +141,7 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
                           </span>
                         )}
                         <b>
-                          {tr('Φορτίο')} #{shortCycleNumber(released.cycleNumber)}
+                          {tr('Φορτίο')} {normalizeCycleNumber(released.cycleNumber)}
                         </b>
                       </div>
                     )}
@@ -149,10 +155,18 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
             {others.length > 0 && (
               <ul className="trace-flow-others">
                 {others.map(m => (
-                  <li key={m.id} className={undone.has(m.id) ? 'undone' : undefined}>
-                    <span className="trace-when">{m.at}</span> <b>{movementText(m.status)}</b>
+                  <li
+                    key={m.id}
+                    className={
+                      [undone.has(m.id) && 'undone', correctionKind(m) && 'correction'].filter(Boolean).join(' ') ||
+                      undefined
+                    }
+                  >
+                    <span className="trace-when">{m.at}</span>{' '}
+                    {correctionKind(m) === 'RETURN' && <span className="correction-badge">{tr('Αναίρεση')}</span>}{' '}
+                    <b>{movementText(m.status)}</b>
                     {(m.from || m.to) && ` · ${trData(m.from) || '—'} → ${trData(m.to) || '—'}`} · {trData(m.by)}
-                    {m.undoes && m.note ? ` · ${tr('Αιτιολογία')}: ${m.note}` : ''}
+                    {correctionKind(m) && m.note ? ` · ${tr('Αιτιολογία')}: ${m.note}` : ''}
                     {undone.has(m.id) && <span className="undone-badge">{tr('Αναιρέθηκε')}</span>}
                   </li>
                 ))}
@@ -190,7 +204,7 @@ function CycleStep({
       </span>
       <b>{trData(c.sterilizer)}</b>
       <small>
-        {tr('κύκλος {0}', shortCycleNumber(c.cycleNumber))}
+        {tr('κύκλος {0}', normalizeCycleNumber(c.cycleNumber))}
         {c.program ? ` · ${trData(c.program)}` : ''}
       </small>
       {c.via && <small>{tr('με το Σετ {0}', c.via)}</small>}
@@ -299,8 +313,8 @@ function MoveStep({
       )}
       {m.patientCode && (
         <span className="trace-flow-role">
-          {/* Under «Ασθενής» the column says it already. */}
-          {stage !== 'patient' && <i>{tr('Ασθενής')}:</i>}{' '}
+          {/* Under «Χρήση σε ασθενή» the column says it already; under «Αποστολή» it is the use that sent it back. */}
+          {stage !== 'patient' && <i>{stage === 'send' ? tr('Μετά από χρήση σε') : tr('Ασθενής')}:</i>}{' '}
           {onPatient ? (
             <button type="button" className="trace-link" onClick={() => onPatient(m.patientCode!)}>
               {m.patientCode}

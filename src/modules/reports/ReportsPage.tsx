@@ -33,13 +33,19 @@ import {handoverKey, handoverSlipHtml, type HandoverKind} from '../sterilization
 import {parseDisplayDate} from '../../core/displayDate';
 
 /** The reports of things that happened on a day, and the column with that day: they can be cut to a period. */
-const DATE_OF: Partial<Record<ReportId, string>> = {issues: 'created', loads: 'loaded', handovers: 'at'};
+const DATE_OF: Partial<Record<ReportId, string>> = {
+  issues: 'created',
+  loads: 'loaded',
+  handovers: 'at',
+  corrections: 'at',
+};
 /** A day as the date fields hold it (YYYY-MM-DD), for comparing. */
 const dayKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const showDay = (key: string) => key.split('-').reverse().join('/');
 import {reportSummary} from './reportSummary';
 import LoadCell, {IssueCell} from './loadCells';
+import IssueDetailDialog from './IssueDetailDialog';
 
 export default function ReportsPage() {
   const {
@@ -64,6 +70,7 @@ export default function ReportsPage() {
     if (id !== active) setParams({report: id});
   };
   // The list opens when a card or a group is pressed: the report starts with its totals.
+  const [openIssue, setOpenIssue] = useState<string | null>(null);
   const [view, setView] = useState<{label: string; test: (row: Row) => boolean} | null>(null);
   // «Πίσω» to another report: its list starts closed, as when its button is pressed.
   useEffect(() => setView(null), [active]);
@@ -253,7 +260,12 @@ export default function ReportsPage() {
           },
         ]
       : []),
-    ...(byDepartment || active === 'issues' || active === 'usage' || active === 'expiry' || active === 'handovers'
+    ...(byDepartment ||
+    active === 'issues' ||
+    active === 'usage' ||
+    active === 'expiry' ||
+    active === 'handovers' ||
+    active === 'corrections'
       ? [
           {
             key: 'department',
@@ -273,7 +285,7 @@ export default function ReportsPage() {
           },
         ]
       : []),
-    ...(byDepartment || active === 'usage'
+    ...(byDepartment || active === 'usage' || active === 'corrections'
       ? [
           {
             key: 'kind',
@@ -474,6 +486,14 @@ export default function ReportsPage() {
     );
     return sizes;
   }, [groupKey, viewRows]);
+  // Damage & loss: the reports of the same Set or instrument under one heading (its name, how many), when it has
+  // more than one; sorting by a column shows the plain list.
+  const issueCounts = useMemo(() => {
+    if (active !== 'issues' || order.sort) return null;
+    const counts = new Map<string, number>();
+    for (const row of viewRows) counts.set(String(row.asset), (counts.get(String(row.asset)) || 0) + 1);
+    return counts;
+  }, [active, order.sort, viewRows]);
   const shownRows = useProgressiveList(
     order.rows,
     [
@@ -638,8 +658,18 @@ export default function ReportsPage() {
                       // how many it holds — instead of a column written on the first row and blank below it.
                       const previous = index ? shownRows.visible[index - 1] : undefined;
                       const opens = Boolean(groupKey && (!previous || previous[groupKey] !== row[groupKey]));
+                      const issueGroup = issueCounts?.get(String(row.asset)) || 0;
+                      const inIssueGroup = issueGroup > 1;
                       return (
                         <Fragment key={index}>
+                          {inIssueGroup && previous?.asset !== row.asset && (
+                            <tr className="report-group-row report-issue-group">
+                              <th colSpan={tableColumns.length} scope="rowgroup">
+                                {String(row.asset)}
+                                <span className="report-group-total">{tr('{0} αναφορές', issueGroup)}</span>
+                              </th>
+                            </tr>
+                          )}
                           {opens && (
                             <tr className="report-group-row">
                               <th colSpan={tableColumns.length} scope="rowgroup">
@@ -660,7 +690,17 @@ export default function ReportsPage() {
                               </th>
                             </tr>
                           )}
-                          <tr>
+                          <tr
+                            className={
+                              active === 'issues' && row.issueId
+                                ? `report-row-open${inIssueGroup ? ' report-in-group' : ''}`
+                                : undefined
+                            }
+                            onClick={
+                              active === 'issues' && row.issueId ? () => setOpenIssue(String(row.issueId)) : undefined
+                            }
+                            title={active === 'issues' && row.issueId ? tr('Λεπτομέρειες') : undefined}
+                          >
                             {tableColumns.map(c => (
                               <td
                                 key={c.key}
@@ -680,6 +720,11 @@ export default function ReportsPage() {
                                 ) : active === 'loads' &&
                                   ['indicators', 'loadStatus', 'items', 'endedInfo', 'releasedInfo'].includes(c.key) ? (
                                   <LoadCell column={c.key} row={row} />
+                                ) : inIssueGroup && c.key === 'asset' ? (
+                                  // The name is on the group's heading.
+                                  <span className="report-group-mark" aria-hidden="true">
+                                    ↳
+                                  </span>
                                 ) : active === 'issues' && (c.key === 'type' || c.key === 'status') && row[c.key] ? (
                                   <IssueCell column={c.key} value={String(row[c.key])} />
                                 ) : (
@@ -725,6 +770,7 @@ export default function ReportsPage() {
         </section>
       </div>
       {preview && <PrintPreviewModal title={preview.title} html={preview.html} onClose={() => setPreview(null)} />}
+      {openIssue && <IssueDetailDialog issueId={openIssue} onClose={() => setOpenIssue(null)} />}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import {Activity, Boxes, CalendarClock, Flame, FileText, PenLine, Wrench} from 'lucide-react';
+import {Activity, Boxes, CalendarClock, Flame, FileText, PenLine, Undo2, Wrench} from 'lucide-react';
 import {displayAssetName} from '../../core/demoNames';
 import {escapeHtml} from '../../core/escapeHtml';
 import {getI18nLang, tr, trData} from '../../i18n';
@@ -25,7 +25,7 @@ export const INDICATOR: Record<string, string> = {
 };
 export const indicatorText = (value?: string) => (value && INDICATOR[value] ? tr(INDICATOR[value]) : '—');
 
-export type ReportId = 'inventory' | 'issues' | 'usage' | 'loads' | 'expiry' | 'handovers';
+export type ReportId = 'inventory' | 'issues' | 'usage' | 'loads' | 'expiry' | 'handovers' | 'corrections';
 /** How the equipment inventory is grouped. */
 export type InventoryGroup = 'department' | 'specialty';
 export type Row = Record<string, string | number>;
@@ -120,6 +120,15 @@ export const reports: Array<{
     description: 'Ποιος παρέδωσε σε ποιον, και αν ο άλλος υπέγραψε με τον δικό του κωδικό.',
     icon: PenLine,
   },
+  {
+    id: 'corrections',
+    group: 'HANDOVER',
+    purpose: 'Για έλεγχο διορθώσεων: τι αναιρέθηκε ή γύρισε πίσω, από ποιον και γιατί.',
+    title: 'Αναιρέσεις & επιστροφές',
+    tab: 'Αναιρέσεις & επιστροφές',
+    description: 'Κινήσεις που αναιρέθηκαν και επιστροφές στο τμήμα ή σε προηγούμενο στάδιο, με την αιτιολογία.',
+    icon: Undo2,
+  },
 ];
 
 /** Report cells holding stored Greek values (type, department, state…) are shown in the UI language. */
@@ -133,6 +142,7 @@ export const TRANSLATED_COLUMNS = new Set([
   'from',
   'to',
   'reason',
+  'action',
 ]);
 /** Report cells holding a Set or instrument name (in the Demo's English, translated: see core/demoNames). */
 const NAME_COLUMNS = new Set(['name', 'asset']);

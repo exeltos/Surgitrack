@@ -49,11 +49,11 @@ export default function IssueReportModal({s}: {s: SterilizationPageState}) {
             <label>
               {tr('Τύπος αναφοράς')}
               <select value={issueType} onChange={e => setIssueType(e.target.value)}>
-                <option>{tr('Βλάβη / μη λειτουργικό')}</option>
-                <option>{tr('Φθορά')}</option>
-                <option>{tr('Κατεστραμμένο')}</option>
-                {issueTarget.kind === 'SET' && <option>{tr('Έλλειψη σύνθεσης')}</option>}
-                <option>{tr('Άλλο πρόβλημα')}</option>
+                {/* The common list of types (the same on the card and in the scan app). */}
+                <option value="Βλάβη">{tr('Βλάβη')}</option>
+                <option value="Φθορά">{tr('Φθορά')}</option>
+                {issueTarget.kind === 'SET' && <option value="Έλλειψη">{tr('Έλλειψη')}</option>}
+                <option value="Άλλο">{tr('Άλλο')}</option>
               </select>
             </label>
             <label>

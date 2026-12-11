@@ -158,11 +158,15 @@ export interface Issue {
   /** The admin who last corrected its text, and when. */
   editedBy?: string;
   editedAt?: string;
+  /** When its type was corrected: the type it had before (who and when: editedBy, editedAt). */
+  typeBefore?: string;
   /** Who closed it (the final assessment) and when (older reports have none). */
   resolvedBy?: string;
   resolvedAt?: string;
   /** How it was closed, when that is more than «resolved»: the instrument was withdrawn from use. */
   outcome?: 'RETIRED';
+  /** How many later reports of the same item were written into this one while it was open. */
+  additions?: number;
 }
 export type ReceiptCheckResult = 'OK' | 'MISSING' | 'DAMAGE' | 'OTHER';
 export type ReceiptItemCheckStatus = 'OK' | 'PROBLEM';

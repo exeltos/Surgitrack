@@ -63,15 +63,18 @@ export function useReceiptAndCycleActions(
     unusedToolIds: string[] = [],
     usesByToolId: Record<string, number> = {},
     atReceipt = false,
+    notUsedReason?: string,
   ) => {
     const a = assetName(kind, id);
     if (!a || !assertCirculationAllowed(kind, id)) return false;
+    // Sent back for reprocessing without a use (opened by mistake, or its sterility expired): no patient, no use.
+    const noUse = !!notUsedReason;
     // Limited-use instruments the department marked as not used (the Set was opened, the instrument was not):
     // they go to Sterilization without losing a use.
     const unused = new Set(unusedToolIds);
-    const notUsed = livesConsumedBy(kind, id).filter(t => unused.has(t.id));
-    const limited = livesConsumedBy(kind, id).filter(t => !unused.has(t.id));
-    const setLimited = kind === 'SET' && !!sets.find(s => s.id === id)?.maxUses;
+    const notUsed = livesConsumedBy(kind, id).filter(t => noUse || unused.has(t.id));
+    const limited = livesConsumedBy(kind, id).filter(t => !noUse && !unused.has(t.id));
+    const setLimited = !noUse && kind === 'SET' && !!sets.find(s => s.id === id)?.maxUses;
     if ((limited.length || setLimited) && !patientCode?.trim()) {
       notify(tr('{0}: απαιτείται κωδικός ασθενούς για εργαλεία περιορισμένων χρήσεων.', a.barcode), true);
       return false;
@@ -146,9 +149,15 @@ export function useReceiptAndCycleActions(
         limited.length - several.length
           ? ` · −1 χρήση σε ${limited.length - several.length} εργαλεί${limited.length - several.length === 1 ? 'ο' : 'α'}`
           : ''
-      }${several.map(t => ` · −${usesOf(t)} χρήσεις (clips) · ${t.barcode}`).join('')}${notUsed.length ? ` · χωρίς χρήση: ${notUsed.map(t => t.barcode).join(', ')}` : ''}${left}`,
+      }${several.map(t => ` · −${usesOf(t)} χρήσεις (clips) · ${t.barcode}`).join('')}${
+        noUse
+          ? ` · ${notUsedReason} · χωρίς χρήση`
+          : notUsed.length
+            ? ` · χωρίς χρήση: ${notUsed.map(t => t.barcode).join(', ')}`
+            : ''
+      }${left}`,
       by: currentUser.name,
-      patientCode,
+      patientCode: noUse ? undefined : patientCode,
       note,
       undo,
     });

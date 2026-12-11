@@ -1,5 +1,6 @@
 import type {AssetKind, AssetState, Movement, RecallItemStatus, SetAsset, Tool} from '../types/domain';
 import {movementStamp} from './movementTime';
+import {correctionKind, movementKindOf} from './movementText';
 
 /**
  * Undoing a wrong movement: a Set sent to Sterilization, received, delivered, or moved through a stage of
@@ -127,11 +128,42 @@ export function restoreFields<T extends object>(record: T, before: Fields): T {
 
 const barcodeOf = (label: string) => label.split(' · ')[0].trim().toUpperCase();
 
-/** The movements undone: the ones an undo entry names, and what they caused (marked «Αναιρέθηκε»). */
+/**
+ * The movements undone: the ones an undo entry names, and what they caused (marked «Αναιρέθηκε»); and a round given
+ * up by a return to the department (core/usesRefund): the item is as it was before it was sent, so that send (its
+ * patient, its use) and what followed it no longer hold.
+ */
 export function undoneIds(movements: readonly Movement[]): Set<string> {
   const undone = new Set(movements.map(m => m.undoes).filter((id): id is string => !!id));
   for (const m of movements) if (m.causedBy && undone.has(m.causedBy)) undone.add(m.id);
+  for (const id of returnedRounds(movements, undone)) undone.add(id);
   return undone;
+}
+
+/** The moves of every round that a return to the department (itself not undone) gave up: its send and what followed. */
+function returnedRounds(movements: readonly Movement[], undone: ReadonlySet<string>): string[] {
+  const oldestFirst = movements
+    .map((m, i) => ({m, i, stamp: movementStamp(m.at) || 0}))
+    .sort((a, b) => a.stamp - b.stamp || b.i - a.i)
+    .map(x => x.m);
+  const rounds = new Map<string, string[]>();
+  const given: string[] = [];
+  for (const m of oldestFirst) {
+    if (m.undoes || m.causedBy || undone.has(m.id)) continue;
+    const barcode = barcodeOf(m.asset);
+    const correction = correctionKind(m);
+    if (correction === 'RETURN' && /^Επιστροφή στο τμήμα/.test(m.status)) {
+      given.push(...(rounds.get(barcode) || []));
+      rounds.delete(barcode);
+      continue;
+    }
+    if (correction) continue;
+    const kind = movementKindOf(m.status);
+    if (m.undo?.action === 'DISPATCH' || kind === 'SEND') rounds.set(barcode, [m.id]);
+    else if (kind === 'DELIVERY') rounds.delete(barcode);
+    else if (rounds.has(barcode)) rounds.get(barcode)!.push(m.id);
+  }
+  return given;
 }
 
 /**

@@ -1,5 +1,5 @@
 import {displayAssetName} from '../../core/demoNames';
-import {shortCycleNumber} from '../../core/cycleNumber';
+import {normalizeCycleNumber} from '../../core/cycleNumber';
 import {useState} from 'react';
 import {CircleAlert, CircleCheck, Printer} from 'lucide-react';
 import AppButton from '../../components/ui/AppButton';
@@ -61,7 +61,7 @@ export default function PatientTrace({
     headers: [tr('Σετ / Εργαλείο'), tr('Κύκλος αποστείρωσης'), tr('Αποτέλεσμα'), tr('Χρήση'), tr('Χρήστης')],
     rows: used.map(u => [
       displayAssetName(u.label),
-      u.cycle ? `${trData(u.cycle.sterilizer)} · #${shortCycleNumber(u.cycle.cycleNumber)} · ${u.cycle.at}` : '—',
+      u.cycle ? `${trData(u.cycle.sterilizer)} · ${normalizeCycleNumber(u.cycle.cycleNumber)} · ${u.cycle.at}` : '—',
       u.cycle ? tr(u.cycle.label) : tr('Δεν βρέθηκε κύκλος'),
       u.at,
       trData(u.by),
@@ -136,11 +136,11 @@ export default function PatientTrace({
                         <>
                           {u.cycle.loadId ? (
                             <button type="button" className="trace-link" onClick={() => onLoad(u.cycle!.loadId!)}>
-                              {trData(u.cycle.sterilizer)} · #{shortCycleNumber(u.cycle.cycleNumber)}
+                              {trData(u.cycle.sterilizer)} · {normalizeCycleNumber(u.cycle.cycleNumber)}
                             </button>
                           ) : (
                             <b>
-                              {trData(u.cycle.sterilizer)} · #{shortCycleNumber(u.cycle.cycleNumber)}
+                              {trData(u.cycle.sterilizer)} · {normalizeCycleNumber(u.cycle.cycleNumber)}
                             </b>
                           )}
                           <small>{u.cycle.at}</small>

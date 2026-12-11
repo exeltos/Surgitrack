@@ -48,4 +48,20 @@ describe('the patient code a department requires', () => {
     for (const box of screen.getAllByRole('checkbox', {name: /^Χρησιμοποιήθηκε: /})) fireEvent.click(box);
     expect(send()).toBeDisabled();
   });
+
+  it('«Ανοίχθηκε, δεν χρησιμοποιήθηκε» sends with no patient code, no count and no use', () => {
+    renderPage(
+      <DepartmentDispatchModal kind="TOOL" id={tool.id} barcode={tool.barcode} name={tool.name} onClose={() => {}} />,
+      {
+        signedIn: user,
+        demo: true,
+        library: {systemSettings: {usageWarningThreshold: 3, patientCodeDepartments: ['Αίθουσα Τοκετών']}},
+      },
+    );
+    expect(send()).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', {name: /Ανοίχθηκε, δεν χρησιμοποιήθηκε/}));
+    expect(screen.getByPlaceholderText('Χωρίς ασθενή')).toBeDisabled();
+    expect(screen.queryByText('Καταγραφή χρήσης')).not.toBeInTheDocument();
+    expect(send()).toBeEnabled();
+  });
 });

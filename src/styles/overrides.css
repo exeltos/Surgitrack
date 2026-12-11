@@ -4850,6 +4850,31 @@ html body .replacements-fixed .replacement-stock {
     white-space: nowrap;
   }
 }
+/* Better spread: the Set and its department get more room and the Set's name wraps to a second line instead of
+   being cut; the instrument and the state give some of theirs. */
+html body .replacements .replacements-table .replacements-fixed th.col-set {
+  width: 26%;
+}
+html body .replacements-table .replacements-fixed th.col-status {
+  width: 170px;
+}
+html body .replacements-table .replacements-fixed td > .replacement-set {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+@media (max-width: 1280px) {
+  html body .replacements-table .replacements-fixed th.col-reason {
+    width: 120px;
+  }
+  html body .replacements-table .replacements-fixed th.col-status {
+    width: 150px;
+  }
+}
 
 /* The Filters panel: a small grey title over each list, and the choices in the regular weight. */
 html body .asset-filter-panel .asset-filter-field {
@@ -4963,4 +4988,164 @@ html body button.primary:disabled {
   background: var(--c-gray-90);
   color: var(--st-muted);
   box-shadow: none;
+}
+
+/* Αναφορές › Βλάβες & απώλειες: a row opens the report in full. */
+html body .report-row-open {
+  cursor: pointer;
+}
+html body .report-row-open:hover td {
+  background: var(--c-gray-95);
+}
+html body .issue-detail-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+html body .issue-detail-dialog h3 {
+  overflow-wrap: anywhere;
+}
+html body .issue-detail-dialog .issue-detail-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+html body .issue-detail-fields {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0 20px 14px;
+}
+html body .issue-detail-fields dt {
+  color: var(--c-gray-45);
+  font-size: 12.5px;
+}
+html body .issue-detail-fields dd {
+  margin: 0;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+html body .issue-detail-note {
+  white-space: pre-wrap;
+}
+html body .issue-detail-note small {
+  display: block;
+  margin-top: 4px;
+  color: var(--c-gray-45);
+}
+html body .issue-detail-photos {
+  padding: 0 20px 14px;
+}
+html body .issue-detail-photos img {
+  width: 72px;
+  height: 72px;
+}
+html body .issue-detail-others {
+  margin: 0 20px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-gray-95);
+  font-size: 13px;
+}
+html body .issue-detail-others ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+html body .issue-detail-others li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Lists: the row under the pointer comes forward a little — a thin bar slides in on its left and the row
+   tints, quickly. The row last opened keeps its amber mark. */
+html body .content tbody tr,
+html body .content :is(.ledger-row, .registry-row, .asset-row) {
+  transition:
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+html body .content tbody tr > td {
+  transition:
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+@media (hover: hover) {
+  html body .content tbody tr:not(.report-group-row):not(.row-last-visited):hover,
+  html body .content :is(.ledger-row, .registry-row, .asset-row):not(.row-last-visited):hover {
+    box-shadow: inset 3px 0 0 var(--primary, var(--c-cyan-40));
+  }
+  html body .content tbody tr:not(.report-group-row):not(.row-last-visited):not(.selected):hover > td {
+    background-color: var(--c-gray-95);
+  }
+  html body .content tbody tr:not(.report-group-row):not(.row-last-visited):hover > td:first-child {
+    box-shadow: inset 3px 0 0 var(--primary, var(--c-cyan-40));
+  }
+}
+/* The cells cover a row's own shadow: the amber mark of the row last opened on its first cell. */
+html body .content tbody tr.row-last-visited > td:first-child {
+  box-shadow: inset 4px 0 0 #e0a100;
+}
+html body .content tbody tr.row-last-visited > td,
+html body .content tbody tr.row-last-visited:hover > td {
+  background-color: var(--c-amber-95-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .content tbody tr,
+  html body .content tbody tr > td,
+  html body .content :is(.ledger-row, .registry-row, .asset-row) {
+    transition: none;
+  }
+}
+
+/* Replacements: the instrument's name opens its details (it looks as before, a link in the brand colour);
+   the Set is plain text in the same colour — the row opens the details. */
+html body .replacements-table .replacements-fixed .replacement-open {
+  display: block;
+  max-width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary, var(--c-cyan-40));
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+html body .replacements-table .replacements-fixed .replacement-open:hover {
+  text-decoration: underline;
+}
+html body .replacements-table .replacements-fixed td > .replacement-set {
+  color: var(--primary, var(--c-cyan-40));
+}
+
+/* Damage & loss: the reports of one Set or instrument under its heading; the rows under it point to it. */
+html body .reports-table tr.report-issue-group th {
+  font-weight: 700;
+}
+html body .reports-table tr.report-in-group > td:first-child {
+  padding-left: 22px;
+}
+html body .reports-table .report-group-mark {
+  color: var(--c-gray-45);
+}
+/* The report's type, corrected from the common list in its window. */
+html body .issue-detail-dialog .issue-detail-type {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--c-gray-90);
+  border-radius: 8px;
+  background: var(--c-white);
+  font: inherit;
+}
+html body .issue-detail-dialog .issue-detail-before {
+  display: block;
+  margin-top: 4px;
+  color: var(--c-gray-45);
 }

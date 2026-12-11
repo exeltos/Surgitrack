@@ -52,7 +52,7 @@ describe('TraceFlow', () => {
       'Φόρτωση',
       'Αποδέσμευση',
       'Παράδοση',
-      'Ασθενής',
+      'Χρήση σε ασθενή',
     ]);
     expect(steps[1]).toHaveTextContent('Από Χειρουργείο');
     expect(steps[2]).toHaveClass('is-empty');
@@ -268,7 +268,9 @@ describe('TraceFlow', () => {
         .getAllByRole('listitem')
         .filter(li => li.classList.contains('trace-flow-step'));
     expect(stepsOf(opened)[0]).toHaveTextContent('Χρήσεις 8/10 - Υπόλοιπο 2');
-    expect(stepsOf(opened)[0]).toHaveTextContent('Ασθενής: PT-5');
+    expect(stepsOf(opened)[0]).toHaveTextContent('Μετά από χρήση σε: PT-5');
+    // The round going on: not used since, said so.
+    expect(stepsOf(opened)[7]).toHaveTextContent('Δεν έχει χρησιμοποιηθεί ακόμη');
     const patient = stepsOf(closed)[7];
     expect(patient).toHaveTextContent('PT-5');
     expect(patient).not.toHaveTextContent('Ασθενής: PT-5');

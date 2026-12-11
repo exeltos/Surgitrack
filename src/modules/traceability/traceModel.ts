@@ -121,11 +121,12 @@ export const cyclesOf = (
 export type Round = {key: string; cycle?: CycleEntry; moves: Movement[]; opener?: Movement};
 
 export const roundsOf = (moves: Movement[], cycles: CycleEntry[]): Round[] => {
-  type Event = {at: number; move?: Movement; cycle?: CycleEntry};
+  type Event = {at: number; move?: Movement; cycle?: CycleEntry; index?: number};
+  // The moves are kept newest first: two in the same minute are taken the other way round (the earlier first).
   const events: Event[] = [
-    ...moves.map(m => ({at: time(m.at), move: m})),
-    ...cycles.map(c => ({at: time(c.at), cycle: c})),
-  ].sort((a, b) => a.at - b.at);
+    ...moves.map((m, index): Event => ({at: time(m.at), move: m, index})),
+    ...cycles.map((c): Event => ({at: time(c.at), cycle: c})),
+  ].sort((a, b) => a.at - b.at || (a.move && b.move ? b.index! - a.index! : 0));
   const rounds: Round[] = [];
   let current: Round | undefined;
   const close = () => {

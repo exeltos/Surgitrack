@@ -4,6 +4,8 @@ import {tr} from '../../i18n';
 import {formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
 import {isNew} from '../../core/usageStatus';
 import {issueWithdrawn} from '../../core/issueOutcome';
+import {parseDisplayDate} from '../../core/displayDate';
+import {correctionKind} from '../../core/movementText';
 import {
   LOAD_STATUS,
   indicatorText,
@@ -117,6 +119,17 @@ export function buildReport(
     };
     const statusOf = (i: (typeof issues)[number]) =>
       i.status === 'OPEN' ? 'OPEN' : retired(i) ? 'RETIRED' : 'RESOLVED';
+    // One decision closes every open report of the item together («Αποσύρθηκε» once): the latest report carries it,
+    // the earlier ones say «Έκλεισε μαζί». The reports stay as they were written: only how they read changes.
+    const joint = new Set<string>();
+    const decided = new Set<string>();
+    const when = (i: (typeof issues)[number]) => parseDisplayDate(i.created)?.getTime() || 0;
+    for (const i of [...issues].sort((a, b) => when(b) - when(a))) {
+      if (i.status === 'OPEN' || !i.resolvedAt) continue;
+      const key = `${i.asset.split(' ')[0]}|${i.resolvedAt}|${statusOf(i)}`;
+      if (decided.has(key)) joint.add(i.id);
+      else decided.add(key);
+    }
     const rows = issues
       .filter(i => department === 'ALL' || i.department === department)
       .filter(i => issueType === 'ALL' || i.type === issueType)
@@ -125,12 +138,24 @@ export function buildReport(
         asset: i.asset,
         type: i.type,
         department: i.department,
-        status: statusOf(i) === 'OPEN' ? 'Ανοικτή' : statusOf(i) === 'RETIRED' ? 'Αποσύρθηκε' : 'Επιλυμένη',
+        status:
+          statusOf(i) === 'OPEN'
+            ? 'Ανοικτή'
+            : joint.has(i.id)
+              ? 'Έκλεισε μαζί'
+              : statusOf(i) === 'RETIRED'
+                ? 'Αποσύρθηκε'
+                : 'Επιλυμένη',
         created: i.created,
         reportedBy: i.reportedBy || '—',
         resolvedBy: i.status === 'OPEN' ? '—' : i.resolvedBy || (retired(i) && withdrawnBy(i)) || '—',
         note: i.note,
+        issueId: i.id,
       }));
+    // The reports of the same Set or instrument together, in the order each first appears (the newest first).
+    const byAsset = new Map<string, typeof rows>();
+    for (const row of rows) byAsset.set(row.asset, [...(byAsset.get(row.asset) || []), row]);
+    rows.splice(0, rows.length, ...[...byAsset.values()].flat());
     return {
       columns: [
         {key: 'asset', label: tr('Σετ / Εργαλείο')},
@@ -426,6 +451,40 @@ export function buildReport(
         {key: 'deliveredBy', label: tr('Παρέδωσε')},
         {key: 'receivedBy', label: tr('Παρέλαβε')},
         {key: 'signature', label: tr('Υπογραφή άλλου μέρους')},
+      ],
+      rows: rows as Row[],
+    };
+  }
+  if (active === 'corrections') {
+    // Every movement undone and every item put back by hand, the newest first: what, from where to where, who, why.
+    const rows = (input.movements || [])
+      .filter(m => correctionKind(m))
+      .filter(m => department === 'ALL' || m.from === department || m.to === department)
+      .filter(m => assetKind === 'ALL' || m.assetKind === assetKind)
+      .sort((a, b) => sortableTime(b.at) - sortableTime(a.at))
+      .map(m => {
+        const [barcode, ...name] = m.asset.split(' · ');
+        return {
+          at: m.at,
+          type: correctionKind(m) === 'UNDO' ? 'Αναίρεση' : 'Επιστροφή',
+          barcode,
+          name: name.join(' · '),
+          action: m.status.replace(/^Αναίρεση:\s*/, ''),
+          route: `${m.from || '—'} → ${m.to || '—'}`,
+          by: m.by || '—',
+          note: m.note || '—',
+        };
+      });
+    return {
+      columns: [
+        {key: 'at', label: tr('Ημερομηνία')},
+        {key: 'type', label: tr('Είδος')},
+        {key: 'barcode', label: 'Barcode'},
+        {key: 'name', label: tr('Ονομασία')},
+        {key: 'action', label: tr('Τι αναιρέθηκε')},
+        {key: 'route', label: tr('Από → Σε')},
+        {key: 'by', label: tr('Ποιος')},
+        {key: 'note', label: tr('Αιτιολογία')},
       ],
       rows: rows as Row[],
     };

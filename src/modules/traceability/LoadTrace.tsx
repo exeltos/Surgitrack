@@ -53,15 +53,18 @@ export default function LoadTrace({
   const [cycle, setCycle] = useState('');
   const recent = [...loads].sort((a, b) => time(b.completedAt || b.createdAt) - time(a.completedAt || a.createdAt));
   const number = normalizeCycleNumber(cycle.replace(/^\s*#/, ''));
+  // A load's own id as the moves write it («Φορτίο L-DEMO-1584 · …»): a part of it finds the load too.
+  const idPart = cycle.trim().toLowerCase();
   const shown = recent.filter(
     l =>
       (!sterilizer || l.equipment === sterilizer) &&
       (!number ||
+        (idPart.length >= 3 && l.id.toLowerCase().includes(idPart)) ||
         // The number only (the sterilizer gives the letter); a full number (Α4, a device's 2026-0932) also matches.
         shortCycleNumber(l.cycleNumber) === number ||
         foldCycleNumber(l.cycleNumber) === foldCycleNumber(number) ||
         // A device's number with letters (P-2026-0214), typed with its digits only.
-        (!!digitsOf(number) && digitsOf(l.cycleNumber) === digitsOf(number))),
+        (/^[\d\-/]+$/.test(number) && digitsOf(l.cycleNumber) === digitsOf(number))),
   );
   const filtered = !!sterilizer || !!number;
   // Enter opens the one load found; with more (a cycle number comes back every day), the list shows them.
@@ -98,11 +101,11 @@ export default function LoadTrace({
             <Search size={17} />
             <input
               value={cycle}
-              inputMode="numeric"
-              placeholder={tr('Αριθμός κύκλου')}
+              placeholder={tr('Αριθμός κύκλου ή φορτίου')}
               aria-label={tr('Κύκλος')}
-              // The number only: the sterilizer chosen gives the letter.
-              onChange={e => setCycle(e.target.value.replace(/[^\d\-/]/g, ''))}
+              // The number alone (the sterilizer gives the letter), the full one («Α1», «2026-0928») or the load's
+              // id as the moves write it («L-DEMO-1584»).
+              onChange={e => setCycle(e.target.value)}
             />
           </div>
           <button className="asset-filter-toggle" type="submit">
@@ -124,7 +127,7 @@ export default function LoadTrace({
                   >
                     {/* The cycle number first: it is what is looked for, and a long sterilizer name is what gets cut. */}
                     <b>
-                      #{shortCycleNumber(l.cycleNumber)} · {trData(l.equipment)}
+                      {normalizeCycleNumber(l.cycleNumber)} · {trData(l.equipment)}
                     </b>
                     <i className={`trace-tone ${LOAD_STATUS[l.status].tone}`}>{tr(LOAD_STATUS[l.status].label)}</i>
                     <span>
@@ -246,7 +249,7 @@ function LoadView({
         <div>
           <small>{tr('ΦΟΡΤΙΟ')}</small>
           <h2>
-            {trData(load.equipment)} · {tr('κύκλος {0}', `#${shortCycleNumber(load.cycleNumber)}`)}
+            {trData(load.equipment)} · {tr('κύκλος {0}', normalizeCycleNumber(load.cycleNumber))}
           </h2>
         </div>
         {canRecall && (
@@ -341,7 +344,7 @@ function LoadView({
                       {next ? (
                         <>
                           <button type="button" className="trace-link" onClick={() => onLoad(next.id)}>
-                            {trData(next.equipment)} · #{shortCycleNumber(next.cycleNumber)}
+                            {trData(next.equipment)} · {normalizeCycleNumber(next.cycleNumber)}
                           </button>
                           <small>
                             {next.createdAt} · {tr(LOAD_STATUS[next.status].label)}

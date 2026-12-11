@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {buildReport, type ReportFilters, type ReportInput} from '../buildReport';
 import type {Issue, Movement} from '../../../types/domain';
+import {reportSummary} from '../reportSummary';
 
 const filters = (issueStatus = 'ALL'): ReportFilters => ({
   group: 'ALL' as ReportFilters['group'],
@@ -66,5 +67,22 @@ describe('the damage & loss report', () => {
     ] as unknown as Movement[];
     const [row] = buildReport('issues', input([old], moves), filters()).rows;
     expect([row.status, row.resolvedBy]).toEqual(['Αποσύρθηκε', 'ΠΑΠΑΧΑΡΑΛΑΜΠΟΥ ΠΑΝΑΓΙΩΤΑ']);
+  });
+
+  it('shows one decision once: the earlier reports it closed say «Έκλεισε μαζί», and the count is of instruments', () => {
+    const closed = {outcome: 'RETIRED' as const, resolvedAt: '08/12/2026 08:56', note: 'x · Επίλυση: Αποσύρθηκε (…)'};
+    const issues = [
+      issue({id: 'a', created: '08/12/2026 08:54', ...closed}),
+      issue({id: 'b', created: '08/12/2026 08:55', ...closed}),
+      issue({id: 'c', created: '08/12/2026 08:51', resolvedAt: '08/12/2026 08:52', note: 'x · Επίλυση: Ελέγχθηκε'}),
+    ];
+    const {rows} = buildReport('issues', input(issues), filters());
+    expect(Object.fromEntries(rows.map(r => [r.issueId, r.status]))).toEqual({
+      a: 'Έκλεισε μαζί',
+      b: 'Αποσύρθηκε',
+      c: 'Επιλυμένη',
+    });
+    const chips = Object.fromEntries(reportSummary('issues', rows, 3).map(c => [c.label, c.value]));
+    expect(chips).toMatchObject({Σύνολο: 3, Αποσύρθηκαν: 1, Επιλυμένες: 1});
   });
 });

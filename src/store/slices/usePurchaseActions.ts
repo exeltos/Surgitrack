@@ -94,7 +94,7 @@ export function usePurchaseActions(
       if (out.setId === p.setId) {
         openIssue(
           out,
-          'Βλάβη / Service',
+          'Service',
           target.department,
           `Αντικαταστάθηκε από ${into.barcode} και μεταφέρθηκε στα χαλασμένα / Service.`,
         );

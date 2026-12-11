@@ -5,15 +5,16 @@ import AppButton from '../ui/AppButton';
 import {useSurgi} from '../../store/SurgiStore';
 import {tr, trData} from '../../i18n';
 import type {Issue, SetAsset, Tool} from '../../types/domain';
-import {canRetireNow} from '../../core/replacements';
+import {canRetireNow, isMovable} from '../../core/replacements';
 
-type Outcome = 'IN_USE' | 'RETIRE';
+type Outcome = 'IN_USE' | 'SERVICE' | 'RETIRE';
 
 /**
  * Closing a report means a decision: the instrument was checked and stays in use, or it is taken out of use
  * (retired, out of its Set). A Set (a device kept as a Set too) is checked and stays in use, or is taken out of use:
- * it goes to the recycle bin, from where it can come back, and its instruments to the Stock. Nothing is taken out
- * while it is in washing, a sterilizer or on its way.
+ * it goes to the recycle bin, from where it can come back, and its instruments to the Stock. The Sterilization
+ * supervisor may instead send it for Service (the report closes with that decision, a Service record opens).
+ * Nothing is taken out or sent while it is in washing, a sterilizer or on its way.
  */
 export default function ResolveIssueDialog({
   issue,
@@ -31,7 +32,7 @@ export default function ResolveIssueDialog({
   also?: Issue[];
   onClose: () => void;
 }) {
-  const {resolveIssues, retireForWear, deleteSet, can, tools} = useSurgi();
+  const {resolveIssues, retireForWear, deleteSet, moveTool, sendSetToService, undoable, can, tools, sets} = useSurgi();
   // Taking a Set out of use is for who may remove Sets (the Sterilization supervisor, the administrator).
   const setAllowed = !!set && can('asset.delete');
   // A lost Set stays as it is until it is found: withdrawing it would put its missing instruments in the Stock.
@@ -39,9 +40,29 @@ export default function ResolveIssueDialog({
   const retirable = tool ? canRetireNow(tool) : !!set && setAllowed && !setLost && canRetireNow(set);
   const members = set ? tools.filter(t => t.setId === set.id && t.state !== 'RETIRED').length : 0;
   const ids = [issue.id, ...also.map(other => other.id)];
+  // Service is the supervisor's decision (as in «Διαχείριση»): an item in a department or in Stock, not one that
+  // follows its Set (the Set is lost or in Service).
+  const parentSet = tool?.setId ? sets.find(s => s.id === tool.setId) : undefined;
+  const serviceAllowed = can('asset.composition.manage');
+  const serviceable =
+    serviceAllowed &&
+    (tool
+      ? isMovable(tool) && !(parentSet && (parentSet.state === 'LOST' || parentSet.state === 'SERVICE'))
+      : !!set && isMovable(set));
   const [outcome, setOutcome] = useState<Outcome>('IN_USE');
   const [note, setNote] = useState('');
   const confirm = () => {
+    if (outcome === 'SERVICE' && serviceable) {
+      const why = note.trim();
+      undoable(`${(tool || set)!.barcode} · ${tr('Αποστολή σε Service')}`, () => {
+        // The report closes with the decision; sending opens the Service record of its own.
+        resolveIssues(ids, ['Στάλθηκε σε Service', why].filter(Boolean).join(' · '));
+        if (tool) moveTool(tool.id, 'SERVICE', undefined, why);
+        else sendSetToService(set!.id, why);
+      });
+      onClose();
+      return;
+    }
     if (outcome === 'RETIRE' && tool && retirable) retireForWear(tool.id, note.trim());
     else if (outcome === 'RETIRE' && set && retirable) {
       // Closed as withdrawn («Αποσύρθηκε»), then the Set leaves use for the recycle bin.
@@ -93,6 +114,30 @@ export default function ResolveIssueDialog({
                 </small>
               </span>
             </label>
+            {serviceAllowed && (
+              <label className={serviceable ? '' : 'disabled'}>
+                <input
+                  type="radio"
+                  name="outcome"
+                  checked={outcome === 'SERVICE'}
+                  disabled={!serviceable}
+                  onChange={() => setOutcome('SERVICE')}
+                />
+                <span>
+                  <b>{tr('Αποστολή σε Service')}</b>
+                  <small>
+                    {serviceable
+                      ? set
+                        ? tr('Όλο το Σετ βγαίνει από την κυκλοφορία για επισκευή ή έλεγχο.')
+                        : tr(
+                            'Φεύγει{0} για επισκευή ή έλεγχο· φαίνεται στις Αντικαταστάσεις.',
+                            tool!.setId ? tr(' από το Σετ του') : '',
+                          )
+                      : tr('Όχι όσο είναι σε πλύσιμο, συσκευασία, κλίβανο, αναμονή αποδέσμευσης ή καθ’ οδόν.')}
+                  </small>
+                </span>
+              </label>
+            )}
             <label className={retirable ? '' : 'disabled'}>
               <input
                 type="radio"
@@ -130,12 +175,20 @@ export default function ResolveIssueDialog({
           </fieldset>
         )}
         <label className="confirm-dialog-type">
-          {outcome === 'RETIRE' ? tr('Τι βρέθηκε στον έλεγχο') : tr('Πώς επιλύθηκε (προαιρετικό)')}
+          {outcome === 'RETIRE'
+            ? tr('Τι βρέθηκε στον έλεγχο')
+            : outcome === 'SERVICE'
+              ? tr('Τι χρειάζεται (προαιρετικό)')
+              : tr('Πώς επιλύθηκε (προαιρετικό)')}
           <textarea
             rows={2}
             value={note}
             placeholder={
-              outcome === 'RETIRE' ? tr('π.χ. Δεν κόβει, φθαρμένη μόνωση') : tr('π.χ. Ακονίστηκε, κόβει κανονικά')
+              outcome === 'RETIRE'
+                ? tr('π.χ. Δεν κόβει, φθαρμένη μόνωση')
+                : outcome === 'SERVICE'
+                  ? tr('π.χ. Χαλαρή άρθρωση, χρειάζεται ρύθμιση')
+                  : tr('π.χ. Ακονίστηκε, κόβει κανονικά')
             }
             onChange={e => setNote(e.target.value)}
           />
@@ -143,7 +196,7 @@ export default function ResolveIssueDialog({
         <footer>
           <AppButton onClick={onClose}>{tr('Ακύρωση')}</AppButton>
           <AppButton variant={outcome === 'RETIRE' ? 'danger' : 'primary'} onClick={confirm}>
-            {outcome === 'RETIRE' ? tr('Απόσυρση') : tr('Επίλυση')}
+            {outcome === 'RETIRE' ? tr('Απόσυρση') : outcome === 'SERVICE' ? tr('Αποστολή σε Service') : tr('Επίλυση')}
           </AppButton>
         </footer>
       </div>

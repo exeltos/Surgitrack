@@ -73,6 +73,54 @@ describe('instrument lives', () => {
     expect(after.state).toBe('PENDING_STERILIZATION');
   });
 
+  it('sends an item back unused (opened by mistake, or expired): no patient, no use, and the reason in the history', () => {
+    sessionStorage.setItem('surgitrack-demo-role', 'ADMIN');
+    const {result} = renderHook(() => useSurgi(), {wrapper});
+    const tool = result.current.tools.find(
+      t => t.maxUses && t.mode !== 'SET_MEMBER' && t.uses < t.maxUses && t.state === 'IN_DEPARTMENT',
+    )!;
+    const set = result.current.sets.find(
+      s => s.state === 'IN_DEPARTMENT' && result.current.tools.some(t => t.setId === s.id && t.maxUses),
+    )!;
+    const members = result.current.tools.filter(t => t.setId === set.id).map(t => [t.id, t.uses] as const);
+    let sent = [false, false];
+    act(() => {
+      sent = [
+        result.current.sendToSterilization(
+          'TOOL',
+          tool.id,
+          'PT-9',
+          undefined,
+          [],
+          {},
+          false,
+          'Επαναποστείρωση λόγω λήξης',
+        ),
+        result.current.sendToSterilization(
+          'SET',
+          set.id,
+          undefined,
+          undefined,
+          [],
+          {},
+          false,
+          'Ανοίχθηκε, δεν χρησιμοποιήθηκε',
+        ),
+      ];
+    });
+    expect(sent).toEqual([true, true]);
+    const after = result.current.tools.find(t => t.id === tool.id)!;
+    expect(after.uses).toBe(tool.uses);
+    expect(after.state).toBe('PENDING_STERILIZATION');
+    for (const [id, uses] of members) expect(result.current.tools.find(t => t.id === id)!.uses).toBe(uses);
+    expect(result.current.sets.find(s => s.id === set.id)!.uses || 0).toBe(set.uses || 0);
+    const [setSend, toolSend] = result.current.movements;
+    expect(toolSend.status).toContain('Επαναποστείρωση λόγω λήξης · χωρίς χρήση');
+    expect(toolSend.patientCode).toBeUndefined();
+    expect(setSend.status).toContain('Ανοίχθηκε, δεν χρησιμοποιήθηκε · χωρίς χρήση');
+    expect(setSend.status).not.toMatch(/−\d+ χρήση/);
+  });
+
   it('takes as many uses as clips from an instrument used several times in one operation, one from any other', () => {
     sessionStorage.setItem('surgitrack-demo-role', 'ADMIN');
     const {result} = renderHook(() => useSurgi(), {wrapper});

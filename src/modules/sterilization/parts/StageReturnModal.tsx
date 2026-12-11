@@ -57,6 +57,18 @@ export default function StageReturnModal({
             {tr('Όλο το φορτίο γυρίζει «Στον κλίβανο», σαν να μην πατήθηκε «Τέλος κύκλου».')}
           </p>
         )}
+        {stage === 'DEPARTMENT' && !!info?.refund?.length && (
+          <p className="stage-return-last stage-return-refund">
+            {tr('Επιστρέφονται οι χρήσεις της αποστολής:')}{' '}
+            {info.refund
+              .map(r =>
+                r.limit
+                  ? `${r.barcode} ${r.before}/${r.limit} → ${r.after}/${r.limit}`
+                  : `${r.barcode} ${r.before} → ${r.after}`,
+              )
+              .join(' · ')}
+          </p>
+        )}
         {last && (
           <p className="stage-return-last">
             {tr('Τελευταία κίνηση: «{0}» της {1} ({2}).', movementText(last.status), last.at, trData(last.by))}

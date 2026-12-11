@@ -135,7 +135,7 @@ export function useSterilizationState() {
   const [receiptProblemToolIds, setReceiptProblemToolIds] = useState<Set<string>>(new Set());
   const [, setReceiptSetChecks] = useState({containerOk: false, compositionOk: false, visualOk: false});
   const [issueTarget, setIssueTarget] = useState<{kind: Kind; id: string} | null>(null);
-  const [issueType, setIssueType] = useState('Βλάβη / μη λειτουργικό');
+  const [issueType, setIssueType] = useState('Βλάβη');
   const [issueNote, setIssueNote] = useState('');
   const [issueSource, setIssueSource] = useState('Αποστείρωση · κατά την παραλαβή');
   const [issuePhotos, setIssuePhotos] = useState<AssetPhoto[]>([]);

@@ -1,4 +1,5 @@
 import {nameKey} from './nameCheck';
+import {issueType} from './issueTypes';
 import type {Issue, Movement, PurchaseOrder, PurchaseOrderLine, SetAsset, Tool} from '../types/domain';
 
 /** Why an instrument is out of circulation (or about to be) and may need replacing. */
@@ -11,7 +12,7 @@ export const REASON_LABEL: Record<ReplacementReason, string> = {
 };
 
 /** Issue types that mean the instrument itself is damaged. */
-const DAMAGE_TYPES = new Set(['Βλάβη', 'Φθορά', 'Βλάβη / Service', 'Service']);
+const DAMAGE_TYPES = new Set(['Βλάβη', 'Φθορά', 'Service']);
 
 export type ReplacementItem = {
   tool: Tool;
@@ -105,7 +106,7 @@ export function replacementItems(data: {
   const items: ReplacementItem[] = [];
   for (const tool of [...tools, ...retiredTools]) {
     const own = openByBarcode.get(tool.barcode) || [];
-    const damage = own.filter(i => DAMAGE_TYPES.has(i.type));
+    const damage = own.filter(i => DAMAGE_TYPES.has(issueType(i.type)));
     const reason: ReplacementReason | undefined =
       tool.state === 'RETIRED'
         ? 'RETIRED'
@@ -127,7 +128,7 @@ export function replacementItems(data: {
     items.push({
       tool,
       reason,
-      issueTypes: [...new Set((damage.length ? damage : own).map(i => i.type))],
+      issueTypes: [...new Set((damage.length ? damage : own).map(i => issueType(i.type)))],
       issueNote: (damage[0] || own[0])?.note,
       since: reason === 'RETIRED' ? tool.retiredAt : (damage[0] || own[0])?.created,
       set,

@@ -993,6 +993,38 @@
   padding: 0 11px;
   outline: 0;
 }
+.department-opened-unused {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin-top: -7px;
+  padding: 8px 11px;
+  border: 1px dashed var(--c-gray-90);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.department-opened-unused input {
+  margin-top: 2px;
+}
+.department-opened-unused span {
+  display: grid;
+  gap: 2px;
+}
+.department-opened-unused strong {
+  font-size: 12px;
+}
+.department-opened-unused small {
+  font-size: 11px;
+  color: var(--st-muted);
+}
+.department-opened-unused.on {
+  border-style: solid;
+  border-color: var(--c-amber-80);
+  background: var(--c-amber-95-2);
+}
+.department-patient-code input:disabled {
+  background: var(--c-gray-95);
+}
 .department-signature-card {
   display: flex;
   gap: 10px;

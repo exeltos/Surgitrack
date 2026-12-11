@@ -4,7 +4,7 @@ import {act, fireEvent, render, screen} from '@testing-library/react';
 import {beforeEach, describe, expect, it} from 'vitest';
 import {LibraryStoreProvider} from '../../../core/LibraryStore';
 import {SurgiProvider, useSurgi} from '../../../store/SurgiStore';
-import {canRetireNow} from '../../../core/replacements';
+import {canRetireNow, isMovable} from '../../../core/replacements';
 import ResolveIssueDialog from '../ResolveIssueDialog';
 
 let store: ReturnType<typeof useSurgi>;
@@ -37,13 +37,47 @@ describe('resolving a Set report', () => {
     const issue = store.issues.find(i => i.asset.startsWith(`${set.barcode} `) && i.status === 'OPEN')!;
     const members = store.tools.filter(t => t.setId === set.id).map(t => t.id);
     expect(screen.getByText('Το Σετ συνεχίζει να χρησιμοποιείται.')).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('radio')[1]);
+    fireEvent.click(screen.getByRole('radio', {name: /^Απόσυρση/}));
     fireEvent.click(screen.getByRole('button', {name: 'Απόσυρση'}));
     expect(store.sets.some(s => s.id === set.id)).toBe(false);
     expect(store.tools.filter(t => members.includes(t.id)).every(t => t.mode === 'STOCK' && !t.setId)).toBe(true);
     const closed = store.issues.find(i => i.id === issue.id)!;
     expect(closed.status).toBe('RESOLVED');
     expect(closed.note).toContain('Επίλυση: Αποσύρθηκε (Σετ)');
+  });
+});
+
+function ServiceHarness() {
+  store = useSurgi();
+  const set = store.sets.find(s => isMovable(s) && store.issues.some(i => i.asset.startsWith(`${s.barcode} `)));
+  const issue = set && store.issues.find(i => i.asset.startsWith(`${set.barcode} `) && i.status === 'OPEN');
+  return set && issue ? <ResolveIssueDialog issue={issue} set={set} onClose={() => undefined} /> : null;
+}
+
+describe('sending for Service when assessing a report', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    localStorage.clear();
+    sessionStorage.setItem('surgitrack-demo-role', 'ADMIN');
+  });
+
+  it('closes the report with that decision and sends the Set for Service', () => {
+    const {rerender} = render(<ServiceHarness />, {wrapper});
+    const set = store.sets.find(s => isMovable(s) && store.tools.some(t => t.setId === s.id))!;
+    act(() => store.reportSetIssue(set.id, [], 'Βλάβη', 'Δεν κλειδώνει', []));
+    rerender(<ServiceHarness />);
+    const shown = store.sets.find(s => isMovable(s) && store.issues.some(i => i.asset.startsWith(`${s.barcode} `)))!;
+    const issue = store.issues.find(i => i.asset.startsWith(`${shown.barcode} `) && i.status === 'OPEN')!;
+    fireEvent.click(screen.getByRole('radio', {name: /^Αποστολή σε Service/}));
+    fireEvent.click(screen.getByRole('button', {name: 'Αποστολή σε Service'}));
+    expect(store.sets.find(s => s.id === shown.id)!.state).toBe('SERVICE');
+    const closed = store.issues.find(i => i.id === issue.id)!;
+    expect(closed.status).toBe('RESOLVED');
+    expect(closed.note).toContain('Στάλθηκε σε Service');
+    // Sending opens the Service record of its own, as from «Διαχείριση».
+    expect(
+      store.issues.some(i => i.asset.startsWith(`${shown.barcode} `) && i.status === 'OPEN' && i.type === 'Service'),
+    ).toBe(true);
   });
 });
 

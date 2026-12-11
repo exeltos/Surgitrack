@@ -5,6 +5,7 @@ import {LibraryStoreProvider} from '../../core/LibraryStore';
 import {SurgiProvider, useSurgi} from '../SurgiStore';
 import {defaultSterilizationWorkflow} from '../../core/workflow';
 import {returnTargets} from '../../core/stageReturn';
+import {undoneIds} from '../../core/movementUndo';
 
 const wrapper = ({children}: {children: ReactNode}) => (
   <LibraryStoreProvider>
@@ -223,5 +224,42 @@ describe('returning an item to an earlier stage', () => {
     sessionStorage.setItem('surgitrack-demo-role', 'DEPARTMENT');
     const f = setup();
     expect(f.s().stageReturnInfo('TOOL', f.asset.id)).toBeUndefined();
+  });
+
+  it('gives back the uses its send counted when it goes back to the department, and takes them again if undone', () => {
+    const {result} = renderHook(() => useSurgi(), {wrapper});
+    const s = () => result.current;
+    const asset = s().tools.find(t => t.mode === 'STANDALONE' && t.state === 'IN_DEPARTMENT' && t.maxUses)!;
+    const uses = () => s().tools.find(t => t.id === asset.id)!.uses;
+    const start = asset.uses;
+    act(() => {
+      s().sendToSterilization('TOOL', asset.id, 'PT-1');
+    });
+    expect(uses()).toBe(start + 1);
+    act(() => {
+      s().receiveAtSterilization('TOOL', asset.id, {
+        deliveredByUserId: 'u',
+        deliveredByName: 'Τ',
+        deliveredByDepartment: 'Τμήμα',
+      });
+    });
+    const info = s().stageReturnInfo('TOOL', asset.id)!;
+    expect(info.refund?.map(r => [r.barcode, r.before, r.after])).toEqual([[asset.barcode, start + 1, start]]);
+    act(() => {
+      s().returnToStage('TOOL', asset.id, 'DEPARTMENT', 'Δεν χρησιμοποιήθηκε');
+    });
+    expect(uses()).toBe(start);
+    expect(s().movements[0]).toMatchObject({
+      status: expect.stringMatching(/^Διόρθωση χρήσεων · .*Επιστροφή στο τμήμα$/),
+    });
+    expect(s().movements[1]).toMatchObject({status: 'Επιστροφή στο τμήμα', note: 'Δεν χρησιμοποιήθηκε'});
+    // The send it gave up no longer holds (its patient included).
+    const sent = s().movements.find(m => m.patientCode === 'PT-1')!;
+    expect(undoneIds(s().movements).has(sent.id)).toBe(true);
+    // Undone: the return and the uses it gave back.
+    act(() => {
+      s().undoMovement('TOOL', asset.id, 'τελικά χρησιμοποιήθηκε');
+    });
+    expect(uses()).toBe(start + 1);
   });
 });
