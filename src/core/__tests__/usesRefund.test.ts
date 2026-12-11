@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {roundUsesRefund} from '../usesRefund';
+import {undoneIds} from '../movementUndo';
 import type {Movement, Tool} from '../../types/domain';
 
 const tool = {
@@ -48,5 +49,27 @@ describe('the uses a return to the department gives back', () => {
     expect(none([later('Επιστροφή στο τμήμα'), send()])).toEqual([]);
     expect(none([later('Αναίρεση: αποστολή'), {...later('x'), undoes: 's'} as Movement, send()])).toEqual([]);
     expect(none([send({undo: {...send().undo!, usesCounted: false}})])).toEqual([]);
+  });
+});
+
+describe('a round given up by a return to the department', () => {
+  it('no longer holds: its send (and its patient) and what followed are undone, a delivered round stays', () => {
+    const delivered = [
+      later('Παράδοση / παραλαβή ολοκληρώθηκε', '10/12/2026 10:38'),
+      send({id: 'old', at: '10/12/2026 07:15'}),
+    ];
+    const round = [
+      later('Επιστροφή στο τμήμα', '11/12/2026 08:00'),
+      later('Φορτίο πλυντηρίου L1 · Πλυντήριο 1', '11/12/2026 07:28'),
+      later('Φυσική παραλαβή · χωρίς εμφανή απόκλιση', '11/12/2026 07:12'),
+      send({patientCode: '10717023'}),
+    ];
+    const undone = undoneIds([...round, ...delivered]);
+    expect([...undone].sort()).toEqual(
+      ['Φορτίο πλυντηρίου L1 · Πλυντήριο 1', 'Φυσική παραλαβή · χωρίς εμφανή απόκλιση', 's'].sort(),
+    );
+    // The return undone: the round holds again.
+    const back = {...later('x', '11/12/2026 09:00'), id: 'u', undoes: 'Επιστροφή στο τμήμα'} as Movement;
+    expect(undoneIds([back, ...round]).has('s')).toBe(false);
   });
 });

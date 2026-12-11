@@ -5,6 +5,7 @@ import {LibraryStoreProvider} from '../../core/LibraryStore';
 import {SurgiProvider, useSurgi} from '../SurgiStore';
 import {defaultSterilizationWorkflow} from '../../core/workflow';
 import {returnTargets} from '../../core/stageReturn';
+import {undoneIds} from '../../core/movementUndo';
 
 const wrapper = ({children}: {children: ReactNode}) => (
   <LibraryStoreProvider>
@@ -252,6 +253,9 @@ describe('returning an item to an earlier stage', () => {
       status: expect.stringMatching(/^Διόρθωση χρήσεων · .*Επιστροφή στο τμήμα$/),
     });
     expect(s().movements[1]).toMatchObject({status: 'Επιστροφή στο τμήμα', note: 'Δεν χρησιμοποιήθηκε'});
+    // The send it gave up no longer holds (its patient included).
+    const sent = s().movements.find(m => m.patientCode === 'PT-1')!;
+    expect(undoneIds(s().movements).has(sent.id)).toBe(true);
     // Undone: the return and the uses it gave back.
     act(() => {
       s().undoMovement('TOOL', asset.id, 'τελικά χρησιμοποιήθηκε');
