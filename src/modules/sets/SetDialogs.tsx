@@ -76,18 +76,12 @@ export function SetDeleteDialog({
 export function SetReportModal({
   set,
   members,
-  canManage,
-  canOpenManage,
   onClose,
-  onManage,
   onSubmit,
 }: {
   set: SetAsset;
   members: Tool[];
-  canManage: boolean;
-  canOpenManage: boolean;
   onClose: () => void;
-  onManage: () => void;
   onSubmit: (toolIds: string[], type: string, note: string, photos: AssetPhoto[]) => void;
 }) {
   const [target, setTarget] = useState<'SET' | 'TOOLS'>('SET');
@@ -116,13 +110,7 @@ export function SetReportModal({
             </button>
           </div>
           <div className="form-grid">
-            <ReportTypeField
-              kind="SET"
-              value={type}
-              onChange={setType}
-              canManage={canManage}
-              onManage={canOpenManage ? onManage : undefined}
-            />
+            <ReportTypeField kind="SET" value={type} onChange={setType} />
             <label className="span-2">
               {tr('Παρατήρηση')}
               <textarea

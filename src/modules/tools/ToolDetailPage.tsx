@@ -52,7 +52,6 @@ export default function ToolDetailPage() {
     retiredTools,
     issues,
     reportIssue,
-    markLost,
     addAssetPhotos,
     removeAssetPhoto,
     updateTool,
@@ -162,9 +161,7 @@ export default function ToolDetailPage() {
                         key: 'report',
                         icon: <Flag size={16} />,
                         label: tr('Αναφορά προβλήματος'),
-                        hint: can('asset.composition.manage')
-                          ? tr('Βλάβη, φθορά ή άλλο πρόβλημα')
-                          : tr('Βλάβη, φθορά, απώλεια ή άλλο πρόβλημα'),
+                        hint: tr('Βλάβη, φθορά, απώλεια ή άλλο πρόβλημα'),
                         onSelect: () => setReportOpen(true),
                       },
                     ]
@@ -175,7 +172,7 @@ export default function ToolDetailPage() {
                         key: 'moves',
                         icon: <ArrowRightLeft size={16} />,
                         label: tr('Διαχείριση'),
-                        hint: tr('Τμήμα, Σετ, Απόθεμα, Service, απώλεια'),
+                        hint: tr('Μετακίνηση, Service, δήλωση απώλειας'),
                         disabled: workflowLocked,
                         title: workflowLocked
                           ? tr('Η διαχείριση είναι κλειδωμένη όσο βρίσκεται σε ενεργή διαδικασία αποστείρωσης.')
@@ -493,33 +490,10 @@ export default function ToolDetailPage() {
       {can('issue.create') && reportOpen && (
         <ToolReportModal
           tool={tool}
-          canManage={can('asset.composition.manage')}
-          onManage={
-            workflowLocked
-              ? undefined
-              : () => {
-                  setReportOpen(false);
-                  setManageOpen(true);
-                }
-          }
           onClose={() => setReportOpen(false)}
+          // A report is written the same way for everyone; a loss is declared by the supervisor when assessing it
+          // or from «Διαχείριση».
           onSubmit={(type, note, photos) => {
-            if (type === 'Απώλεια' && can('asset.composition.manage')) {
-              ask({
-                title: tr('Δήλωση απώλειας;'),
-                message: tr(
-                  'Το {0} δηλώνεται ως χαμένο και αφαιρείται από το Σετ του. Μπορείτε να το επαναφέρετε αν βρεθεί.',
-                  tool.barcode,
-                ),
-                confirmLabel: tr('Δήλωση απώλειας'),
-                danger: true,
-                onConfirm: () => {
-                  markLost('TOOL', tool.id, note.trim());
-                  setReportOpen(false);
-                },
-              });
-              return;
-            }
             reportIssue(tool.id, type, note, 'Καρτέλα Εργαλείου', photos);
             setReportOpen(false);
           }}

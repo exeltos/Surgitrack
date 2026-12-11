@@ -45,12 +45,8 @@ export const en: Record<string, string> = {
   'Προβολή τμήματος': 'Department view',
   'Πίσω στην Επισκόπηση': 'Back to Overview',
   'Δεδομένα συσκευής': 'Device data',
-  'Βλάβη, φθορά ή άλλο πρόβλημα': 'Damage, wear or another problem',
   'Βλάβη, φθορά, απώλεια ή άλλο πρόβλημα': 'Damage, wear, loss or another problem',
-  'Βλάβη, φθορά, έλλειψη ή άλλο πρόβλημα': 'Damage, wear, shortage or another problem',
   'Βλάβη, φθορά, έλλειψη, απώλεια ή άλλο πρόβλημα': 'Damage, wear, shortage, loss or another problem',
-  'Η αποστολή σε Service αλλάζει την κατάσταση: δηλώνεται από τη':
-    'Sending to Service changes the state: declare it from',
   'Παρατηρητής (μόνο προβολή)': 'Viewer (read only)',
   'Υπάρχει νέα έκδοση της εφαρμογής': 'A new version of the app is available',
   'Η σελίδα δεν μπόρεσε να ανοίξει': 'The page could not open',
@@ -142,6 +138,13 @@ export const en: Record<string, string> = {
   'Άνοιγμα καρτέλας': 'Open card',
   'Άνοιγμα στον Κάδο': 'Open in the recycle bin',
   'Αλλαγή τύπου': 'Change type',
+  ' από το Σετ του': ' from its Set',
+  'Μετακίνηση, Service, δήλωση απώλειας': 'Move, Service, declare lost',
+  'Τμήμα, Service, δήλωση απώλειας': 'Department, Service, declare lost',
+  'Φεύγει{0} για επισκευή ή έλεγχο· φαίνεται στις Αντικαταστάσεις.':
+    'It leaves{0} for repair or a check; it shows in Replacements.',
+  'Τι χρειάζεται (προαιρετικό)': 'What it needs (optional)',
+  'π.χ. Χαλαρή άρθρωση, χρειάζεται ρύθμιση': 'e.g. Loose joint, needs adjusting',
   '{0} αναφορές': '{0} reports',
   'Πριν: «{0}»': 'Before: “{0}”',
   'Ο τύπος άλλαξε σε «{0}».': 'The type changed to “{0}”.',
@@ -1629,8 +1632,6 @@ export const en: Record<string, string> = {
   Πλήρη: 'Complete',
   'Με έλλειψη': 'Missing items',
   '{0} φυσικές εγγραφές': '{0} physical records',
-  'Τμήμα, Σετ, Απόθεμα, Service, απώλεια': 'Department, Set, Stock, Service, loss',
-  'Τμήμα, Service, απώλεια, επιστροφή': 'Department, Service, loss, return',
   'Καταχώριση σε τμήμα': 'Assign to a department',
   'Αλλαγή τμήματος': 'Change department',
   'Το εργαλείο ανήκει πλέον στο τμήμα που επιλέγετε.': 'The instrument now belongs to the department you choose.',
@@ -1730,12 +1731,6 @@ export const en: Record<string, string> = {
   'Με κόκκινο: γραμμές με ελλείψεις. Με πορτοκαλί: εργαλεία με ανοιχτή εκκρεμότητα (βλάβη, φθορά κ.ά.).':
     'In red: lines with missing instruments. In orange: instruments with an open issue (damage, wear etc.).',
   'Νέα παραγγελία': 'New order',
-  'Δήλωση απώλειας;': 'Declare as lost?',
-  'Το {0} δηλώνεται ως χαμένο και αφαιρείται από το Σετ του. Μπορείτε να το επαναφέρετε αν βρεθεί.':
-    '{0} is declared lost and removed from its Set. You can restore it if it is found.',
-  'Τα {0} εργαλεία δηλώνονται ως χαμένα και αφαιρούνται από το Σετ.':
-    'The {0} instruments are declared lost and removed from the Set.',
-  'Το Σετ {0} δηλώνεται ως χαμένο.': 'Set {0} is declared lost.',
   Βρέθηκε: 'Found',
   'Φόρτωση κλιβάνου': 'Sterilizer load',
   'Προς φόρτωση στον κλίβανο': 'To load into the sterilizer',

@@ -241,29 +241,6 @@ html body .asset-workbench-sidebar .asset-marker-field dd > .color-marker-empty 
   justify-content: flex-end;
   gap: 8px;
 }
-
-/* Problem report: where Loss and Service are declared instead */
-.report-type-hint {
-  display: block;
-  margin-top: 6px;
-  color: var(--st-muted, var(--c-cyan-55));
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.45;
-}
-.report-type-hint button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--st-teal, var(--c-cyan-45));
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: underline;
-}
 html body .asset-workbench-fields dt {
   white-space: nowrap;
 }

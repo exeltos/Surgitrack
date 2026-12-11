@@ -9,15 +9,10 @@ import {tr} from '../../i18n';
 /** A problem with an instrument: its type, a note and photos. */
 export function ToolReportModal({
   tool,
-  canManage,
-  onManage,
   onClose,
   onSubmit,
 }: {
   tool: Tool;
-  canManage: boolean;
-  /** Opens the instrument's management instead (absent while it is in a sterilization process). */
-  onManage?: () => void;
   onClose: () => void;
   onSubmit: (type: string, note: string, photos: AssetPhoto[]) => void;
 }) {
@@ -37,13 +32,7 @@ export function ToolReportModal({
         </header>
         <div className="modal-body">
           <div className="form-grid">
-            <ReportTypeField
-              kind="TOOL"
-              value={reportType}
-              onChange={setReportType}
-              canManage={canManage}
-              onManage={onManage}
-            />
+            <ReportTypeField kind="TOOL" value={reportType} onChange={setReportType} />
             <label className="span-2">
               {tr('Παρατήρηση')}
               <textarea

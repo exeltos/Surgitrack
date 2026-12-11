@@ -58,7 +58,6 @@ export default function SetDetailPage() {
     duplicateSet,
     deleteSet,
     reportSetIssue,
-    markLost,
     addAssetPhotos,
     removeAssetPhoto,
     updateSet,
@@ -200,9 +199,7 @@ export default function SetDetailPage() {
                       key: 'report',
                       icon: <Flag size={16} />,
                       label: tr('Αναφορά προβλήματος'),
-                      hint: can('asset.composition.manage')
-                        ? tr('Βλάβη, φθορά, έλλειψη ή άλλο πρόβλημα')
-                        : tr('Βλάβη, φθορά, έλλειψη, απώλεια ή άλλο πρόβλημα'),
+                      hint: tr('Βλάβη, φθορά, έλλειψη, απώλεια ή άλλο πρόβλημα'),
                       onSelect: () => setReportOpen(true),
                     },
                   ]
@@ -213,7 +210,7 @@ export default function SetDetailPage() {
                       key: 'moves',
                       icon: <ArrowRightLeft size={16} />,
                       label: tr('Διαχείριση'),
-                      hint: tr('Τμήμα, Service, απώλεια, επιστροφή'),
+                      hint: tr('Τμήμα, Service, δήλωση απώλειας'),
                       disabled: workflowLocked,
                       title: workflowLocked
                         ? tr('Η διαχείριση είναι κλειδωμένη όσο βρίσκεται σε ενεργή διαδικασία αποστείρωσης.')
@@ -526,30 +523,10 @@ export default function SetDetailPage() {
         <SetReportModal
           set={set}
           members={members}
-          canManage={can('asset.composition.manage')}
-          canOpenManage={!workflowLocked}
           onClose={() => setReportOpen(false)}
-          onManage={() => {
-            setReportOpen(false);
-            setManageOpen(true);
-          }}
+          // A report is written the same way for everyone; a loss is declared by the supervisor when assessing it
+          // or from «Διαχείριση».
           onSubmit={(toolIds, type, note, photos) => {
-            if (type === 'Απώλεια' && can('asset.composition.manage')) {
-              ask({
-                title: tr('Δήλωση απώλειας;'),
-                message: toolIds.length
-                  ? tr('Τα {0} εργαλεία δηλώνονται ως χαμένα και αφαιρούνται από το Σετ.', toolIds.length)
-                  : tr('Το Σετ {0} δηλώνεται ως χαμένο.', set.barcode),
-                confirmLabel: tr('Δήλωση απώλειας'),
-                danger: true,
-                onConfirm: () => {
-                  if (toolIds.length) toolIds.forEach(toolId => markLost('TOOL', toolId, note.trim()));
-                  else markLost('SET', set.id, note.trim());
-                  setReportOpen(false);
-                },
-              });
-              return;
-            }
             reportSetIssue(set.id, toolIds, type, note, photos);
             setReportOpen(false);
           }}
