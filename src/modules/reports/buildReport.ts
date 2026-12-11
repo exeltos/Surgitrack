@@ -5,6 +5,7 @@ import {formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
 import {isNew} from '../../core/usageStatus';
 import {issueWithdrawn} from '../../core/issueOutcome';
 import {parseDisplayDate} from '../../core/displayDate';
+import {correctionKind} from '../../core/movementText';
 import {
   LOAD_STATUS,
   indicatorText,
@@ -450,6 +451,40 @@ export function buildReport(
         {key: 'deliveredBy', label: tr('Παρέδωσε')},
         {key: 'receivedBy', label: tr('Παρέλαβε')},
         {key: 'signature', label: tr('Υπογραφή άλλου μέρους')},
+      ],
+      rows: rows as Row[],
+    };
+  }
+  if (active === 'corrections') {
+    // Every movement undone and every item put back by hand, the newest first: what, from where to where, who, why.
+    const rows = (input.movements || [])
+      .filter(m => correctionKind(m))
+      .filter(m => department === 'ALL' || m.from === department || m.to === department)
+      .filter(m => assetKind === 'ALL' || m.assetKind === assetKind)
+      .sort((a, b) => sortableTime(b.at) - sortableTime(a.at))
+      .map(m => {
+        const [barcode, ...name] = m.asset.split(' · ');
+        return {
+          at: m.at,
+          type: correctionKind(m) === 'UNDO' ? 'Αναίρεση' : 'Επιστροφή',
+          barcode,
+          name: name.join(' · '),
+          action: m.status.replace(/^Αναίρεση:\s*/, ''),
+          route: `${m.from || '—'} → ${m.to || '—'}`,
+          by: m.by || '—',
+          note: m.note || '—',
+        };
+      });
+    return {
+      columns: [
+        {key: 'at', label: tr('Ημερομηνία')},
+        {key: 'type', label: tr('Είδος')},
+        {key: 'barcode', label: 'Barcode'},
+        {key: 'name', label: tr('Ονομασία')},
+        {key: 'action', label: tr('Τι αναιρέθηκε')},
+        {key: 'route', label: tr('Από → Σε')},
+        {key: 'by', label: tr('Ποιος')},
+        {key: 'note', label: tr('Αιτιολογία')},
       ],
       rows: rows as Row[],
     };

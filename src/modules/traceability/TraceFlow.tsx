@@ -1,5 +1,5 @@
 import {shortCycleNumber} from '../../core/cycleNumber';
-import {movementKindOf, movementText, type MovementKind} from '../../core/movementText';
+import {correctionKind, movementKindOf, movementText, type MovementKind} from '../../core/movementText';
 import {tr, trc, trData} from '../../i18n';
 import type {Movement} from '../../types/domain';
 import {time, type CycleEntry, type Round} from './traceModel';
@@ -89,7 +89,8 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
           .filter(m => !loadText || !m.status.startsWith(loadText))
           .sort((a, b) => time(a.at) - time(b.at))
           .forEach(m => {
-            const stage = stageOf(m);
+            // A return by hand is a correction, not a step: said under the flow, as an undo.
+            const stage = correctionKind(m) === 'RETURN' ? undefined : stageOf(m);
             if (!stage) return others.push(m);
             byStage.set(stage, [...(byStage.get(stage) || []), m]);
           });
@@ -149,10 +150,18 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
             {others.length > 0 && (
               <ul className="trace-flow-others">
                 {others.map(m => (
-                  <li key={m.id} className={undone.has(m.id) ? 'undone' : undefined}>
-                    <span className="trace-when">{m.at}</span> <b>{movementText(m.status)}</b>
+                  <li
+                    key={m.id}
+                    className={
+                      [undone.has(m.id) && 'undone', correctionKind(m) && 'correction'].filter(Boolean).join(' ') ||
+                      undefined
+                    }
+                  >
+                    <span className="trace-when">{m.at}</span>{' '}
+                    {correctionKind(m) === 'RETURN' && <span className="correction-badge">{tr('Αναίρεση')}</span>}{' '}
+                    <b>{movementText(m.status)}</b>
                     {(m.from || m.to) && ` · ${trData(m.from) || '—'} → ${trData(m.to) || '—'}`} · {trData(m.by)}
-                    {m.undoes && m.note ? ` · ${tr('Αιτιολογία')}: ${m.note}` : ''}
+                    {correctionKind(m) && m.note ? ` · ${tr('Αιτιολογία')}: ${m.note}` : ''}
                     {undone.has(m.id) && <span className="undone-badge">{tr('Αναιρέθηκε')}</span>}
                   </li>
                 ))}

@@ -33,7 +33,12 @@ import {handoverKey, handoverSlipHtml, type HandoverKind} from '../sterilization
 import {parseDisplayDate} from '../../core/displayDate';
 
 /** The reports of things that happened on a day, and the column with that day: they can be cut to a period. */
-const DATE_OF: Partial<Record<ReportId, string>> = {issues: 'created', loads: 'loaded', handovers: 'at'};
+const DATE_OF: Partial<Record<ReportId, string>> = {
+  issues: 'created',
+  loads: 'loaded',
+  handovers: 'at',
+  corrections: 'at',
+};
 /** A day as the date fields hold it (YYYY-MM-DD), for comparing. */
 const dayKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -255,7 +260,12 @@ export default function ReportsPage() {
           },
         ]
       : []),
-    ...(byDepartment || active === 'issues' || active === 'usage' || active === 'expiry' || active === 'handovers'
+    ...(byDepartment ||
+    active === 'issues' ||
+    active === 'usage' ||
+    active === 'expiry' ||
+    active === 'handovers' ||
+    active === 'corrections'
       ? [
           {
             key: 'department',
@@ -275,7 +285,7 @@ export default function ReportsPage() {
           },
         ]
       : []),
-    ...(byDepartment || active === 'usage'
+    ...(byDepartment || active === 'usage' || active === 'corrections'
       ? [
           {
             key: 'kind',

@@ -38,6 +38,12 @@ export function reportSummary(active: ReportId, rows: Row[], warningThreshold: n
         test: r => r.status === 'Αποσύρθηκε',
       },
     ];
+  if (active === 'corrections')
+    return [
+      {label: tr('Σύνολο'), value: rows.length, test: all},
+      {label: tr('Αναιρέσεις'), value: count(rows, r => r.type === 'Αναίρεση'), test: r => r.type === 'Αναίρεση'},
+      {label: tr('Επιστροφές'), value: count(rows, r => r.type === 'Επιστροφή'), test: r => r.type === 'Επιστροφή'},
+    ];
   if (active === 'usage')
     return [
       {

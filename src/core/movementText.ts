@@ -43,6 +43,15 @@ const KIND_RULES: Array<[MovementKind, RegExp]> = [
   ['SEND', /αποστολη|send|sent/],
 ];
 
+/** A move put back by hand to an earlier stage or to its department (useUndoActions.returnToStage). */
+const STAGE_RETURN = /^επιστροφη (στο τμημα|σε προηγουμενο σταδιο)/;
+/**
+ * A correction: a movement undone («Αναίρεση: …») or an item put back by hand. It is not a step of the cycle (a
+ * return to the department is no delivery): the screens say it as an undo.
+ */
+export const correctionKind = (m: {status: string; undoes?: string}): 'UNDO' | 'RETURN' | undefined =>
+  m.undoes ? 'UNDO' : STAGE_RETURN.test(plain(m.status.trim())) ? 'RETURN' : undefined;
+
 /** A loss, Service or retirement anywhere in the text. */
 const LOSS = /απωλει|service|αποσυρ|εκτος χρησης|lost|retir/;
 

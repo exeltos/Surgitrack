@@ -641,6 +641,16 @@ export const en: Record<string, string> = {
   'Η ουρά θα ενημερωθεί όταν πραγματοποιηθεί νέα κίνηση.': 'The queue updates when a new movement takes place.',
   'Η παράδοση του {0} στο {1} ολοκληρώθηκε.': 'Delivery of {0} to {1} completed.',
   'Παραδόσεις & παραλαβές': 'Deliveries & receipts',
+  'Αναιρέσεις & επιστροφές': 'Undos & returns',
+  'Για έλεγχο διορθώσεων: τι αναιρέθηκε ή γύρισε πίσω, από ποιον και γιατί.':
+    'To review corrections: what was undone or put back, by whom and why.',
+  'Κινήσεις που αναιρέθηκαν και επιστροφές στο τμήμα ή σε προηγούμενο στάδιο, με την αιτιολογία.':
+    'Movements undone and returns to the department or an earlier stage, with the reason.',
+  'Τι αναιρέθηκε': 'What was undone',
+  'Από → Σε': 'From → To',
+  Ποιος: 'Who',
+  Αναιρέσεις: 'Undos',
+  Επιστροφές: 'Returns',
   'Ποιος παρέδωσε σε ποιον, και αν ο άλλος υπέγραψε με τον δικό του κωδικό.':
     'Who handed over to whom, and whether the other party signed with their own password.',
   Επιβεβαιωμένη: 'Confirmed',
