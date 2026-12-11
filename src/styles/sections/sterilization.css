@@ -2571,6 +2571,12 @@ html body .content:has(> .equipment-page) {
   font-size: 12.5px;
   line-height: 1.5;
 }
+/* Back to the department: the uses its send counted are given back, said before it is confirmed. */
+.confirm-dialog > .stage-return-last.stage-return-refund {
+  background: var(--c-green-90);
+  color: var(--c-green-35);
+  font-weight: 600;
+}
 
 /* The stages as one row of arrows, each pointing to the next: icon, name and count on one line, every stage an
    equal share of the width however many the hospital uses. The open stage is dark, an empty one fades. */

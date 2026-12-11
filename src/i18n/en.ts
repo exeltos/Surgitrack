@@ -2485,6 +2485,9 @@ export const en: Record<string, string> = {
   'Τελευταία κίνηση: «{0}» της {1} ({2}).': 'Latest movement: “{0}” of {1} ({2}).',
   'Επιστροφή σε προηγούμενο στάδιο': 'Return to an earlier stage',
   'Επιστροφή στο τμήμα': 'Return to the department',
+  'Επιστρέφονται οι χρήσεις της αποστολής:': 'The uses counted at dispatch are given back:',
+  '{0}: επέστρεψε στο στάδιο «{1}»· επιστράφηκαν οι χρήσεις της αποστολής.':
+    '{0}: back to «{1}»; the uses counted at dispatch were given back.',
   'Η κίνηση καταγράφεται στο ιστορικό με την αιτιολογία και μπορεί να αναιρεθεί.':
     'The movement is recorded in the history with the reason and can be undone.',
   'π.χ. λάθος σάρωση, άλλο tablet': 'e.g. wrong scan, another tablet',

@@ -10,6 +10,9 @@ import {
 import {legacySnapshot} from '../../core/legacyUndo';
 import {returnTargets, type ReturnRefusal, type ReturnTarget, type ReturnTargetId} from '../../core/stageReturn';
 import {workflowStageState} from '../../core/workflow';
+import {roundUsesRefund, type UsesRefund} from '../../core/usesRefund';
+import {correctionText} from '../../core/usageHistory';
+import {uniqueStamp} from '../helpers';
 import type {AssetKind, AssetState, Movement} from '../../types/domain';
 import {tr} from '../../i18n';
 import type {useSurgiSession} from './useSurgiSession';
@@ -25,6 +28,8 @@ export type StageReturnInfo = {
   refusal?: ReturnRefusal;
   /** The load waiting for release that holds it: «Στον κλίβανο» takes that whole load back (reopenProcessLoad). */
   loadId?: string;
+  /** The uses its round's send counted, given back if it goes back to the department (core/usesRefund). */
+  refund?: UsesRefund[];
 };
 
 /** Undoing a dispatch, receipt, stage or delivery made by mistake (see core/movementUndo). */
@@ -173,6 +178,12 @@ export function useUndoActions(
    * waiting for release, is refused.
    */
   const stageReturnInfo = (kind: AssetKind, id: string): StageReturnInfo | undefined => {
+    const info = stageReturnTargets(kind, id);
+    if (!info?.targets.some(t => t.id === 'DEPARTMENT')) return info;
+    const refund = roundUsesRefund(kind, id, sets, tools, movements);
+    return refund.length ? {...info, refund} : info;
+  };
+  const stageReturnTargets = (kind: AssetKind, id: string): StageReturnInfo | undefined => {
     if (!can('asset.usage.configure')) return undefined;
     const asset = assetName(kind, id);
     if (!asset || (kind === 'TOOL' && (asset as {mode?: string}).mode !== 'STANDALONE')) return undefined;
@@ -229,7 +240,9 @@ export function useUndoActions(
       ),
     );
     updateState(kind, id, target.state as AssetState);
+    const returnId = `m${uniqueStamp()}`;
     addMovement({
+      id: returnId,
       asset: `${asset.barcode} · ${asset.name}`,
       assetKind: kind,
       from: from || asset.state,
@@ -239,7 +252,29 @@ export function useUndoActions(
       note: reason.trim(),
       undo,
     });
-    notify(tr('{0}: επέστρεψε στο στάδιο «{1}».', asset.barcode, to));
+    // Back in the department as it was before it was sent: the uses that send counted are given back, each written
+    // in the history as a correction of the uses (undone with the return, whose snapshot keeps them as they were).
+    const refund = target.id === 'DEPARTMENT' ? info.refund || [] : [];
+    if (refund.length) {
+      const after = new Map(refund.map(r => [`${r.kind}:${r.id}`, r.after]));
+      setTools(list => list.map(t => (after.has(`TOOL:${t.id}`) ? {...t, uses: after.get(`TOOL:${t.id}`)!} : t)));
+      setSets(list => list.map(s => (after.has(`SET:${s.id}`) ? {...s, uses: after.get(`SET:${s.id}`)!} : s)));
+      for (const r of refund)
+        addMovement({
+          asset: `${r.barcode} · ${r.name}`,
+          assetKind: r.kind,
+          from: to,
+          to,
+          status: `${correctionText(r.before, r.after, r.limit, 'Διόρθωση χρήσεων')} · Επιστροφή στο τμήμα`,
+          by: currentUser.name,
+          causedBy: returnId,
+        });
+    }
+    notify(
+      refund.length
+        ? tr('{0}: επέστρεψε στο στάδιο «{1}»· επιστράφηκαν οι χρήσεις της αποστολής.', asset.barcode, to)
+        : tr('{0}: επέστρεψε στο στάδιο «{1}».', asset.barcode, to),
+    );
     return true;
   };
 
