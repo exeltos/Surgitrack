@@ -140,6 +140,7 @@ export const en: Record<string, string> = {
   'Εμφανίζονται εδώ μόλις καταχωριστούν στο τμήμα.': 'They show here once they are assigned to the department.',
   'Στην Αποστείρωση': 'In Sterilization',
   'Άνοιγμα καρτέλας': 'Open card',
+  'Άλλες αναφορές για το ίδιο': 'Other reports for the same item',
   'Πώς επιλύθηκε (προαιρετικό)': 'How it was resolved (optional)',
   'Συμπληρώστε Κωδικό και Ονομασία για να αποθηκευτεί.': 'Fill in Code and Name to save.',
   'Barcode, Σετ/εργαλείο, χρήστης ή κωδικός ασθενούς…': 'Barcode, Set/instrument, user or patient code…',

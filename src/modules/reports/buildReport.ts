@@ -130,6 +130,7 @@ export function buildReport(
         reportedBy: i.reportedBy || '—',
         resolvedBy: i.status === 'OPEN' ? '—' : i.resolvedBy || (retired(i) && withdrawnBy(i)) || '—',
         note: i.note,
+        issueId: i.id,
       }));
     return {
       columns: [

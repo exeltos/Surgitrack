@@ -40,6 +40,7 @@ const dayKey = (date: Date) =>
 const showDay = (key: string) => key.split('-').reverse().join('/');
 import {reportSummary} from './reportSummary';
 import LoadCell, {IssueCell} from './loadCells';
+import IssueDetailDialog from './IssueDetailDialog';
 
 export default function ReportsPage() {
   const {
@@ -64,6 +65,7 @@ export default function ReportsPage() {
     if (id !== active) setParams({report: id});
   };
   // The list opens when a card or a group is pressed: the report starts with its totals.
+  const [openIssue, setOpenIssue] = useState<string | null>(null);
   const [view, setView] = useState<{label: string; test: (row: Row) => boolean} | null>(null);
   // «Πίσω» to another report: its list starts closed, as when its button is pressed.
   useEffect(() => setView(null), [active]);
@@ -660,7 +662,13 @@ export default function ReportsPage() {
                               </th>
                             </tr>
                           )}
-                          <tr>
+                          <tr
+                            className={active === 'issues' && row.issueId ? 'report-row-open' : undefined}
+                            onClick={
+                              active === 'issues' && row.issueId ? () => setOpenIssue(String(row.issueId)) : undefined
+                            }
+                            title={active === 'issues' && row.issueId ? tr('Λεπτομέρειες') : undefined}
+                          >
                             {tableColumns.map(c => (
                               <td
                                 key={c.key}
@@ -725,6 +733,7 @@ export default function ReportsPage() {
         </section>
       </div>
       {preview && <PrintPreviewModal title={preview.title} html={preview.html} onClose={() => setPreview(null)} />}
+      {openIssue && <IssueDetailDialog issueId={openIssue} onClose={() => setOpenIssue(null)} />}
     </div>
   );
 }
