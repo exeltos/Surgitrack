@@ -5058,3 +5058,44 @@ html body .issue-detail-others li {
   align-items: center;
   gap: 8px;
 }
+
+/* Lists: the row under the pointer comes forward a little — a thin bar slides in on its left and the row
+   tints, quickly. The row last opened keeps its amber mark. */
+html body .content tbody tr,
+html body .content :is(.ledger-row, .registry-row, .asset-row) {
+  transition:
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+html body .content tbody tr > td {
+  transition:
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+@media (hover: hover) {
+  html body .content tbody tr:not(.report-group-row):not(.row-last-visited):hover,
+  html body .content :is(.ledger-row, .registry-row, .asset-row):not(.row-last-visited):hover {
+    box-shadow: inset 3px 0 0 var(--primary, var(--c-cyan-40));
+  }
+  html body .content tbody tr:not(.report-group-row):not(.row-last-visited):not(.selected):hover > td {
+    background-color: var(--c-gray-95);
+  }
+  html body .content tbody tr:not(.report-group-row):not(.row-last-visited):hover > td:first-child {
+    box-shadow: inset 3px 0 0 var(--primary, var(--c-cyan-40));
+  }
+}
+/* The cells cover a row's own shadow: the amber mark of the row last opened on its first cell. */
+html body .content tbody tr.row-last-visited > td:first-child {
+  box-shadow: inset 4px 0 0 #e0a100;
+}
+html body .content tbody tr.row-last-visited > td,
+html body .content tbody tr.row-last-visited:hover > td {
+  background-color: var(--c-amber-95-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .content tbody tr,
+  html body .content tbody tr > td,
+  html body .content :is(.ledger-row, .registry-row, .asset-row) {
+    transition: none;
+  }
+}
