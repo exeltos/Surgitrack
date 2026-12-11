@@ -398,6 +398,13 @@ html body .reports-table tr.report-group-row .report-group-part {
   background: var(--c-gray-90, #e5e9ec);
   color: var(--c-gray-25, #3b474f);
 }
+/* A report closed together with a later one of the same item: the decision is on that one. */
+.load-status.joint {
+  border: 1px dashed var(--c-gray-55, #8a979f);
+  background: transparent;
+  color: var(--c-gray-35, #55636b);
+  font-weight: 500;
+}
 /* The faults report: the type as an outline in its colour, the state filled. */
 .load-status.outline {
   border: 1px solid currentColor;

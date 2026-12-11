@@ -165,6 +165,8 @@ export interface Issue {
   resolvedAt?: string;
   /** How it was closed, when that is more than «resolved»: the instrument was withdrawn from use. */
   outcome?: 'RETIRED';
+  /** How many later reports of the same item were written into this one while it was open. */
+  additions?: number;
 }
 export type ReceiptCheckResult = 'OK' | 'MISSING' | 'DAMAGE' | 'OTHER';
 export type ReceiptItemCheckStatus = 'OK' | 'PROBLEM';

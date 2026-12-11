@@ -69,7 +69,9 @@ export function IssueCell({column, value}: {column: string; value: string}) {
         ? 'bad'
         : value === 'Επιλυμένη'
           ? 'ok'
-          : 'retired'
+          : value === 'Έκλεισε μαζί'
+            ? 'joint'
+            : 'retired'
       : /βλάβη/i.test(value)
         ? 'bad'
         : /φθορά/i.test(value)

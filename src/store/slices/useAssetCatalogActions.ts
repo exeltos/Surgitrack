@@ -3,6 +3,7 @@ import {normalizeCode} from '../../core/toolCode';
 import {formatStoreDateTime, uniqueStamp} from '../helpers';
 import type {CreateSetPayload, CreateToolPayload, SurgicalCount} from '../types';
 import {tr, trData} from '../../i18n';
+import {openReportOf, withReport} from '../../core/issueAppend';
 import {ISSUE_TYPES} from '../../core/issueTypes';
 import {canRetireNow} from '../../core/replacements';
 import {templateWithAdded} from '../../core/compositionCheck';
@@ -333,20 +334,27 @@ export function useAssetCatalogActions(
     const t = tools.find(x => x.id === toolId);
     if (!t) return;
     const sourceSet = t.setId ? sets.find(s => s.id === t.setId) : undefined;
-    setIssues(x => [
-      {
-        id: `i${uniqueStamp()}`,
-        asset: `${t.barcode} · ${t.name}`,
-        type,
-        status: 'OPEN',
-        created: formatStoreDateTime(),
-        department: sourceSet?.department || t.department || 'Απόθεμα',
-        note: `${source}: ${note || type}`,
-        photos,
-      },
-      ...x,
-    ]);
-    notify(tr('Καταγράφηκε αναφορά για {0}.', t.barcode));
+    const asset = `${t.barcode} · ${t.name}`;
+    const joins = !!openReportOf(issues, asset);
+    setIssues(x =>
+      withReport(
+        x,
+        {
+          id: `i${uniqueStamp()}`,
+          asset,
+          type,
+          status: 'OPEN',
+          created: formatStoreDateTime(),
+          department: sourceSet?.department || t.department || 'Απόθεμα',
+          note: `${source}: ${note || type}`,
+          photos,
+        },
+        currentUser.name,
+      ),
+    );
+    notify(
+      joins ? tr('Προστέθηκε στην ανοιχτή αναφορά του {0}.', t.barcode) : tr('Καταγράφηκε αναφορά για {0}.', t.barcode),
+    );
   };
   const resolveIssues = (issueIds: string[], resolutionNote = 'Διαχειρίστηκε κατά τη σύνθεση & προετοιμασία') => {
     if (!issueIds.length) return;

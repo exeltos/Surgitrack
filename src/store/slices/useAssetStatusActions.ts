@@ -1,5 +1,6 @@
 import type {AssetKind, AssetPhoto, Issue} from '../../types/domain';
 import {issueType} from '../../core/issueTypes';
+import {openReportOf, withReport} from '../../core/issueAppend';
 import {formatStoreDateTime, uniqueStamp} from '../helpers';
 import {tr, trData} from '../../i18n';
 import type {ColorPlan} from '../../core/colorTapes';
@@ -24,6 +25,7 @@ export function useAssetStatusActions(
     addMovement,
     assetName,
     currentUser,
+    issues,
     notify,
     openIssue,
     setIssues,
@@ -46,36 +48,54 @@ export function useAssetStatusActions(
     if (!src) return;
     if (targetToolIds.length) {
       const selected = tools.filter(t => targetToolIds.includes(t.id));
-      setIssues(x => [
-        ...selected.map((t, i): Issue => ({
-          id: `i${uniqueStamp()}-${i}`,
-          asset: `${t.barcode} · ${t.name}`,
-          type,
-          status: 'OPEN',
-          created: formatStoreDateTime(),
-          department: src.department,
-          note: `${source} · Σετ ${src.barcode}: ${note || type}`,
-          photos,
-        })),
-        ...x,
-      ]);
-      notify(tr('Καταγράφηκε αναφορά για {0} εργαλεία του {1}.', selected.length, src.barcode));
-      return;
-    }
-    setIssues(x => [
-      {
-        id: `i${uniqueStamp()}`,
-        asset: `${src.barcode} · ${src.name}`,
+      const drafts = selected.map((t, i): Issue => ({
+        id: `i${uniqueStamp()}-${i}`,
+        asset: `${t.barcode} · ${t.name}`,
         type,
         status: 'OPEN',
         created: formatStoreDateTime(),
         department: src.department,
-        note: `${source}: ${note || type}`,
+        note: `${source} · Σετ ${src.barcode}: ${note || type}`,
         photos,
-      },
-      ...x,
-    ]);
-    notify(tr('Καταγράφηκε αναφορά για το Σετ {0}.', src.barcode));
+      }));
+      // An instrument with a report already open: this one is written into it.
+      const joined = drafts.filter(d => openReportOf(issues, d.asset)).length;
+      setIssues(x => drafts.reduceRight((list, d) => withReport(list, d, currentUser.name), x));
+      notify(
+        joined
+          ? tr(
+              'Καταγράφηκε αναφορά για {0} εργαλεία του {1} ({2} στην ήδη ανοιχτή τους).',
+              selected.length,
+              src.barcode,
+              joined,
+            )
+          : tr('Καταγράφηκε αναφορά για {0} εργαλεία του {1}.', selected.length, src.barcode),
+      );
+      return;
+    }
+    const asset = `${src.barcode} · ${src.name}`;
+    const joins = !!openReportOf(issues, asset);
+    setIssues(x =>
+      withReport(
+        x,
+        {
+          id: `i${uniqueStamp()}`,
+          asset,
+          type,
+          status: 'OPEN',
+          created: formatStoreDateTime(),
+          department: src.department,
+          note: `${source}: ${note || type}`,
+          photos,
+        },
+        currentUser.name,
+      ),
+    );
+    notify(
+      joins
+        ? tr('Προστέθηκε στην ανοιχτή αναφορά του {0}.', src.barcode)
+        : tr('Καταγράφηκε αναφορά για το Σετ {0}.', src.barcode),
+    );
   };
   /** Declares a Set or instrument lost: an instrument leaves its Set; an issue records the loss. */
   const markLost = (kind: AssetKind, id: string, note = '') => {

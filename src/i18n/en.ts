@@ -587,6 +587,10 @@ export const en: Record<string, string> = {
   Επιλυμένες: 'Resolved',
   Επιλυμένη: 'Resolved',
   Αποσύρθηκε: 'Withdrawn',
+  'Έκλεισε μαζί': 'Closed together',
+  'Προστέθηκε στην ανοιχτή αναφορά του {0}.': 'Added to the open report of {0}.',
+  'Καταγράφηκε αναφορά για {0} εργαλεία του {1} ({2} στην ήδη ανοιχτή τους).':
+    'Report recorded for {0} instruments of {1} ({2} added to their open report).',
   'Επιστρέψτε στη λίστα εργαλείων και επιλέξτε ξανά.': 'Go back to the instrument list and select again.',
   'Επιστρέψτε στη λίστα των Σετ και επιλέξτε ξανά.': 'Go back to the Set list and select again.',
   'Επιστροφή στο κεντρικό Απόθεμα': 'Return to Stock',

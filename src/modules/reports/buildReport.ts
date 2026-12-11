@@ -4,6 +4,7 @@ import {tr} from '../../i18n';
 import {formatExpiry, sterileExpiryList} from '../../core/sterileExpiry';
 import {isNew} from '../../core/usageStatus';
 import {issueWithdrawn} from '../../core/issueOutcome';
+import {parseDisplayDate} from '../../core/displayDate';
 import {
   LOAD_STATUS,
   indicatorText,
@@ -117,6 +118,17 @@ export function buildReport(
     };
     const statusOf = (i: (typeof issues)[number]) =>
       i.status === 'OPEN' ? 'OPEN' : retired(i) ? 'RETIRED' : 'RESOLVED';
+    // One decision closes every open report of the item together («Αποσύρθηκε» once): the latest report carries it,
+    // the earlier ones say «Έκλεισε μαζί». The reports stay as they were written: only how they read changes.
+    const joint = new Set<string>();
+    const decided = new Set<string>();
+    const when = (i: (typeof issues)[number]) => parseDisplayDate(i.created)?.getTime() || 0;
+    for (const i of [...issues].sort((a, b) => when(b) - when(a))) {
+      if (i.status === 'OPEN' || !i.resolvedAt) continue;
+      const key = `${i.asset.split(' ')[0]}|${i.resolvedAt}|${statusOf(i)}`;
+      if (decided.has(key)) joint.add(i.id);
+      else decided.add(key);
+    }
     const rows = issues
       .filter(i => department === 'ALL' || i.department === department)
       .filter(i => issueType === 'ALL' || i.type === issueType)
@@ -125,7 +137,14 @@ export function buildReport(
         asset: i.asset,
         type: i.type,
         department: i.department,
-        status: statusOf(i) === 'OPEN' ? 'Ανοικτή' : statusOf(i) === 'RETIRED' ? 'Αποσύρθηκε' : 'Επιλυμένη',
+        status:
+          statusOf(i) === 'OPEN'
+            ? 'Ανοικτή'
+            : joint.has(i.id)
+              ? 'Έκλεισε μαζί'
+              : statusOf(i) === 'RETIRED'
+                ? 'Αποσύρθηκε'
+                : 'Επιλυμένη',
         created: i.created,
         reportedBy: i.reportedBy || '—',
         resolvedBy: i.status === 'OPEN' ? '—' : i.resolvedBy || (retired(i) && withdrawnBy(i)) || '—',
