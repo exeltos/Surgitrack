@@ -133,8 +133,11 @@ describe('TraceFlow', () => {
       ],
     };
     render(<TraceFlow rounds={[r]} undone={new Set()} />);
-    expect(screen.getByText('Αιτιολογία: Λάθος Σετ')).toBeInTheDocument();
-    expect(screen.getByText(/Αναίρεση: Παραλαβή/)).toBeInTheDocument();
+    // Not a step of the flow: folded under «Διορθώσεις», with its reason.
+    expect(screen.getByText('Διορθώσεις (1)')).toBeInTheDocument();
+    const undo = screen.getByText('Αναίρεση').closest('li')!;
+    expect(undo).toHaveTextContent('Παραλαβή στην Αποστείρωση');
+    expect(undo).toHaveTextContent('Αιτιολογία: Λάθος Σετ');
     expect(screen.getByText('PT-9')).toBeInTheDocument();
     expect(screen.queryByRole('button', {name: 'PT-9'})).toBeNull();
   });
@@ -244,9 +247,44 @@ describe('TraceFlow', () => {
     };
     render(<TraceFlow rounds={[r]} undone={new Set()} />);
     const steps = screen.getAllByRole('listitem').filter(li => li.classList.contains('trace-flow-step'));
-    const step = steps.find(s => s.textContent?.includes('ΕΛΕΝΗ'))!;
-    expect(step).toHaveTextContent('Αναίρεσε ΕΛΕΝΗ');
-    expect(step).not.toHaveTextContent('Παρέλαβε ΕΛΕΝΗ');
+    expect(steps.some(s => s.textContent?.includes('ΕΛΕΝΗ'))).toBe(false);
+    const undo = screen.getByText('Αναίρεση').closest('li')!;
+    expect(undo).toHaveTextContent('ΕΛΕΝΗ');
+    expect(undo).not.toHaveTextContent('Παρέλαβε ΕΛΕΝΗ');
+  });
+
+  it('shows a stage once, as its final record: the washer in and out is one entry, from start to end', () => {
+    const load = 'Φορτίο πλυντηρίου L1 · Πλυντήριο 1 · 5 · Θερμική απολύμανση';
+    const r: Round = {
+      key: 'w',
+      moves: [
+        move('w1', load, '11/12/2026 21:18', {from: 'Καθαρισμός', to: 'Στο πλυντήριο'}),
+        move('w2', load, '11/12/2026 21:40', {from: 'Καθαρισμός', to: 'Σύνθεση'}),
+      ],
+    };
+    render(<TraceFlow rounds={[r]} undone={new Set()} />);
+    const wash = screen
+      .getAllByRole('listitem')
+      .find(li => li.classList.contains('trace-flow-step') && li.classList.contains('wash'))!;
+    expect(wash.querySelectorAll('.trace-flow-event')).toHaveLength(1);
+    expect(wash).toHaveTextContent('11/12/2026 21:18 – 21:40');
+  });
+
+  it('leaves an undone move out of the flow and keeps it under «Διορθώσεις»', () => {
+    const r: Round = {
+      key: 'x',
+      moves: [
+        move('s1', 'Φυσική παραλαβή · χωρίς εμφανή απόκλιση', '11/12/2026 07:17', {by: 'ΑΝΝΑ'}),
+        move('s2', 'Φυσική παραλαβή · χωρίς εμφανή απόκλιση', '11/12/2026 07:30', {by: 'ΓΙΩΡΓΟΣ'}),
+      ],
+    };
+    render(<TraceFlow rounds={[r]} undone={new Set(['s1'])} />);
+    const receive = screen
+      .getAllByRole('listitem')
+      .find(li => li.classList.contains('trace-flow-step') && li.classList.contains('receive'))!;
+    expect(receive).toHaveTextContent('ΓΙΩΡΓΟΣ');
+    expect(receive).not.toHaveTextContent('ΑΝΝΑ');
+    expect(screen.getByText('Διορθώσεις (1)')).toBeInTheDocument();
   });
 
   it('says what is left of the uses under «Αποστολή» of the round the send opens, and only the patient under «Ασθενής»', () => {

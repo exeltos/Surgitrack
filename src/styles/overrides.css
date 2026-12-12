@@ -4340,14 +4340,18 @@ html body .people-row .people-password.locked {
 }
 
 /* Use limit: the number of uses made typed in, and the exhausted notice. */
+/* As large as the figures next to it, and wide enough for three digits beside the arrows: nothing is cut. */
 html body .usage-correct input {
-  width: 6ch;
-  padding: 3px 6px;
+  width: calc(4ch + 34px);
+  min-width: 84px;
+  padding: 4px 8px;
   border: 1px solid var(--c-gray-90);
-  border-radius: 6px;
+  border-radius: 8px;
   font: inherit;
-  font-weight: 650;
-  text-align: right;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
 }
 html body .usage-exhausted-warning {
   display: flex;

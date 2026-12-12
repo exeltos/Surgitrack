@@ -426,6 +426,7 @@ export const en: Record<string, string> = {
   'Μετά από χρήση σε': 'After use on',
   'Δεν έχει χρησιμοποιηθεί ακόμη': 'Not used yet',
   'Χωρίς ασθενή': 'No patient',
+  'Διορθώσεις ({0})': 'Corrections ({0})',
   'δεν χρειάζεται · ανοίχθηκε χωρίς χρήση': 'not needed · opened, not used',
   'Ανοίχθηκε, δεν χρησιμοποιήθηκε': 'Opened, not used',
   'Επαναποστείρωση χωρίς ασθενή, καταμέτρηση ή χρήση': 'Reprocessing with no patient, count or use',
