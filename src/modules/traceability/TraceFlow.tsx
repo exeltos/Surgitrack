@@ -63,6 +63,28 @@ const FAILED = {test: (status: string) => PROBLEM.test(plain(status)) && !DENIED
 
 const day = (at: string) => at.split(' ')[0];
 
+/** A routine move shown as the stage's one final record, with when the stage began when it took more than one. */
+type Shown = {move: Movement; since?: string};
+
+/**
+ * What a stage shows: its final record, not every click that led to it. Routine moves of the stage (the washer's
+ * start and its end, a step recorded twice) are one entry, the latest, from when the first began; a problem (a failed
+ * wash, a deviation) and any move that is not routine stay, each said once.
+ */
+const finalOf = (stage: string, moves: Movement[]): Shown[] => {
+  const kept: Shown[] = [];
+  let routine: Shown | undefined;
+  for (const m of moves) {
+    if (isRoutine(stage, m.status) && !FAILED.test(m.status)) {
+      routine = {move: m, since: routine ? (routine.since ?? routine.move.at) : undefined};
+      continue;
+    }
+    kept.push({move: m});
+  }
+  if (routine) kept.push(routine);
+  return kept.sort((a, b) => time(a.move.at) - time(b.move.at));
+};
+
 /**
  * An item's history as a flow: one line per round (newest first), each a row of stages from its receipt in
  * sterilization to its use on a patient, with when, by whom, which sterilizer and which patient. A stage with
@@ -74,6 +96,8 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
       {rounds.map((round, index) => {
         const byStage = new Map<string, Movement[]>();
         const others: Movement[] = [];
+        // An undone move and the undo itself are not what happened: kept apart, under «Διορθώσεις».
+        const corrections: Movement[] = [];
         // The load's own moves (into the sterilizer, its result) are the cycle shown once in «Κλίβανος».
         const loadText = round.cycle?.loadId && `Φορτίο ${round.cycle.loadId} `;
         // Who loaded it and who recorded its result (they can differ): every one of them, once, on the cycle.
@@ -89,6 +113,7 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
           .filter(m => !loadText || !m.status.startsWith(loadText))
           .sort((a, b) => time(a.at) - time(b.at))
           .forEach(m => {
+            if (m.undoes || undone.has(m.id)) return corrections.push(m);
             // A return by hand is a correction, not a step: said under the flow, as an undo.
             const stage = correctionKind(m) === 'RETURN' ? undefined : stageOf(m);
             if (!stage) return others.push(m);
@@ -111,7 +136,7 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
             </h4>
             <ol className="trace-flow">
               {STAGES.map(stage => {
-                const moves = byStage.get(stage.key) || [];
+                const moves = finalOf(stage.key, byStage.get(stage.key) || []);
                 const cycle = stage.key === 'cycle' ? round.cycle : undefined;
                 // The load's release fills the release, when no move recorded it.
                 const released =
@@ -145,8 +170,15 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
                         </b>
                       </div>
                     )}
-                    {moves.map(m => (
-                      <MoveStep key={m.id} move={m} stage={stage.key} undone={undone.has(m.id)} onPatient={onPatient} />
+                    {moves.map(({move, since}) => (
+                      <MoveStep
+                        key={move.id}
+                        move={move}
+                        since={since}
+                        stage={stage.key}
+                        undone={undone.has(move.id)}
+                        onPatient={onPatient}
+                      />
                     ))}
                   </li>
                 );
@@ -171,6 +203,25 @@ export default function TraceFlow({rounds, undone, onPatient, onLoad}: Props) {
                   </li>
                 ))}
               </ul>
+            )}
+            {corrections.length > 0 && (
+              <details className="trace-flow-corrections">
+                <summary>{tr('Διορθώσεις ({0})', corrections.length)}</summary>
+                <ul className="trace-flow-others">
+                  {corrections.map(m => (
+                    <li key={m.id} className={m.undoes ? 'correction' : 'undone'}>
+                      <span className="trace-when">{m.at}</span>{' '}
+                      {m.undoes ? (
+                        <span className="correction-badge">{tr('Αναίρεση')}</span>
+                      ) : (
+                        <span className="undone-badge">{tr('Αναιρέθηκε')}</span>
+                      )}{' '}
+                      <b>{movementText(m.status.replace(/^Αναίρεση:\s*/, ''))}</b> · {trData(m.by)}
+                      {m.undoes && m.note ? ` · ${tr('Αιτιολογία')}: ${m.note}` : ''}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
           </li>
         );
@@ -275,11 +326,14 @@ const peopleOf = (m: Movement, stage?: string) => {
 
 function MoveStep({
   move: m,
+  since,
   stage,
   undone,
   onPatient,
 }: {
   move: Movement;
+  /** When the stage began, when its final record closes more than one (the washer: in, then out). */
+  since?: string;
   /** The column it is shown in: a send back with a patient is in «Αποστολή» of the round it opens too. */
   stage: string;
   undone: boolean;
@@ -295,7 +349,13 @@ function MoveStep({
   const failed = FAILED.test(m.status);
   return (
     <div className={`trace-flow-event${undone ? ' undone' : ''}`} title={movementText(m.status)}>
-      <span className="trace-when">{m.at}</span>
+      <span className="trace-when">
+        {since && since !== m.at
+          ? day(since) === day(m.at)
+            ? `${since} – ${m.at.split(' ')[1] || ''}`
+            : `${since} – ${m.at}`
+          : m.at}
+      </span>
       {/* What was done: a routine move only what it adds to its stage's name; any other in full, once. */}
       {!routine && (
         <small className={`trace-flow-action${failed || m.undoes ? ' failed' : ''}`}>

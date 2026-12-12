@@ -639,6 +639,20 @@ html body .trace-flow-others {
 html body .trace-flow-others b {
   font-weight: 600;
 }
+/* Undone moves and their undos: folded under the round, opened on request. */
+html body .trace-flow-corrections {
+  border-top: 1px solid var(--c-gray-95);
+}
+html body .trace-flow-corrections > summary {
+  padding: 7px 16px;
+  color: var(--st-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+html body .trace-flow-corrections .trace-flow-others {
+  padding-top: 0;
+  border-top: 0;
+}
 /* A return by hand or an undo: a correction, in the colour of an undo, with its mark. */
 html body .trace-flow-others .correction {
   color: var(--c-red-35);
