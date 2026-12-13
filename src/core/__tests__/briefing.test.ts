@@ -9,7 +9,8 @@ const tool = (id: string, department: string, state: Tool['state'], mode: Tool['
 const issue = (department: string, status: Issue['status'] = 'OPEN') => ({department, status}) as Issue;
 const load = (status: ProcessLoadRecord['status'], bio?: ProcessLoadRecord['biologicalIndicatorResult']) =>
   ({kind: 'STERILIZATION', status, biologicalIndicatorResult: bio}) as ProcessLoadRecord;
-const exp = (id: string, state: ExpiryEntry['state']) => ({id, state}) as ExpiryEntry;
+const exp = (id: string, state: ExpiryEntry['state'], daysLeft = state === 'EXPIRED' ? -1 : 5) =>
+  ({id, state, daysLeft}) as ExpiryEntry;
 
 const base: BriefingInput = {
   role: 'DEPARTMENT',
@@ -33,6 +34,11 @@ const counts = (input: BriefingInput) => Object.fromEntries(briefingFor(input).m
 describe('briefing at sign-in', () => {
   it('shows the department only its own Sets and instruments', () => {
     expect(counts(base)).toEqual({ready: 2, expired: 1, expiring: 1, issues: 1});
+  });
+
+  it('counts for the department only what expires within 7 days', () => {
+    const later = {...base, expiry: [exp('t1', 'EXPIRING', 20)]};
+    expect(counts(later).expiring).toBeUndefined();
   });
 
   it('gives Sterilization its work queue', () => {

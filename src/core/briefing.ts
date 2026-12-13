@@ -2,6 +2,7 @@ import type {UserRole} from '../store/types';
 import type {Issue, ProcessLoadRecord, SetAsset, Tool} from '../types/domain';
 import type {ExpiryEntry} from './sterileExpiry';
 import type {EquipmentBriefing} from './equipmentHealth';
+import {EXPIRY_POPUP_DAYS} from './livePopups';
 
 /** One line of the briefing at sign-in: how many, what, and the screen where it is dealt with. */
 export type BriefingItem = {
@@ -74,9 +75,9 @@ export function briefingFor(input: BriefingInput): BriefingItem[] {
       ),
       item(
         'expiring',
-        expiring(ownExpiry),
-        'Σετ/εργαλεία που λήγουν σύντομα',
-        'Sets/instruments expiring soon',
+        ownExpiry.filter(e => e.state === 'EXPIRING' && e.daysLeft <= EXPIRY_POPUP_DAYS).length,
+        `Σετ/εργαλεία που λήγουν μέσα σε ${EXPIRY_POPUP_DAYS} ημέρες`,
+        `Sets/instruments expiring within ${EXPIRY_POPUP_DAYS} days`,
         '/department',
         'warn',
       ),
