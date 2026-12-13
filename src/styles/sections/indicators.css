@@ -353,6 +353,23 @@ a.ind-fact:hover .ind-fact-go {
 .ind-heat td.on {
   background: #1f7a93;
 }
+/* The heat map is not a list: a row under the pointer keeps its colours (no grey row hover, no side mark). */
+html body .content .ind-heat tbody tr:not(.report-group-row):not(.row-last-visited):not(.selected):hover,
+html
+  body
+  .content
+  .ind-heat
+  tbody
+  tr:not(.report-group-row):not(.row-last-visited):not(.selected):hover
+  > td:first-child {
+  box-shadow: none;
+}
+html body .content .ind-heat tbody tr:not(.report-group-row):not(.row-last-visited):not(.selected):hover > td {
+  background-color: var(--c-gray-95);
+}
+html body .content .ind-heat tbody tr:not(.report-group-row):not(.row-last-visited):not(.selected):hover > td.on {
+  background-color: #1f7a93;
+}
 /* A narrow window: the panels one under the other, at their own height; the page scrolls. */
 @media (max-width: 1000px) {
   .ind-board {
