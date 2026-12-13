@@ -53,6 +53,8 @@ import WhatsNewDialog from './WhatsNew';
 import Briefing from './Briefing';
 import {whatsNewDue} from './whatsNewDue';
 import {briefingDue} from './briefingDue';
+import LivePopupCard from './LivePopupCard';
+import {useLivePopups} from './useLivePopups';
 import {hasScreenGuide} from './guidedScreens';
 import {APP_VERSION} from '../../config/appMeta';
 import {tr} from '../../i18n';
@@ -310,9 +312,8 @@ export default function AppShell({
     openIssues,
     outOfUseNotices,
     openNotifications,
-    departmentReadyToast,
-    setDepartmentReadyToast,
-  } = useShellNotifications({lang, hospitalId, pendingAccess});
+  } = useShellNotifications({hospitalId, pendingAccess});
+  const popups = useLivePopups(accessRequests);
   const toolModeOf = (id: string) => tools.find(t => t.id === id)?.mode;
   const assetDetailMode = /^\/(tools|sets)\/[^/]+$/.test(location.pathname);
   const departmentMode = location.pathname === '/department' || location.pathname === '/department/tools';
@@ -749,14 +750,17 @@ export default function AppShell({
       )}
       {/* The platform owner: a prospect finished signing up in a Demo, or sent its evaluation. */}
       {platformOnly && !isDemo && can('studio.manage') && <OwnerDemoAlerts />}
-      {!toast && departmentReadyToast && role === 'DEPARTMENT' && (
-        <div className="toast department-ready-toast" role="status">
-          <strong>{lang === 'el' ? 'Έτοιμο για παραλαβή' : 'Ready for pickup'}</strong>
-          <span>{departmentReadyToast.text}</span>
-          <button onClick={() => setDepartmentReadyToast(undefined)} aria-label={lang === 'el' ? 'Κλείσιμο' : 'Close'}>
-            <X size={16} />
-          </button>
-        </div>
+      {!toast && popups.cards.length > 0 && (
+        <LivePopupCard
+          cards={popups.cards}
+          lang={lang === 'en' ? 'en' : 'el'}
+          onOpen={to => {
+            popups.close();
+            if (to === '#bell') setNotificationOpen(true);
+            else navigate(to);
+          }}
+          onClose={popups.close}
+        />
       )}
       {conflict && (
         <div className="toast sync-conflict-toast" role="alert">

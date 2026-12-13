@@ -568,3 +568,89 @@ html body .change-password-fields .auth-input:focus-within {
 html body .change-password-fields .auth-input input:focus-visible {
   outline: none;
 }
+
+/* The corner popups (useLivePopups): one new thing with the button to its screen, or several as one list. */
+html body .toast.live-popup {
+  width: min(400px, calc(100vw - 32px));
+  padding: 16px 18px 16px 20px;
+  gap: 4px;
+  border-radius: 14px;
+}
+html body .toast.live-popup.tone-ok {
+  box-shadow:
+    inset 5px 0 0 #3ccf8e,
+    0 18px 42px rgba(10, 39, 52, 0.3);
+}
+html body .toast.live-popup.tone-warn {
+  box-shadow:
+    inset 5px 0 0 var(--c-amber-70),
+    0 18px 42px rgba(10, 39, 52, 0.3);
+}
+html body .toast.live-popup.tone-danger {
+  background: linear-gradient(135deg, #9c1f27, #7a151c);
+  box-shadow:
+    inset 5px 0 0 #ffb3b3,
+    0 18px 42px rgba(60, 10, 10, 0.35);
+}
+html body .toast.live-popup strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 26px;
+  font-size: 16px;
+  color: var(--c-white);
+}
+html body .toast.live-popup p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-line;
+  color: #d9eef3;
+}
+html body .toast.live-popup.tone-danger p {
+  color: #ffe1e1;
+}
+html body .toast.live-popup ul {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+html body .toast.live-popup li {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+}
+html body .toast.live-popup li span {
+  font-size: 13px;
+  color: var(--c-white);
+}
+html body .toast.live-popup button.live-popup-x {
+  top: 12px;
+  right: 12px;
+}
+html body .toast.live-popup .live-popup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+html body .toast.live-popup .live-popup-actions button {
+  position: static;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--c-white);
+  color: #0b3242;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+html body .toast.live-popup.tone-danger .live-popup-actions button {
+  color: #7a151c;
+}
+html body .toast.live-popup .live-popup-actions button.ghost {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: var(--c-white);
+}
