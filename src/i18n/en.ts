@@ -2327,8 +2327,6 @@ export const en: Record<string, string> = {
   '{0}: έχει ήδη σαρωθεί.': '{0}: already scanned.',
   '{0} αντικείμενα παραλήφθηκαν στο {1}.': '{0} items received at {1}.',
   'Ολοκλήρωση παραλαβής · {0}': 'Complete pickup · {0}',
-  'Υπογραφή υπαλλήλου Αποστείρωσης (κωδικός χρήστη + συνθηματικό)':
-    'Signature of the Sterilization staff member (user code + password)',
   'Υπογράφει ο υπάλληλος της Αποστείρωσης που φέρνει τα αντικείμενα.':
     'The Sterilization staff member bringing the items signs.',
   'Προαιρετική παρατήρηση για ολόκληρη την παραλαβή…': 'Optional note for the whole pickup…',
@@ -2454,6 +2452,7 @@ export const en: Record<string, string> = {
   'QR υπογραφής παράδοσης': 'Handover signature QR',
   'Το QR μου': 'My QR',
   'Δείξτε το στην Αποστείρωση για να υπογράψετε την παράδοση.': 'Show it to Sterilization to sign the handover.',
+  'Δείξτε το στο τμήμα για να υπογράψετε την παράδοση.': 'Show it to the department to sign the handover.',
   'Το QR δεν φορτώθηκε. Ελέγξτε τη σύνδεση.': 'The QR did not load. Check the connection.',
   'Αλλάζει κάθε 30 δευτερόλεπτα και ισχύει μία φορά.': 'It changes every 30 seconds and works once.',
   'Σαρώστε το QR από το κινητό του άλλου προσώπου («Το QR μου»).': "Scan the QR on the other person's phone (“My QR”).",

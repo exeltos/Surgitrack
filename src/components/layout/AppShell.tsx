@@ -15,6 +15,7 @@ import {
   Menu,
   Pin,
   PinOff,
+  QrCode,
   Minus,
   Plus,
   ScanBarcode,
@@ -54,6 +55,8 @@ import Briefing from './Briefing';
 import {whatsNewDue} from './whatsNewDue';
 import {briefingDue} from './briefingDue';
 import LivePopupCard from './LivePopupCard';
+import MyPassDialog from './MyPassDialog';
+import {hasHandoverPass} from '../../modules/scan/passRole';
 import {useLivePopups} from './useLivePopups';
 import {useScrollHints} from './useScrollHints';
 import {hasScreenGuide} from './guidedScreens';
@@ -172,6 +175,8 @@ export default function AppShell({
   const [a11y, setA11y] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  // «Το QR μου» from the account menu (a department or Sterilization person signing a handover by QR).
+  const [passOpen, setPassOpen] = useState(false);
   // «Οδηγός οθόνης»: opened from the top bar on the screen the person is on.
   const [guideOpen, setGuideOpen] = useState(false);
   const [enteringDemo, setEnteringDemo] = useState(false);
@@ -602,6 +607,18 @@ export default function AppShell({
                   >
                     <KeyRound size={16} /> {tr('Αλλαγή κωδικού')}
                   </button>
+                  {hasHandoverPass(role) && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAccountOpen(false);
+                        setPassOpen(true);
+                      }}
+                    >
+                      <QrCode size={16} /> {tr('Το QR μου')}
+                    </button>
+                  )}
                   {logout && (
                     <button type="button" role="menuitem" onClick={logout}>
                       <LogOut size={16} /> {lang === 'el' ? 'Αποσύνδεση' : 'Sign out'}
@@ -708,6 +725,7 @@ export default function AppShell({
           <HelpCenter onClose={() => setHelpOpen(false)} screens={helpScreens} />
         </Suspense>
       )}
+      {passOpen && <MyPassDialog onClose={() => setPassOpen(false)} />}
       {sinceSignIn === 'news' && (
         <WhatsNewDialog
           lang={lang === 'en' ? 'en' : 'el'}

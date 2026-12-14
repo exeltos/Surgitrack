@@ -125,7 +125,10 @@ export const passFromScan = (scanned: string): string | null => {
  */
 export async function requestHandoverPass(department: string): Promise<{pass: string; expiresAt: number} | null> {
   if (isDemoHandover()) {
-    const person = DEMO_HANDOVER_PEOPLE.find(p => p.department === department) || DEMO_HANDOVER_PEOPLE[0];
+    const person =
+      department === DEMO_HANDOVER_STERILIZATION.department
+        ? DEMO_HANDOVER_STERILIZATION
+        : DEMO_HANDOVER_PEOPLE.find(p => p.department === department) || DEMO_HANDOVER_PEOPLE[0];
     return {pass: `DEMO:${person.code}`, expiresAt: Date.now() + 45_000};
   }
   const {data, error} = await supabase.functions.invoke<{pass: string; expires_at: string}>('handover-pass', {
