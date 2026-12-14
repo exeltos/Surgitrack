@@ -57,6 +57,8 @@ import {briefingDue} from './briefingDue';
 import LivePopupCard from './LivePopupCard';
 import MyPassDialog from './MyPassDialog';
 import {hasHandoverPass} from '../../modules/scan/passRole';
+import {useHasModule} from '../../data/cloud/modulesContext';
+import {countsAtDepartment} from '../../core/surgicalCount';
 import {useLivePopups} from './useLivePopups';
 import {useScrollHints} from './useScrollHints';
 import {hasScreenGuide} from './guidedScreens';
@@ -145,6 +147,9 @@ export default function AppShell({
   } = useSurgi();
   const syncInfo = useSyncInfo();
   const {systemSettings} = useLibraries();
+  // The department's own counts: only with the instrument count, for a department that counts.
+  const withCount = useHasModule('SURGICAL_COUNT');
+  const ownCounts = withCount && countsAtDepartment(currentUser.department, systemSettings.surgicalCountDepartments);
   const idleLockMinutes = systemSettings.idleLockMinutes ?? DEFAULT_IDLE_LOCK_MINUTES;
   const syncStatus = syncInfo.status;
   const realtimeLive = useRealtimeLive();
@@ -267,6 +272,7 @@ export default function AppShell({
       : navigationFor(role, can)
   )
     .filter(item => item.to !== '/hospital' || hospitalAdmin)
+    .filter(item => item.to !== '/department/counts' || ownCounts)
     // The list of all hospitals is the platform admin's, outside Demo.
     .filter(item => item.to !== '/studio?tab=platform' || actingAsPlatformOwner())
     // So are the Sterilization flow, the roles & permissions and the settings: a hospital admin works within them.
