@@ -58,11 +58,12 @@ describe('Reports', {timeout: 15_000}, () => {
     else expect(within(results()).getByText('Δεν υπάρχουν αποτελέσματα')).toBeInTheDocument();
   });
 
-  it('has seven reports: Set composition prints from the Set card', () => {
+  it('has eight reports: Set composition prints from the Set card', () => {
     renderPage(<ReportsPage />);
-    // The seven reports on one row of tabs, no row of categories over them.
+    // The eight reports on one row of tabs (the instrument counts with the hospital's count), no row of categories.
     expect(document.querySelectorAll('.reports-category')).toHaveLength(0);
-    expect(document.querySelectorAll('.reports-catalog-item')).toHaveLength(7);
+    expect(document.querySelectorAll('.reports-catalog-item')).toHaveLength(8);
+    expect(screen.getByRole('button', {name: 'Καταμετρήσεις εργαλείων'})).toBeInTheDocument();
     expect(screen.queryByRole('button', {name: /^Σύνθεση Σετ/})).not.toBeInTheDocument();
   });
 

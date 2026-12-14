@@ -1,5 +1,19 @@
 /** English UI text, keyed by the Greek text shown in the Greek UI (see i18n/index.ts). */
 export const en: Record<string, string> = {
+  'Για έλεγχο της καταμέτρησης εργαλείων: τι μετρήθηκε, τι έλειπε και ποιος υπέγραψε.':
+    'To check the instrument counts: what was counted, what was missing and who signed.',
+  'Καταμετρήσεις εργαλείων': 'Instrument counts',
+  Καταμετρήσεις: 'Counts',
+  'Οι υπογεγραμμένες καταμετρήσεις των τμημάτων πριν την αποστολή στην Αποστείρωση.':
+    'The departments’ signed counts before sending to Sterilization.',
+  Πλήρης: 'Complete',
+  Πλήρεις: 'Complete',
+  'Με ελλείψεις': 'With shortages',
+  'Μόνο με ελλείψεις': 'Only with shortages',
+  'Ένα-ένα': 'One by one',
+  Μετρήθηκαν: 'Counted',
+  Τρόπος: 'How',
+  Υπέγραψε: 'Signed by',
   'Υπογραφή παραδίδοντα': 'Signature of who hands over',
   'Παραλαμβάνει:': 'Received by:',
   'Ρυθμίσεις για': 'Settings for',

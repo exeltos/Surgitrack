@@ -21,7 +21,12 @@ type Store = ReturnType<typeof useSurgi>;
 export type ReportInput = Pick<
   Store,
   'sets' | 'tools' | 'retiredTools' | 'issues' | 'processLoads' | 'sterilizationReleases' | 'receipts' | 'deliveries'
-> & {warningThreshold: number; movements?: Store['movements']; sterilizationCycles?: Store['sterilizationCycles']};
+> & {
+  warningThreshold: number;
+  movements?: Store['movements'];
+  sterilizationCycles?: Store['sterilizationCycles'];
+  counts?: Store['counts'];
+};
 /** The chosen filters; 'ALL' is no filter. */
 export type ReportFilters = {
   group: InventoryGroup;
@@ -36,6 +41,8 @@ export type ReportFilters = {
   sterilizerName: string;
   expiryState: string;
   signature: string;
+  /** The instrument counts: 'MISSING' keeps only those with something missing or damaged. */
+  countResult?: string;
 };
 
 /** One report's columns and rows. */
@@ -451,6 +458,52 @@ export function buildReport(
         {key: 'deliveredBy', label: tr('Παρέδωσε')},
         {key: 'receivedBy', label: tr('Παρέλαβε')},
         {key: 'signature', label: tr('Υπογραφή άλλου μέρους')},
+      ],
+      rows: rows as Row[],
+    };
+  }
+  if (active === 'counts') {
+    // Every signed instrument count, the newest first. The patient code is never listed: it is on the signed form only.
+    // (Its note only repeats what is missing, so it has no column.)
+    const toolName = new Map(tools.map(t => [t.barcode, t.name]));
+    const rows = (input.counts || [])
+      .filter(c => c.signed !== false)
+      .map(c => {
+        const asset = c.assetKind === 'TOOL' ? tools.find(t => t.id === c.setId) : sets.find(s => s.id === c.setId);
+        return {count: c, asset};
+      })
+      .filter(({asset}) => department === 'ALL' || asset?.department === department)
+      .filter(({count}) => !filters.countResult || filters.countResult === 'ALL' || count.result !== 'OK')
+      .sort((a, b) => sortableTime(b.count.at) - sortableTime(a.count.at))
+      .map(({count: c, asset}) => ({
+        at: c.at,
+        kind: c.assetKind === 'TOOL' ? 'Εργαλείο' : 'Σετ',
+        barcode: asset?.barcode || '—',
+        name: asset?.name || '—',
+        department: asset?.department || '—',
+        counted: `${c.counted}/${c.expected}`,
+        result: c.result === 'OK' ? 'Πλήρης' : c.result === 'DAMAGE' ? 'Φθορά' : 'Ελλείψεις',
+        resultCode: c.result,
+        missing:
+          (c.missing || []).map(barcode => [barcode, toolName.get(barcode)].filter(Boolean).join(' ')).join(', ') ||
+          '—',
+        mode: c.mode === 'BULK' ? tr('Όλα παρόντα') : c.mode === 'ITEM' ? tr('Ένα-ένα') : '—',
+        by: c.by || '—',
+        // On screen only: the count whose signed form the row opens.
+        countId: c.id,
+      }));
+    return {
+      columns: [
+        {key: 'at', label: tr('Ημερομηνία')},
+        {key: 'kind', label: tr('Τύπος')},
+        {key: 'barcode', label: 'Barcode'},
+        {key: 'name', label: tr('Ονομασία')},
+        {key: 'department', label: tr('Τμήμα')},
+        {key: 'counted', label: tr('Μετρήθηκαν')},
+        {key: 'result', label: tr('Αποτέλεσμα')},
+        {key: 'missing', label: tr('Λείπουν')},
+        {key: 'mode', label: tr('Τρόπος')},
+        {key: 'by', label: tr('Υπέγραψε')},
       ],
       rows: rows as Row[],
     };
