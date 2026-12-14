@@ -17,10 +17,15 @@ with problems(organization_id, check_name, n) as (
   select organization_id, 'Set on an instrument that is not a Set member', count(*)
     from public.instruments where mode <> 'SET_MEMBER' and set_id is not null group by 1
   union all
+  -- A Set counted short (the department's count or Sterilization's receipt check) holds fewer than its members
+  -- until the shortage is resolved: its open «Έλλειψη» report explains the difference.
   select s.organization_id, 'Set count differs from its instruments', count(*)
     from public.instrument_sets s
    where s.actual <> (select count(*) from public.instruments i
                        where i.organization_id = s.organization_id and i.set_id = s.id and i.state <> 'RETIRED')
+     and not exists (select 1 from public.issues r
+                      where r.organization_id = s.organization_id and r.status = 'OPEN' and r.type = 'Έλλειψη'
+                        and r.asset like s.barcode || ' %')
    group by 1
   union all
   -- Ready straight from a sterilization stage (logged by the database) with no release of a passed cycle
