@@ -38,6 +38,17 @@ export function reportSummary(active: ReportId, rows: Row[], warningThreshold: n
         test: r => r.status === 'Αποσύρθηκε',
       },
     ];
+  if (active === 'counts')
+    return [
+      {label: tr('Σύνολο'), value: rows.length, test: all},
+      {label: tr('Πλήρεις'), value: count(rows, r => r.resultCode === 'OK'), test: r => r.resultCode === 'OK'},
+      {
+        label: tr('Με ελλείψεις'),
+        value: count(rows, r => r.resultCode !== 'OK'),
+        tone: 'warn',
+        test: r => r.resultCode !== 'OK',
+      },
+    ];
   if (active === 'corrections')
     return [
       {label: tr('Σύνολο'), value: rows.length, test: all},

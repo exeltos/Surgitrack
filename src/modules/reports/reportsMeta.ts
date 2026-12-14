@@ -1,4 +1,4 @@
-import {Activity, Boxes, CalendarClock, Flame, FileText, PenLine, Undo2, Wrench} from 'lucide-react';
+import {Activity, Boxes, CalendarClock, ClipboardCheck, Flame, FileText, PenLine, Undo2, Wrench} from 'lucide-react';
 import {displayAssetName} from '../../core/demoNames';
 import {escapeHtml} from '../../core/escapeHtml';
 import {getI18nLang, tr, trData} from '../../i18n';
@@ -25,7 +25,7 @@ export const INDICATOR: Record<string, string> = {
 };
 export const indicatorText = (value?: string) => (value && INDICATOR[value] ? tr(INDICATOR[value]) : '—');
 
-export type ReportId = 'inventory' | 'issues' | 'usage' | 'loads' | 'expiry' | 'handovers' | 'corrections';
+export type ReportId = 'inventory' | 'issues' | 'usage' | 'loads' | 'expiry' | 'handovers' | 'counts' | 'corrections';
 /** How the equipment inventory is grouped. */
 export type InventoryGroup = 'department' | 'specialty';
 export type Row = Record<string, string | number>;
@@ -121,6 +121,15 @@ export const reports: Array<{
     icon: PenLine,
   },
   {
+    id: 'counts',
+    group: 'HANDOVER',
+    purpose: 'Για έλεγχο της καταμέτρησης εργαλείων: τι μετρήθηκε, τι έλειπε και ποιος υπέγραψε.',
+    title: 'Καταμετρήσεις εργαλείων',
+    tab: 'Καταμετρήσεις',
+    description: 'Οι υπογεγραμμένες καταμετρήσεις των τμημάτων πριν την αποστολή στην Αποστείρωση.',
+    icon: ClipboardCheck,
+  },
+  {
     id: 'corrections',
     group: 'HANDOVER',
     purpose: 'Για έλεγχο διορθώσεων: τι αναιρέθηκε ή γύρισε πίσω, από ποιον και γιατί.',
@@ -143,6 +152,7 @@ export const TRANSLATED_COLUMNS = new Set([
   'to',
   'reason',
   'action',
+  'result',
 ]);
 /** Report cells holding a Set or instrument name (in the Demo's English, translated: see core/demoNames). */
 const NAME_COLUMNS = new Set(['name', 'asset']);

@@ -15,7 +15,7 @@ import {useProgressiveList} from '../../core/useProgressiveList';
 import {SortTh} from '../../components/ui/SortHeader';
 import {useTableSort} from '../../components/ui/useTableSort';
 import {displaySortValue} from '../../core/tableSort';
-import {tr, trData} from '../../i18n';
+import {getI18nLang, tr, trData} from '../../i18n';
 import HistoryWindowNote from '../../components/ui/HistoryWindowNote';
 import StatusBadge from '../../components/ui/StatusBadge';
 import {
@@ -23,6 +23,7 @@ import {
   cellText,
   genericReportHtml,
   reports,
+  sortableTime,
   stateLabel,
   type InventoryGroup,
   type ReportId,
@@ -31,12 +32,16 @@ import {
 import {buildReport} from './buildReport';
 import {handoverKey, handoverSlipHtml, type HandoverKind} from '../sterilization/printHandover';
 import {parseDisplayDate} from '../../core/displayDate';
+import {useHasModule} from '../../data/cloud/modulesContext';
+import {countFormBody} from '../../components/department/printCountForm';
+import {escapeHtml} from '../../core/escapeHtml';
 
 /** The reports of things that happened on a day, and the column with that day: they can be cut to a period. */
 const DATE_OF: Partial<Record<ReportId, string>> = {
   issues: 'created',
   loads: 'loaded',
   handovers: 'at',
+  counts: 'at',
   corrections: 'at',
 };
 /** A day as the date fields hold it (YYYY-MM-DD), for comparing. */
@@ -59,11 +64,17 @@ export default function ReportsPage() {
     receipts,
     deliveries,
     movements,
+    counts,
+    preparations,
+    organizationName,
   } = useSurgi();
+  // The instrument counts report is there only for a hospital with the instrument count.
+  const withCount = useHasModule('SURGICAL_COUNT');
+  const shownReports = reports.filter(r => r.id !== 'counts' || withCount);
   const warningThreshold = useLibraries().systemSettings.usageWarningThreshold;
   // The report open is in the address (?report=…): «Πίσω» returns to the one before, and a link opens it.
   const [params, setParams] = useSearchParams();
-  const active: ReportId = reports.some(r => r.id === params.get('report'))
+  const active: ReportId = shownReports.some(r => r.id === params.get('report'))
     ? (params.get('report') as ReportId)
     : 'inventory';
   const setActive = (id: ReportId) => {
@@ -86,6 +97,7 @@ export default function ReportsPage() {
   const [sterilizerName, setSterilizerName] = useState('ALL');
   const [expiryState, setExpiryState] = useState('ALL');
   const [signature, setSignature] = useState('ALL');
+  const [countResult, setCountResult] = useState('ALL');
   // The period (from, to), for the reports of things that happened on a day.
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -139,6 +151,7 @@ export default function ReportsPage() {
           deliveries,
           warningThreshold,
           movements,
+          counts,
         },
         {
           group,
@@ -153,6 +166,7 @@ export default function ReportsPage() {
           sterilizerName,
           expiryState,
           signature,
+          countResult,
         },
       ),
     [
@@ -180,6 +194,8 @@ export default function ReportsPage() {
       deliveries,
       signature,
       movements,
+      counts,
+      countResult,
     ],
   );
 
@@ -241,6 +257,38 @@ export default function ReportsPage() {
         html: handoverSlipHtml(kind, records),
       });
   };
+  // A count's signed form (parts A and B), as printed from the Set: the composition and release before the count.
+  const openCount = (countId: string) => {
+    const count = counts.find(c => c.id === countId);
+    if (!count) return;
+    const tool = count.assetKind === 'TOOL';
+    const asset = tool ? tools.find(t => t.id === count.setId) : sets.find(x => x.id === count.setId);
+    if (!asset) return;
+    const countedAt = sortableTime(count.at);
+    const before = <T,>(records: T[], at: (record: T) => string) =>
+      records
+        .filter(r => !countedAt || sortableTime(at(r)) <= countedAt)
+        .sort((a, b) => sortableTime(at(b)) - sortableTime(at(a)))[0];
+    const title = tr('Καταμέτρηση {0}', asset.barcode);
+    const body = countFormBody({
+      asset,
+      items: tool ? [asset] : tools.filter(t => t.setId === asset.id && t.state !== 'RETIRED'),
+      hospital: organizationName,
+      preparation: before(
+        preparations.filter(r => r.assetId === asset.id),
+        r => r.at,
+      ),
+      release: before(
+        sterilizationReleases.filter(r => r.assetId === asset.id && r.decision === 'RELEASED'),
+        r => r.releasedAt,
+      ),
+      count,
+    });
+    setPreview({
+      title,
+      html: `<!doctype html><html lang="${getI18nLang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title>${body}</body></html>`,
+    });
+  };
   // Filters of the chosen report, in one "Filters" button; "ALL" is the empty choice.
   const choice = (value: string, set: (value: string) => void) => ({
     value: value === 'ALL' ? '' : value,
@@ -265,6 +313,7 @@ export default function ReportsPage() {
     active === 'usage' ||
     active === 'expiry' ||
     active === 'handovers' ||
+    active === 'counts' ||
     active === 'corrections'
       ? [
           {
@@ -370,6 +419,16 @@ export default function ReportsPage() {
               {value: 'VERIFIED', label: tr('Επιβεβαιωμένη')},
             ],
             ...choice(signature, setSignature),
+          },
+        ]
+      : []),
+    ...(active === 'counts'
+      ? [
+          {
+            key: 'countResult',
+            placeholder: tr('Όλα τα αποτελέσματα'),
+            options: [{value: 'MISSING', label: tr('Μόνο με ελλείψεις')}],
+            ...choice(countResult, setCountResult),
           },
         ]
       : []),
@@ -513,6 +572,7 @@ export default function ReportsPage() {
       sterilizerName,
       expiryState,
       signature,
+      countResult,
       dateFrom,
       dateTo,
       query,
@@ -548,7 +608,7 @@ export default function ReportsPage() {
             <div className="reports-catalog-list" role="group" aria-label={tr('Αναφορές')}>
               {/* Every report on one row of tabs (no row of categories over them): its short name, its title in the
                   tooltip and for screen readers. */}
-              {reports.map(report => {
+              {shownReports.map(report => {
                 const Icon = report.icon;
                 return (
                   <button
@@ -694,12 +754,24 @@ export default function ReportsPage() {
                             className={
                               active === 'issues' && row.issueId
                                 ? `report-row-open${inIssueGroup ? ' report-in-group' : ''}`
-                                : undefined
+                                : active === 'counts' && row.countId
+                                  ? 'report-row-open'
+                                  : undefined
                             }
                             onClick={
-                              active === 'issues' && row.issueId ? () => setOpenIssue(String(row.issueId)) : undefined
+                              active === 'issues' && row.issueId
+                                ? () => setOpenIssue(String(row.issueId))
+                                : active === 'counts' && row.countId
+                                  ? () => openCount(String(row.countId))
+                                  : undefined
                             }
-                            title={active === 'issues' && row.issueId ? tr('Λεπτομέρειες') : undefined}
+                            title={
+                              active === 'issues' && row.issueId
+                                ? tr('Λεπτομέρειες')
+                                : active === 'counts' && row.countId
+                                  ? tr('Έντυπο καταμέτρησης')
+                                  : undefined
+                            }
                           >
                             {tableColumns.map(c => (
                               <td
@@ -710,7 +782,8 @@ export default function ReportsPage() {
                                     ? 'mono'
                                     : c.key === 'name'
                                       ? 'report-cell-name'
-                                      : c.key === 'signature' && row.signature === tr('Μη επιβεβαιωμένη')
+                                      : (c.key === 'signature' && row.signature === tr('Μη επιβεβαιωμένη')) ||
+                                          (c.key === 'result' && row.resultCode && row.resultCode !== 'OK')
                                         ? 'report-cell-warn'
                                         : ''
                                 }
