@@ -34,6 +34,7 @@ import {getI18nLang, tr, trData} from '../../i18n';
 import {useSurgi} from '../../store/SurgiStore';
 import {SCAN_PATH, isScanStandalone} from './scanApp';
 import DeliverStation from './stations/DeliverStation';
+import {hasHandoverPass} from './passRole';
 import OwnerEntry from './OwnerEntry';
 import ListsStation from './stations/ListsStation';
 import LoadStation from './stations/LoadStation';
@@ -66,12 +67,12 @@ const managesSterilization = (user: SessionUser) =>
 
 const stations = (): Station[] => [
   {
-    // A department person's QR: shown at a handover, Sterilization scans it in place of their password.
+    // The person's QR: shown at a handover, the other party scans it in place of their password.
     path: 'pass',
     title: tr('Το QR μου'),
     icon: <QrCode size={26} />,
     tone: 'pass',
-    only: user => user.role === 'DEPARTMENT',
+    only: user => hasHandoverPass(user.role),
   },
   {
     path: 'send',

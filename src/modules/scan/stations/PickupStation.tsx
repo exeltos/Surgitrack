@@ -9,6 +9,7 @@ import HandoverSignature from '../../sterilization/HandoverSignature';
 import type {SterilizationRow} from '../../sterilization/sterilizationTypes';
 import {departmentOf, findScanned} from '../findScanned';
 import ScanCamera from '../ScanCamera';
+import PassScanner from '../PassScanner';
 import {ScanWaiting, ScanDone, ScanItemList, ScanRefused, ScanScreen} from '../ScanParts';
 import {useScanAnswers} from '../useScanAnswers';
 import {useLibraries} from '../../../core/LibraryStore';
@@ -156,8 +157,10 @@ export default function PickupStation({onStations}: {onStations: () => void}) {
           </div>
         )}
         <section className="scan-sign">
+          {/* The Sterilization person shows «Το QR μου»; the username and password stay for who has no phone. */}
+          {!signer && <PassScanner assetIds={items.map(item => item.id)} onSigned={setSigner} />}
           <HandoverSignature
-            label={tr('Υπογραφή υπαλλήλου Αποστείρωσης (κωδικός χρήστη + συνθηματικό)')}
+            label={tr('ή με κωδικό χρήστη και συνθηματικό')}
             department="Κεντρική Αποστείρωση"
             signer={signer}
             assetIds={items.map(item => item.id)}

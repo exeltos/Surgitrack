@@ -654,3 +654,22 @@ html body .toast.live-popup .live-popup-actions button.ghost {
   background: transparent;
   color: var(--c-white);
 }
+
+/* «Το QR μου» from the account menu: the phone's QR card in a small window. */
+html body .my-pass-dialog {
+  width: min(380px, calc(100vw - 32px));
+}
+html body .my-pass-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+html body .my-pass-dialog .my-pass-close {
+  border: 0;
+  background: transparent;
+  color: var(--c-gray-45);
+  cursor: pointer;
+}
+html body .my-pass-dialog .scan-pass {
+  padding: 0 20px 20px;
+}

@@ -316,9 +316,11 @@ describe('ScanApp: «Το QR μου» for a department', () => {
     expect(screen.getByText('Αλλάζει κάθε 30 δευτερόλεπτα και ισχύει μία φορά.')).toBeInTheDocument();
   });
 
-  it('is not a station of Sterilization', () => {
+  it('is a station of Sterilization too, shown at the department', async () => {
     renderPage(<ScanApp onLogout={() => undefined} />, {path: '/scan'});
-    expect(screen.queryByText('Το QR μου')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name: /Το QR μου/}));
+    expect(await screen.findByRole('img', {name: 'QR υπογραφής παράδοσης'})).toBeInTheDocument();
+    expect(screen.getByText('Δείξτε το στο τμήμα για να υπογράψετε την παράδοση.')).toBeInTheDocument();
   });
 });
 
@@ -334,6 +336,17 @@ describe('ScanApp: a handover signed with the other person’s QR', () => {
     // The Demo person of Αίθουσα Τοκετών shows their QR.
     typeBarcode('SURGITRACK-PASS:DEMO:TK1042');
     expect(await screen.findByText('TK1042')).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: /Ολοκλήρωση παραλαβής · 1/})).toBeEnabled();
+  });
+
+  it('pickup at the department: the Sterilization person’s QR signs in place of their password', async () => {
+    const theatre = {id: 'u-or', name: 'Νοσηλεύτρια', role: 'DEPARTMENT' as const, department: 'Χειρουργείο'};
+    renderPage(<ScanApp onLogout={() => undefined} />, {path: '/scan/pickup', signedIn: theatre});
+    typeBarcode('S000322');
+    fireEvent.click(screen.getByRole('button', {name: 'Συνέχεια · 1'}));
+    expect(screen.getByText('Σάρωση QR του άλλου προσώπου')).toBeInTheDocument();
+    typeBarcode('SURGITRACK-PASS:DEMO:ST1001');
+    expect(await screen.findByText('ST1001')).toBeInTheDocument();
     expect(screen.getByRole('button', {name: /Ολοκλήρωση παραλαβής · 1/})).toBeEnabled();
   });
 });

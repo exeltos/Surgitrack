@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import {Search, X} from 'lucide-react';
 import {useAppPreferences} from '../../core/AppPreferences';
 import FilterMenu, {type SelectFilter} from './FilterMenu';
+import {useNarrowScreen} from '../../core/useNarrowScreen';
 
 type Props = {
   query: string;
@@ -27,6 +28,8 @@ export default function AssetFilterBar({
   extra,
 }: Props) {
   const {lang} = useAppPreferences();
+  // On a phone the long hint is cut («Ονομασία, κωδικός ή ba…»): a short one that fits.
+  const narrow = useNarrowScreen();
   const L = (el: string, en: string) => (lang === 'el' ? el : en);
   const activeFilters = filters.filter(filter => filter.value !== '').length;
   const active = query.trim() !== '' || activeFilters > 0;
@@ -49,7 +52,11 @@ export default function AssetFilterBar({
               onSubmitQuery(query);
             }
           }}
-          placeholder={placeholder || L('Αναζήτηση με ονομασία, κωδικό ή barcode…', 'Search by name, code or barcode…')}
+          placeholder={
+            narrow
+              ? L('Αναζήτηση…', 'Search…')
+              : placeholder || L('Αναζήτηση με ονομασία, κωδικό ή barcode…', 'Search by name, code or barcode…')
+          }
         />
       </div>
       <FilterMenu filters={filters} />
