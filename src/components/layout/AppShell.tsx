@@ -55,6 +55,7 @@ import {whatsNewDue} from './whatsNewDue';
 import {briefingDue} from './briefingDue';
 import LivePopupCard from './LivePopupCard';
 import {useLivePopups} from './useLivePopups';
+import {useScrollHints} from './useScrollHints';
 import {hasScreenGuide} from './guidedScreens';
 import {APP_VERSION} from '../../config/appMeta';
 import {tr} from '../../i18n';
@@ -314,6 +315,7 @@ export default function AppShell({
     openNotifications,
   } = useShellNotifications({hospitalId, pendingAccess});
   const popups = useLivePopups(accessRequests);
+  useScrollHints();
   const toolModeOf = (id: string) => tools.find(t => t.id === id)?.mode;
   const assetDetailMode = /^\/(tools|sets)\/[^/]+$/.test(location.pathname);
   const departmentMode = location.pathname === '/department' || location.pathname === '/department/tools';

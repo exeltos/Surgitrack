@@ -1613,3 +1613,39 @@ html body .scan-clips small {
   color: #b3261e;
   font-weight: 600;
 }
+
+@media (max-width: 900px) {
+  /* The lists that scroll inside themselves on a phone: room at their end, so «Σάρωση» never covers the last row. */
+  html
+    body
+    .content
+    :is(
+      .department-asset-list,
+      .list-scroll-panel,
+      .ledger-scroll,
+      .reports-result-body,
+      .replacements-table,
+      .trace-page,
+      .set-tool-list,
+      .asset-detail-scroll
+    ) {
+    padding-bottom: 88px;
+  }
+  /* A strip that scrolls sideways fades at the edge where there is more (useScrollHints). */
+  html body .scroll-more-right {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  }
+  html body .scroll-more-left {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+  }
+  html body .scroll-more-left.scroll-more-right {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  }
+  /* Traceability on a phone: the list is the page; the empty «διαλέξτε ένα Σετ» card under it says nothing. */
+  html body .content section:has(> .trace-split-empty) {
+    display: none;
+  }
+}
