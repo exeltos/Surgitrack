@@ -158,3 +158,16 @@ describe('Reports', {timeout: 15_000}, () => {
     // Every row of the demo data, rendered three times: slow on a busy CI runner.
   }, 20_000);
 });
+
+describe("A department's own counts", {timeout: 15_000}, () => {
+  it('lists only that department’s signed counts, with no report tabs and no choice of department', () => {
+    renderPage(<ReportsPage only="counts" department="Χειρουργείο" />);
+    expect(screen.getByRole('heading', {level: 1, name: 'Καταμετρήσεις εργαλείων'})).toBeInTheDocument();
+    expect(document.querySelector('.reports-catalog-list')).toBeNull();
+    // The department's column goes (every row is its own): the demo's operating theatre has one signed count.
+    expect(within(results()).queryByRole('columnheader', {name: /Τμήμα/})).toBeNull();
+    expect(column('Ονομασία')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', {name: /Φίλτρα/}));
+    expect(screen.queryByRole('combobox', {name: 'Όλα τα τμήματα'})).not.toBeInTheDocument();
+  });
+});

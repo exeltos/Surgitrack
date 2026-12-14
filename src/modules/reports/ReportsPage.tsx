@@ -52,7 +52,11 @@ import {reportSummary} from './reportSummary';
 import LoadCell, {IssueCell} from './loadCells';
 import IssueDetailDialog from './IssueDetailDialog';
 
-export default function ReportsPage() {
+/**
+ * The reports. With `only`, one report on its own page (a department's own instrument counts): no row of report
+ * tabs, and with `department` the list is that department's only.
+ */
+export default function ReportsPage({only, department: ownDepartment}: {only?: ReportId; department?: string} = {}) {
   const {
     sets,
     tools,
@@ -74,9 +78,11 @@ export default function ReportsPage() {
   const warningThreshold = useLibraries().systemSettings.usageWarningThreshold;
   // The report open is in the address (?report=…): «Πίσω» returns to the one before, and a link opens it.
   const [params, setParams] = useSearchParams();
-  const active: ReportId = shownReports.some(r => r.id === params.get('report'))
-    ? (params.get('report') as ReportId)
-    : 'inventory';
+  const active: ReportId = only
+    ? only
+    : shownReports.some(r => r.id === params.get('report'))
+      ? (params.get('report') as ReportId)
+      : 'inventory';
   const setActive = (id: ReportId) => {
     if (id !== active) setParams({report: id});
   };
@@ -86,7 +92,8 @@ export default function ReportsPage() {
   // «Πίσω» to another report: its list starts closed, as when its button is pressed.
   useEffect(() => setView(null), [active]);
   const [group, setGroup] = useState<InventoryGroup>('department');
-  const [department, setDepartment] = useState('ALL');
+  const [chosenDepartment, setDepartment] = useState('ALL');
+  const department = ownDepartment || chosenDepartment;
   const [specialty, setSpecialty] = useState('ALL');
   const [assetKind, setAssetKind] = useState('ALL');
   const [status, setStatus] = useState('ALL');
@@ -295,180 +302,184 @@ export default function ReportsPage() {
     onChange: (next: string) => set(next || 'ALL'),
   });
   const byDepartment = active === 'inventory';
-  const reportFilters: SelectFilter[] = [
-    // The inventory is grouped by department (the default) or by specialty.
-    ...(byDepartment
-      ? [
-          {
-            key: 'group',
-            placeholder: tr('Ομαδοποίηση ανά τμήμα'),
-            options: [{value: 'specialty', label: tr('Ομαδοποίηση ανά ειδικότητα')}],
-            value: group === 'specialty' ? 'specialty' : '',
-            onChange: (next: string) => setGroup(next === 'specialty' ? 'specialty' : 'department'),
-          },
-        ]
-      : []),
-    ...(byDepartment ||
-    active === 'issues' ||
-    active === 'usage' ||
-    active === 'expiry' ||
-    active === 'handovers' ||
-    active === 'counts' ||
-    active === 'corrections'
-      ? [
-          {
-            key: 'department',
-            placeholder: tr('Όλα τα τμήματα'),
-            options: departments.map(x => ({value: x, label: x})),
-            ...choice(department, setDepartment),
-          },
-        ]
-      : []),
-    ...(byDepartment
-      ? [
-          {
-            key: 'specialty',
-            placeholder: tr('Όλες οι ειδικότητες'),
-            options: specialties.map(x => ({value: x, label: x})),
-            ...choice(specialty, setSpecialty),
-          },
-        ]
-      : []),
-    ...(byDepartment || active === 'usage' || active === 'corrections'
-      ? [
-          {
-            key: 'kind',
-            placeholder: tr('Σετ & εργαλεία'),
-            options: [
-              {value: 'SET', label: tr('Μόνο Σετ')},
-              {value: 'TOOL', label: tr('Μόνο εργαλεία')},
-            ],
-            ...choice(assetKind, setAssetKind),
-          },
-        ]
-      : []),
-    ...(byDepartment
-      ? [
-          {
-            key: 'status',
-            placeholder: tr('Όλες οι καταστάσεις'),
-            options: Object.entries(stateLabel)
-              .filter(([k]) => k !== 'RETIRED')
-              .map(([k, v]) => ({value: k, label: tr(v)})),
-            ...choice(status, setStatus),
-          },
-        ]
-      : []),
-    ...(active === 'issues'
-      ? [
-          {
-            key: 'issueType',
-            placeholder: tr('Όλοι οι τύποι'),
-            options: issueTypes.map(x => ({value: x, label: x})),
-            ...choice(issueType, setIssueType),
-          },
-          {
-            key: 'issueStatus',
-            placeholder: tr('Όλες οι καταστάσεις'),
-            options: [
-              {value: 'OPEN', label: tr('Ανοικτές')},
-              {value: 'RESOLVED', label: tr('Επιλυμένες')},
-              {value: 'RETIRED', label: tr('Αποσύρθηκαν')},
-            ],
-            ...choice(issueStatus, setIssueStatus),
-          },
-        ]
-      : []),
-    ...(active === 'loads'
-      ? [
-          {
-            key: 'loadStatus',
-            placeholder: tr('Όλες οι καταστάσεις'),
-            options: Object.entries(LOAD_STATUS).map(([value, label]) => ({value, label: tr(label)})),
-            ...choice(loadStatus, setLoadStatus),
-          },
-          {
-            key: 'sterilizer',
-            placeholder: tr('Όλοι οι κλίβανοι'),
-            options: sterilizerNames.map(x => ({value: x, label: trData(x)})),
-            ...choice(sterilizerName, setSterilizerName),
-          },
-        ]
-      : []),
-    ...(active === 'expiry'
-      ? [
-          {
-            key: 'expiryState',
-            placeholder: tr('Όλες οι λήξεις'),
-            options: [
-              {value: 'EXPIRING', label: tr('Λήγουν σύντομα')},
-              {value: 'EXPIRED', label: tr('Έληξαν')},
-              {value: 'OK', label: tr('Σε ισχύ')},
-            ],
-            ...choice(expiryState, setExpiryState),
-          },
-        ]
-      : []),
-    ...(active === 'handovers'
-      ? [
-          {
-            key: 'signature',
-            placeholder: tr('Όλες οι υπογραφές'),
-            options: [
-              {value: 'UNVERIFIED', label: tr('Μη επιβεβαιωμένη')},
-              {value: 'VERIFIED', label: tr('Επιβεβαιωμένη')},
-            ],
-            ...choice(signature, setSignature),
-          },
-        ]
-      : []),
-    ...(active === 'counts'
-      ? [
-          {
-            key: 'countResult',
-            placeholder: tr('Όλα τα αποτελέσματα'),
-            options: [{value: 'MISSING', label: tr('Μόνο με ελλείψεις')}],
-            ...choice(countResult, setCountResult),
-          },
-        ]
-      : []),
-    ...(active === 'usage'
-      ? [
-          {
-            key: 'usage',
-            placeholder: tr('Σε χρήση & εκτός χρήσης'),
-            options: [
-              {value: 'CRITICAL', label: tr('Κρίσιμο · 1 έως {0}', warningThreshold)},
-              {value: 'EXHAUSTED', label: tr('Εξαντλημένα · 0 υπόλοιπο')},
-              {value: 'NEW', label: tr('Αχρησιμοποίητα')},
-              {value: 'USED', label: tr('Χρησιμοποιημένα')},
-              {value: 'RETIRED', label: tr('Εκτός χρήσης')},
-            ],
-            ...choice(usageFilter, setUsageFilter),
-          },
-        ]
-      : []),
-    ...(dateKey
-      ? [
-          {
-            key: 'dateFrom',
-            type: 'date' as const,
-            placeholder: tr('Από ημερομηνία'),
-            options: [],
-            value: dateFrom,
-            onChange: setDateFrom,
-          },
-          {
-            key: 'dateTo',
-            type: 'date' as const,
-            placeholder: tr('Έως ημερομηνία'),
-            options: [],
-            value: dateTo,
-            onChange: setDateTo,
-          },
-        ]
-      : []),
-  ];
+  const reportFilters: SelectFilter[] = (
+    [
+      // The inventory is grouped by department (the default) or by specialty.
+      ...(byDepartment
+        ? [
+            {
+              key: 'group',
+              placeholder: tr('Ομαδοποίηση ανά τμήμα'),
+              options: [{value: 'specialty', label: tr('Ομαδοποίηση ανά ειδικότητα')}],
+              value: group === 'specialty' ? 'specialty' : '',
+              onChange: (next: string) => setGroup(next === 'specialty' ? 'specialty' : 'department'),
+            },
+          ]
+        : []),
+      ...(byDepartment ||
+      active === 'issues' ||
+      active === 'usage' ||
+      active === 'expiry' ||
+      active === 'handovers' ||
+      active === 'counts' ||
+      active === 'corrections'
+        ? [
+            {
+              key: 'department',
+              placeholder: tr('Όλα τα τμήματα'),
+              options: departments.map(x => ({value: x, label: x})),
+              ...choice(department, setDepartment),
+            },
+          ]
+        : []),
+      ...(byDepartment
+        ? [
+            {
+              key: 'specialty',
+              placeholder: tr('Όλες οι ειδικότητες'),
+              options: specialties.map(x => ({value: x, label: x})),
+              ...choice(specialty, setSpecialty),
+            },
+          ]
+        : []),
+      ...(byDepartment || active === 'usage' || active === 'corrections'
+        ? [
+            {
+              key: 'kind',
+              placeholder: tr('Σετ & εργαλεία'),
+              options: [
+                {value: 'SET', label: tr('Μόνο Σετ')},
+                {value: 'TOOL', label: tr('Μόνο εργαλεία')},
+              ],
+              ...choice(assetKind, setAssetKind),
+            },
+          ]
+        : []),
+      ...(byDepartment
+        ? [
+            {
+              key: 'status',
+              placeholder: tr('Όλες οι καταστάσεις'),
+              options: Object.entries(stateLabel)
+                .filter(([k]) => k !== 'RETIRED')
+                .map(([k, v]) => ({value: k, label: tr(v)})),
+              ...choice(status, setStatus),
+            },
+          ]
+        : []),
+      ...(active === 'issues'
+        ? [
+            {
+              key: 'issueType',
+              placeholder: tr('Όλοι οι τύποι'),
+              options: issueTypes.map(x => ({value: x, label: x})),
+              ...choice(issueType, setIssueType),
+            },
+            {
+              key: 'issueStatus',
+              placeholder: tr('Όλες οι καταστάσεις'),
+              options: [
+                {value: 'OPEN', label: tr('Ανοικτές')},
+                {value: 'RESOLVED', label: tr('Επιλυμένες')},
+                {value: 'RETIRED', label: tr('Αποσύρθηκαν')},
+              ],
+              ...choice(issueStatus, setIssueStatus),
+            },
+          ]
+        : []),
+      ...(active === 'loads'
+        ? [
+            {
+              key: 'loadStatus',
+              placeholder: tr('Όλες οι καταστάσεις'),
+              options: Object.entries(LOAD_STATUS).map(([value, label]) => ({value, label: tr(label)})),
+              ...choice(loadStatus, setLoadStatus),
+            },
+            {
+              key: 'sterilizer',
+              placeholder: tr('Όλοι οι κλίβανοι'),
+              options: sterilizerNames.map(x => ({value: x, label: trData(x)})),
+              ...choice(sterilizerName, setSterilizerName),
+            },
+          ]
+        : []),
+      ...(active === 'expiry'
+        ? [
+            {
+              key: 'expiryState',
+              placeholder: tr('Όλες οι λήξεις'),
+              options: [
+                {value: 'EXPIRING', label: tr('Λήγουν σύντομα')},
+                {value: 'EXPIRED', label: tr('Έληξαν')},
+                {value: 'OK', label: tr('Σε ισχύ')},
+              ],
+              ...choice(expiryState, setExpiryState),
+            },
+          ]
+        : []),
+      ...(active === 'handovers'
+        ? [
+            {
+              key: 'signature',
+              placeholder: tr('Όλες οι υπογραφές'),
+              options: [
+                {value: 'UNVERIFIED', label: tr('Μη επιβεβαιωμένη')},
+                {value: 'VERIFIED', label: tr('Επιβεβαιωμένη')},
+              ],
+              ...choice(signature, setSignature),
+            },
+          ]
+        : []),
+      ...(active === 'counts'
+        ? [
+            {
+              key: 'countResult',
+              placeholder: tr('Όλα τα αποτελέσματα'),
+              options: [{value: 'MISSING', label: tr('Μόνο με ελλείψεις')}],
+              ...choice(countResult, setCountResult),
+            },
+          ]
+        : []),
+      ...(active === 'usage'
+        ? [
+            {
+              key: 'usage',
+              placeholder: tr('Σε χρήση & εκτός χρήσης'),
+              options: [
+                {value: 'CRITICAL', label: tr('Κρίσιμο · 1 έως {0}', warningThreshold)},
+                {value: 'EXHAUSTED', label: tr('Εξαντλημένα · 0 υπόλοιπο')},
+                {value: 'NEW', label: tr('Αχρησιμοποίητα')},
+                {value: 'USED', label: tr('Χρησιμοποιημένα')},
+                {value: 'RETIRED', label: tr('Εκτός χρήσης')},
+              ],
+              ...choice(usageFilter, setUsageFilter),
+            },
+          ]
+        : []),
+      ...(dateKey
+        ? [
+            {
+              key: 'dateFrom',
+              type: 'date' as const,
+              placeholder: tr('Από ημερομηνία'),
+              options: [],
+              value: dateFrom,
+              onChange: setDateFrom,
+            },
+            {
+              key: 'dateTo',
+              type: 'date' as const,
+              placeholder: tr('Έως ημερομηνία'),
+              options: [],
+              value: dateTo,
+              onChange: setDateTo,
+            },
+          ]
+        : []),
+    ] as SelectFilter[]
+  )
+    // A department's own page lists only that department: no choice of department.
+    .filter(f => !(ownDepartment && f.key === 'department'));
   // On screen: the sterilizer loads in fewer, fuller columns, and no column that is empty in every row.
   const screenColumns = useMemo(() => {
     const columns =
@@ -489,15 +500,19 @@ export default function ReportsPage() {
     // A report with a barcode and a name shows the barcode, and whether it is a Set or an instrument, under the name,
     // not in columns of their own.
     const hasName = columns.some(c => c.key === 'name');
-    return columns
-      .filter(c => !(hasName && (c.key === 'barcode' || c.key === 'kind')))
-      .filter(c =>
-        reportData.rows.some((row: Row) => {
-          const value = String(row[c.key] ?? '').trim();
-          return value !== '' && value !== '—';
-        }),
-      );
-  }, [active, reportData]);
+    return (
+      columns
+        .filter(c => !(hasName && (c.key === 'barcode' || c.key === 'kind')))
+        // A department's own page: every row is its department.
+        .filter(c => !(ownDepartment && c.key === 'department'))
+        .filter(c =>
+          reportData.rows.some((row: Row) => {
+            const value = String(row[c.key] ?? '').trim();
+            return value !== '' && value !== '—';
+          }),
+        )
+    );
+  }, [active, reportData, ownDepartment]);
   // Every column of the report sorts by its own title.
   const order = useTableSort(
     viewRows,
@@ -594,45 +609,52 @@ export default function ReportsPage() {
     <div className="reports-page-workspace">
       <div className="page-head reports-page-head">
         <div>
-          <span className="eyebrow">{tr('Ανάλυση δεδομένων')}</span>
-          <h1>{tr('Αναφορές')}</h1>
-          <p>{tr('Επιλέξτε αναφορά, ορίστε φίλτρα και δείτε τα αποτελέσματα πριν από εκτύπωση ή PDF.')}</p>
+          <span className="eyebrow">{only ? trData(ownDepartment) : tr('Ανάλυση δεδομένων')}</span>
+          <h1>{only ? tr(activeMeta.title) : tr('Αναφορές')}</h1>
+          <p>
+            {only
+              ? tr(activeMeta.description)
+              : tr('Επιλέξτε αναφορά, ορίστε φίλτρα και δείτε τα αποτελέσματα πριν από εκτύπωση ή PDF.')}
+          </p>
         </div>
       </div>
       <HistoryWindowNote auto />
       <div className="reports-workbench">
         <section className="reports-stage">
-          <header className="reports-stage-head">
-            {/* The title of the report is its button below; the heading is for readers who navigate by headings. */}
-            <h2 className="visually-hidden">{tr(activeMeta.title)}</h2>
-            <div className="reports-catalog-list" role="group" aria-label={tr('Αναφορές')}>
-              {/* Every report on one row of tabs (no row of categories over them): its short name, its title in the
-                  tooltip and for screen readers. */}
-              {shownReports.map(report => {
-                const Icon = report.icon;
-                return (
-                  <button
-                    key={report.id}
-                    title={tr(report.purpose)}
-                    aria-label={tr(report.title)}
-                    className={`reports-catalog-item ${active === report.id ? 'active' : ''}`}
-                    onClick={() => {
-                      setActive(report.id);
-                      setView(null);
-                    }}
-                  >
-                    <span className="reports-catalog-icon">
-                      <Icon size={18} />
-                    </span>
-                    <span>
-                      <strong>{tr(report.tab)}</strong>
-                      <small>{tr(report.purpose)}</small>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </header>
+          {/* A department's own page has one report: no row of report tabs. */}
+          {!only && (
+            <header className="reports-stage-head">
+              {/* The title of the report is its button below; the heading is for readers who navigate by headings. */}
+              <h2 className="visually-hidden">{tr(activeMeta.title)}</h2>
+              <div className="reports-catalog-list" role="group" aria-label={tr('Αναφορές')}>
+                {/* Every report on one row of tabs (no row of categories over them): its short name, its title in the
+                    tooltip and for screen readers. */}
+                {shownReports.map(report => {
+                  const Icon = report.icon;
+                  return (
+                    <button
+                      key={report.id}
+                      title={tr(report.purpose)}
+                      aria-label={tr(report.title)}
+                      className={`reports-catalog-item ${active === report.id ? 'active' : ''}`}
+                      onClick={() => {
+                        setActive(report.id);
+                        setView(null);
+                      }}
+                    >
+                      <span className="reports-catalog-icon">
+                        <Icon size={18} />
+                      </span>
+                      <span>
+                        <strong>{tr(report.tab)}</strong>
+                        <small>{tr(report.purpose)}</small>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </header>
+          )}
           <div className="reports-overview">
             {/* The report's figures as the same small cards above every list: each narrows the list, pressed again
                 shows all. */}

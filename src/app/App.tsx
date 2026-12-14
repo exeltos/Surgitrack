@@ -55,6 +55,7 @@ const IssuesPage = lazyPage(() => import('../modules/issues/IssuesPage'));
 const MovementsPage = lazyPage(() => import('../modules/movements/MovementsPage'));
 const TraceabilityPage = lazyPage(() => import('../modules/traceability/TraceabilityPage'));
 const ReportsPage = lazyPage(() => import('../modules/reports/ReportsPage'));
+const DepartmentCountsPage = lazyPage(() => import('../modules/department/DepartmentCountsPage'));
 const IndicatorsPage = lazyPage(() => import('../modules/indicators/IndicatorsPage'));
 const StudioPage = lazyPage(() => import('../modules/studio/StudioPage'));
 const HospitalAdminPage = lazyPage(() => import('../modules/hospital/HospitalAdminPage'));
@@ -455,6 +456,14 @@ export default function App() {
             element={
               <Guard permission="department.workspace">
                 <DepartmentHomePage />
+              </Guard>
+            }
+          />
+          <Route
+            path="/department/counts"
+            element={
+              <Guard permission="department.workspace">
+                <DepartmentCountsPage />
               </Guard>
             }
           />

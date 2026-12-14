@@ -41,4 +41,9 @@ describe('the department menu', () => {
       ['/department/tools', 'Μεμονωμένα εργαλεία'],
     ]);
   });
+
+  it('gives a department its own instrument counts (the shell shows it only where the department counts)', () => {
+    expect(navigationFor('DEPARTMENT').map(item => item.to)).toContain('/department/counts');
+    expect(navigationFor('STERILIZATION').map(item => item.to)).not.toContain('/department/counts');
+  });
 });

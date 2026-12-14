@@ -26,6 +26,7 @@ import {
   ShieldAlert,
   UserCog,
   Settings2,
+  ClipboardCheck,
   type LucideIcon,
 } from 'lucide-react';
 import type {UserRole} from '../store/SurgiStore';
@@ -111,6 +112,8 @@ export const navigationFor = (role: UserRole, can?: (permission: Permission) => 
       {to: '/department/tools', label: 'Μεμονωμένα εργαλεία', icon: Scissors, permission: 'department.workspace'},
       {to: '/expiry', label: 'Λήξεις', icon: CalendarClock, permission: 'department.workspace'},
       {to: '/issues', label: 'Εκκρεμότητες', icon: TriangleAlert, permission: 'issue.view'},
+      // Only for a department that counts its instruments (the shell hides it otherwise).
+      {to: '/department/counts', label: 'Καταμετρήσεις', icon: ClipboardCheck, permission: 'department.workspace'},
       {to: '/movements', label: 'Ιστορικό', icon: History, permission: 'history.view'},
     ];
     return departmentNavigation.filter(shows);
