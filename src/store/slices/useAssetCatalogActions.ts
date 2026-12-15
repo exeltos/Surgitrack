@@ -356,9 +356,29 @@ export function useAssetCatalogActions(
       joins ? tr('Προστέθηκε στην ανοιχτή αναφορά του {0}.', t.barcode) : tr('Καταγράφηκε αναφορά για {0}.', t.barcode),
     );
   };
-  const resolveIssues = (issueIds: string[], resolutionNote = 'Διαχειρίστηκε κατά τη σύνθεση & προετοιμασία') => {
+  const resolveIssues = (
+    issueIds: string[],
+    resolutionNote = 'Διαχειρίστηκε κατά τη σύνθεση & προετοιμασία',
+    options: {restoreSetCount?: boolean} = {},
+  ) => {
     if (!issueIds.length) return;
     const ids = new Set(issueIds);
+    if (options.restoreSetCount) {
+      // A Set counted short holds fewer than its instruments until its shortage is closed. Closed as found or
+      // restored (not accepted as a deviation), with no other shortage of it left open, it counts its instruments
+      // again.
+      const shortOf = (s: {barcode: string}, i: {asset: string; type: string; status: string}) =>
+        i.status === 'OPEN' && i.type === 'Έλλειψη' && i.asset.startsWith(`${s.barcode} `);
+      const restored = sets.filter(
+        s => issues.some(i => ids.has(i.id) && shortOf(s, i)) && !issues.some(i => !ids.has(i.id) && shortOf(s, i)),
+      );
+      if (restored.length) {
+        const members = new Map(
+          restored.map(s => [s.id, tools.filter(t => t.setId === s.id && t.state !== 'RETIRED').length]),
+        );
+        setSets(list => list.map(s => (members.has(s.id) ? {...s, actual: members.get(s.id)!} : s)));
+      }
+    }
     setIssues(list =>
       list.map(issue =>
         ids.has(issue.id)

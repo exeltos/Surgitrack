@@ -404,7 +404,8 @@ export type SurgiStoreValue = {
     outgoingSetId?: string,
   ) => void;
   reportIssue: (toolId: string, type: string, note: string, source?: string, photos?: AssetPhoto[]) => void;
-  resolveIssues: (issueIds: string[], resolutionNote?: string) => void;
+  /** restoreSetCount: a Set's shortage closed as found or restored brings its count back to its instruments. */
+  resolveIssues: (issueIds: string[], resolutionNote?: string, options?: {restoreSetCount?: boolean}) => void;
   /** Hospital admin only: a report written by mistake or twice goes to the recycle bin, with why. */
   deleteIssue: (issueId: string, reason: string) => void;
   /** Hospital admin only: corrects the text of a report. */

@@ -77,6 +77,7 @@ export default function ResolveIssueDialog({
         ]
           .filter(Boolean)
           .join(' · '),
+        {restoreSetCount: true},
       );
     onClose();
   };

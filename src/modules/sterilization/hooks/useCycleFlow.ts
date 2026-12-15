@@ -95,6 +95,7 @@ export function useCycleFlow(
         prepAcceptedDeviation
           ? 'Η έλλειψη έγινε αποδεκτή τεκμηριωμένα και το Σετ προωθήθηκε με απόκλιση.'
           : 'Η σύνθεση αποκαταστάθηκε πριν την προώθηση.',
+        {restoreSetCount: !prepAcceptedDeviation},
       );
     // Open reports kept as they are («Παραμονή ως έχει»): recorded as a deviation of this preparation.
     const keptIssues = p.issues.filter(i => i.status === 'OPEN' && p.prepKeptIssueIds.has(i.id));
