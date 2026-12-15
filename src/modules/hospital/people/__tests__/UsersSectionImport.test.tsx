@@ -113,3 +113,19 @@ describe('the password mark on each person', () => {
     expect(screen.getByTitle(/Δεν άλλαξε κωδικό · κλειδώθηκε/)).toBeInTheDocument();
   });
 });
+
+describe('the cards over the list of users', () => {
+  it('are pressed one at a time: pressing one clears the other', () => {
+    let filters: Record<string, string> = {department: '', role: '', access: '', online: 'ONLINE', password: ''};
+    const setFilters = (next: (f: typeof filters) => typeof filters) => {
+      filters = next(filters);
+    };
+    const s = () => people({inviteMenu: false, online: new Set<string>(), filters, setFilters});
+    const {rerender} = render(inApp(<UsersSection s={s()} />));
+    fireEvent.click(screen.getByRole('button', {name: /Κλειδωμένοι/}));
+    expect(filters).toMatchObject({password: 'LOCKED', online: ''});
+    rerender(inApp(<UsersSection s={s()} />));
+    fireEvent.click(screen.getByRole('button', {name: /Συνδεδεμένοι τώρα/}));
+    expect(filters).toMatchObject({password: '', online: 'ONLINE'});
+  });
+});
