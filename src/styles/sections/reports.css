@@ -559,3 +559,16 @@ html body .reports-page-workspace .reports-overview > .quick-filters {
   width: 100%;
   margin: 0;
 }
+
+/* On a phone the results line wraps under a warning instead of cutting «Αποτελέσματα». */
+@media (max-width: 600px) {
+  html body .reports-result-head {
+    height: auto;
+    min-height: 48px;
+    padding-block: 8px;
+    flex-wrap: wrap;
+  }
+  html body .reports-result-head strong {
+    overflow: visible;
+  }
+}

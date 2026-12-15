@@ -100,12 +100,30 @@ describe('Reports', {timeout: 15_000}, () => {
     renderPage(<ReportsPage />);
     choose('Χρήσεις & αποσύρσεις');
     const card = (name: RegExp) => within(screen.getByRole('group', {name: 'Σύνολα'})).getByRole('button', {name});
+    // «Θέση τώρα» says where each one is: those in service anywhere but out of service.
     fireEvent.click(card(/Σε χρήση/));
-    expect(new Set(column('Κατάσταση'))).toEqual(new Set(['Σε χρήση']));
+    expect(column('Θέση τώρα')).not.toContain('Εκτός χρήσης');
     fireEvent.click(card(/Εκτός χρήσης/));
-    expect(new Set(column('Κατάσταση'))).toEqual(new Set(['Εκτός χρήσης']));
+    expect(new Set(column('Θέση τώρα'))).toEqual(new Set(['Εκτός χρήσης']));
     filter('Σε χρήση & εκτός χρήσης', 'RETIRED');
-    expect(new Set(column('Κατάσταση'))).toEqual(new Set(['Εκτός χρήσης']));
+    expect(new Set(column('Θέση τώρα'))).toEqual(new Set(['Εκτός χρήσης']));
+  });
+
+  it('shows each instrument’s Set, maker and code, sterilizations and last use', () => {
+    renderPage(<ReportsPage />);
+    choose('Χρήσεις & αποσύρσεις');
+    for (const label of ['Κατασκευαστής', 'Χρήσεις', 'Αποστειρώσεις', 'Τελευταία χρήση', 'Θέση τώρα'])
+      expect(within(results()).getByRole('columnheader', {name: new RegExp(`^${label}`)})).toBeInTheDocument();
+  });
+
+  it('opens the full sheet of the Set or instrument a row is about', () => {
+    renderPage(<ReportsPage />);
+    choose('Χρήσεις & αποσύρσεις');
+    fireEvent.click(bodyRows()[0]);
+    const sheet = screen.getByTitle(/^[ST]\d+ · /);
+    expect(sheet.getAttribute('srcdoc')).toMatch(/Καρτέλα (εργαλείου|Σετ)/);
+    expect(sheet.getAttribute('srcdoc')).toContain('Ιστορικό');
+    expect(screen.getByRole('button', {name: /Άνοιγμα καρτέλας/})).toBeInTheDocument();
   });
 
   it('lists only the department filtered on', () => {

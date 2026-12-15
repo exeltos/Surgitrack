@@ -178,6 +178,32 @@ export function buildReport(
     };
   }
   if (active === 'usage') {
+    // The last use of each Set or instrument: its newest sending to Sterilization after a procedure (with a patient
+    // code). An instrument of a Set is used with its Set.
+    const lastUse = new Map<string, string>();
+    for (const m of input.movements || []) {
+      if (!m.patientCode || !/^(ηλεκτρονική αποστολή|αποστολή προς αποστείρωση)/i.test(m.status.trim())) continue;
+      const barcode = m.asset.split(' ')[0];
+      const known = lastUse.get(barcode);
+      if (!known || sortableTime(m.at) > sortableTime(known)) lastUse.set(barcode, m.at);
+    }
+    const setById = new Map(sets.map(s => [s.id, s]));
+    const newest = (...dates: Array<string | undefined>) =>
+      dates.filter((d): d is string => !!d).sort((a, b) => sortableTime(b) - sortableTime(a))[0] || '—';
+    const makerCode = (a: {manufacturer?: string; code?: string}) =>
+      [a.manufacturer, a.code].filter(Boolean).join(' · ') || '—';
+    /** What an instrument adds to its row: its Set, maker and code, sterilizations, last use and where it is now. */
+    const toolExtra = (t: (typeof tools)[number]) => {
+      const set = t.setId ? setById.get(t.setId) : undefined;
+      return {
+        set: set ? set.name : t.mode === 'STANDALONE' ? tr('Μεμονωμένο') : '—',
+        makerCode: makerCode(t),
+        sterilizations: t.sterilizations ?? '—',
+        lastUse: newest(lastUse.get(t.barcode), set && lastUse.get(set.barcode)),
+        place: stateLabel[t.state] || t.state,
+        state: t.state,
+      };
+    };
     // Limited-use Sets and instruments in service, those kept until worn, then the instruments taken out of service.
     const inService = [
       ...sets
@@ -190,6 +216,12 @@ export function buildReport(
           uses: s.uses || 0,
           maxUses: s.maxUses || 0,
           fresh: isNew(s),
+          set: '—',
+          makerCode: makerCode(s),
+          sterilizations: '—' as number | string,
+          lastUse: lastUse.get(s.barcode) || '—',
+          place: stateLabel[s.state] || s.state,
+          state: s.state as string,
         })),
       ...tools
         .filter(t => t.maxUses)
@@ -201,6 +233,7 @@ export function buildReport(
           uses: t.uses,
           maxUses: t.maxUses || 0,
           fresh: isNew(t),
+          ...toolExtra(t),
         })),
     ]
       .map(a => ({
@@ -209,8 +242,8 @@ export function buildReport(
         stateLabel: 'Σε χρήση',
         // New: a limit and no use made (see core/usageStatus).
         fresh: a.fresh ? 'Ναι' : '—',
-        retiredAt: '',
-        reason: '',
+        retiredAt: '—',
+        reason: '—',
       }))
       .sort((a, b) => a.remaining - b.remaining);
     // Instruments kept until they wear out (no number of uses): their uses so far, no limit, after the limited ones.
@@ -226,8 +259,9 @@ export function buildReport(
         remaining: '—',
         stateLabel: 'Σε χρήση',
         fresh: t.uses ? '—' : 'Ναι',
-        retiredAt: '',
-        reason: '',
+        retiredAt: '—',
+        reason: '—',
+        ...toolExtra(t),
       }))
       .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name, 'el'));
     const retired = retiredTools
@@ -243,6 +277,9 @@ export function buildReport(
         fresh: '—',
         retiredAt: t.retiredAt || '—',
         reason: t.retiredReason || '—',
+        ...toolExtra(t),
+        place: 'Εκτός χρήσης',
+        state: 'RETIRED',
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'el') || a.barcode.localeCompare(b.barcode));
     const rows = [
@@ -266,17 +303,28 @@ export function buildReport(
       ...(usageFilter === 'ALL' || usageFilter === 'RETIRED' ? retired : []),
     ]
       .filter(a => department === 'ALL' || a.department === department)
-      .filter(a => assetKind === 'ALL' || (assetKind === 'SET' ? a.kind === 'Σετ' : a.kind === 'Εργαλείο'));
+      .filter(a => assetKind === 'ALL' || (assetKind === 'SET' ? a.kind === 'Σετ' : a.kind === 'Εργαλείο'))
+      // On screen: the uses with their limit («29 / 30»), and out of use with its reason, in one column each.
+      .map(a => ({
+        ...a,
+        usesOf: typeof a.maxUses === 'number' ? `${a.uses} / ${a.maxUses}` : String(a.uses),
+        retiredInfo:
+          a.retiredAt !== '—' ? [a.retiredAt, a.reason !== '—' ? a.reason : ''].filter(Boolean).join(' · ') : '—',
+      }));
     return {
       columns: [
         {key: 'kind', label: tr('Τύπος')},
         {key: 'barcode', label: 'Barcode'},
         {key: 'name', label: tr('Ονομασία')},
+        {key: 'set', label: tr('Σετ')},
         {key: 'department', label: tr('Τμήμα')},
+        {key: 'makerCode', label: tr('Κατασκευαστής · Κωδικός')},
         {key: 'uses', label: tr('Χρήσεις')},
         {key: 'maxUses', label: tr('Όριο')},
         {key: 'remaining', label: tr('Υπόλοιπο')},
-        {key: 'stateLabel', label: tr('Κατάσταση')},
+        {key: 'sterilizations', label: tr('Αποστειρώσεις')},
+        {key: 'lastUse', label: tr('Τελευταία χρήση')},
+        {key: 'place', label: tr('Θέση τώρα')},
         {key: 'fresh', label: tr('Αχρησιμοποίητο')},
         {key: 'retiredAt', label: tr('Εκτός χρήσης από')},
         {key: 'reason', label: tr('Αιτία')},
