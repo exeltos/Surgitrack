@@ -153,9 +153,10 @@ export const TRANSLATED_COLUMNS = new Set([
   'reason',
   'action',
   'result',
+  'place',
 ]);
 /** Report cells holding a Set or instrument name (in the Demo's English, translated: see core/demoNames). */
-const NAME_COLUMNS = new Set(['name', 'asset']);
+const NAME_COLUMNS = new Set(['name', 'asset', 'set']);
 export const cellText = (key: string, value: unknown) => {
   const text = String(value ?? '—');
   return TRANSLATED_COLUMNS.has(key) ? trData(text) : NAME_COLUMNS.has(key) ? displayAssetName(text) : text;

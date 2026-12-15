@@ -1,5 +1,13 @@
 /** English UI text, keyed by the Greek text shown in the Greek UI (see i18n/index.ts). */
 export const en: Record<string, string> = {
+  'Κατασκευαστής · Κωδικός': 'Manufacturer · Code',
+  'Τελευταία χρήση': 'Last use',
+  'Θέση τώρα': 'Where now',
+  'Χρήσεις & αποστείρωση': 'Uses & sterilization',
+  'Δεν υπάρχουν εργαλεία.': 'No instruments.',
+  'Οι τελευταίες {0} από {1} κινήσεις.': 'The latest {0} of {1} movements.',
+  'Δεν υπάρχουν αναφορές.': 'No reports.',
+  Καρτέλα: 'Sheet',
   'Για έλεγχο της καταμέτρησης εργαλείων: τι μετρήθηκε, τι έλειπε και ποιος υπέγραψε.':
     'To check the instrument counts: what was counted, what was missing and who signed.',
   'Καταμετρήσεις εργαλείων': 'Instrument counts',

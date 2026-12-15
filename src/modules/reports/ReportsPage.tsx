@@ -51,6 +51,7 @@ const showDay = (key: string) => key.split('-').reverse().join('/');
 import {reportSummary} from './reportSummary';
 import LoadCell, {IssueCell} from './loadCells';
 import IssueDetailDialog from './IssueDetailDialog';
+import AssetSheetDialog from './AssetSheetDialog';
 
 /**
  * The reports. With `only`, one report on its own page (a department's own instrument counts): no row of report
@@ -88,6 +89,8 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
   };
   // The list opens when a card or a group is pressed: the report starts with its totals.
   const [openIssue, setOpenIssue] = useState<string | null>(null);
+  // The Set or instrument a row is about, its full sheet open (every report with one barcode per row).
+  const [sheet, setSheet] = useState<string | null>(null);
   const [view, setView] = useState<{label: string; test: (row: Row) => boolean} | null>(null);
   // «Πίσω» to another report: its list starts closed, as when its button is pressed.
   useEffect(() => setView(null), [active]);
@@ -296,6 +299,12 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
       html: `<!doctype html><html lang="${getI18nLang()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title>${body}</body></html>`,
     });
   };
+  // The barcode whose sheet a row opens: one Set or instrument per row (not the issues, counts or loads, which open
+  // their own window or hold many).
+  const sheetOf = (row: Row) =>
+    active !== 'issues' && active !== 'counts' && active !== 'loads' && row.barcode && row.barcode !== '—'
+      ? String(row.barcode)
+      : undefined;
   // Filters of the chosen report, in one "Filters" button; "ALL" is the empty choice.
   const choice = (value: string, set: (value: string) => void) => ({
     value: value === 'ALL' ? '' : value,
@@ -496,7 +505,21 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
             {key: 'endedInfo', label: tr('Τέλος κύκλου')},
             {key: 'releasedInfo', label: tr('Αποδέσμευση')},
           ]
-        : reportData.columns;
+        : active === 'usage'
+          ? // Uses on screen: fewer columns with short titles (the Set under the name, uses with their limit, out of
+            // use with its reason); the download and print keep every column.
+            [
+              {key: 'name', label: tr('Ονομασία')},
+              {key: 'department', label: tr('Τμήμα')},
+              {key: 'makerCode', label: tr('Κατασκευαστής')},
+              {key: 'usesOf', label: tr('Χρήσεις')},
+              {key: 'remaining', label: tr('Υπόλοιπο')},
+              {key: 'sterilizations', label: tr('Αποστειρώσεις')},
+              {key: 'lastUse', label: tr('Τελευταία χρήση')},
+              {key: 'place', label: tr('Θέση τώρα')},
+              {key: 'retiredInfo', label: tr('Εκτός χρήσης')},
+            ]
+          : reportData.columns;
     // A report with a barcode and a name shows the barcode, and whether it is a Set or an instrument, under the name,
     // not in columns of their own.
     const hasName = columns.some(c => c.key === 'name');
@@ -521,7 +544,17 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
         c.key,
         // A column that shows a date with a name after it (the release of a load) sorts by the date underneath.
         (row: Row) =>
-          displaySortValue(c.key === 'releasedInfo' ? row.released : c.key === 'endedInfo' ? row.ended : row[c.key]),
+          displaySortValue(
+            c.key === 'releasedInfo'
+              ? row.released
+              : c.key === 'endedInfo'
+                ? row.ended
+                : c.key === 'usesOf'
+                  ? row.uses
+                  : c.key === 'retiredInfo'
+                    ? row.retiredAt
+                    : row[c.key],
+          ),
       ]),
     ),
   );
@@ -776,7 +809,7 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
                             className={
                               active === 'issues' && row.issueId
                                 ? `report-row-open${inIssueGroup ? ' report-in-group' : ''}`
-                                : active === 'counts' && row.countId
+                                : (active === 'counts' && row.countId) || sheetOf(row)
                                   ? 'report-row-open'
                                   : undefined
                             }
@@ -785,14 +818,18 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
                                 ? () => setOpenIssue(String(row.issueId))
                                 : active === 'counts' && row.countId
                                   ? () => openCount(String(row.countId))
-                                  : undefined
+                                  : sheetOf(row)
+                                    ? () => setSheet(sheetOf(row)!)
+                                    : undefined
                             }
                             title={
                               active === 'issues' && row.issueId
                                 ? tr('Λεπτομέρειες')
                                 : active === 'counts' && row.countId
                                   ? tr('Έντυπο καταμέτρησης')
-                                  : undefined
+                                  : sheetOf(row)
+                                    ? tr('Καρτέλα')
+                                    : undefined
                             }
                           >
                             {tableColumns.map(c => (
@@ -810,7 +847,9 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
                                         : ''
                                 }
                               >
-                                {c.key === 'stateLabel' && typeof row.state === 'string' && row.state ? (
+                                {(c.key === 'stateLabel' || c.key === 'place') &&
+                                typeof row.state === 'string' &&
+                                row.state ? (
                                   <StatusBadge value={row.state} />
                                 ) : active === 'loads' &&
                                   ['indicators', 'loadStatus', 'items', 'endedInfo', 'releasedInfo'].includes(c.key) ? (
@@ -831,7 +870,11 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
                                     className="report-slip-button"
                                     title={tr('Δελτίο')}
                                     aria-label={`${tr('Δελτίο')} ${String(row.barcode)}`}
-                                    onClick={() => printSlip(row.slipKind as HandoverKind, String(row.slipKey))}
+                                    onClick={event => {
+                                      // The slip, not the row's sheet.
+                                      event.stopPropagation();
+                                      printSlip(row.slipKind as HandoverKind, String(row.slipKey));
+                                    }}
                                   >
                                     <Printer size={13} aria-hidden="true" />
                                   </button>
@@ -841,6 +884,9 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
                                     {row.barcode ? <span className="mono">{String(row.barcode)}</span> : null}
                                     {mixedKinds && row.kind
                                       ? `${row.barcode ? ' · ' : ''}${cellText('kind', row.kind)}`
+                                      : ''}
+                                    {active === 'usage' && row.set && row.set !== '—'
+                                      ? ` · ${cellText('set', row.set)}`
                                       : ''}
                                   </small>
                                 ) : null}
@@ -866,6 +912,7 @@ export default function ReportsPage({only, department: ownDepartment}: {only?: R
       </div>
       {preview && <PrintPreviewModal title={preview.title} html={preview.html} onClose={() => setPreview(null)} />}
       {openIssue && <IssueDetailDialog issueId={openIssue} onClose={() => setOpenIssue(null)} />}
+      {sheet && <AssetSheetDialog barcode={sheet} onClose={() => setSheet(null)} />}
     </div>
   );
 }
