@@ -512,7 +512,8 @@ export default function UsersSection({s}: {s: PeopleState}) {
                   type="button"
                   className={`people-count online${filters.online ? ' on' : ''}`}
                   aria-pressed={!!filters.online}
-                  onClick={() => setFilters(f => ({...f, online: f.online ? '' : 'ONLINE'}))}
+                  // One card at a time: pressing one clears the others.
+                  onClick={() => setFilters(f => ({...f, online: f.online ? '' : 'ONLINE', password: ''}))}
                 >
                   <i></i>
                   {L('Συνδεδεμένοι τώρα', 'Connected now')} <b>{listed.filter(m => online.has(m.id)).length}</b>
@@ -545,7 +546,7 @@ export default function UsersSection({s}: {s: PeopleState}) {
                   key={value}
                   className={`people-count ${kind}${filters.password === value ? ' on' : ''}`}
                   aria-pressed={filters.password === value}
-                  onClick={() => setFilters(f => ({...f, password: f.password === value ? '' : value}))}
+                  onClick={() => setFilters(f => ({...f, password: f.password === value ? '' : value, online: ''}))}
                 >
                   <i></i>
                   {label} <b>{listed.filter(m => invitedAt(m) === undefined && test(m)).length}</b>
