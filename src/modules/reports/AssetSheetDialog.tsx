@@ -6,6 +6,7 @@ import {displayAssetName} from '../../core/demoNames';
 import {useSurgi} from '../../store/SurgiStore';
 import {tr} from '../../i18n';
 import {assetSheetHtml} from './assetSheet';
+import {useUndoneMovements} from '../../components/assets/useUndoneMovements';
 
 /** The barcode a movement or a report is about: «S000328 · …» or «S000328 …». */
 const barcodeOf = (asset: string) => asset.split(' ')[0];
@@ -17,6 +18,7 @@ const barcodeOf = (asset: string) => asset.split(' ')[0];
 export default function AssetSheetDialog({barcode, onClose}: {barcode: string; onClose: () => void}) {
   const {sets, tools, retiredTools, movements, issues, organizationName} = useSurgi();
   const navigate = useNavigate();
+  const undone = useUndoneMovements();
   const set = sets.find(s => s.barcode === barcode);
   const tool = set ? undefined : tools.find(t => t.barcode === barcode);
   const retired = set || tool ? undefined : retiredTools.find(t => t.barcode === barcode);
@@ -40,6 +42,7 @@ export default function AssetSheetDialog({barcode, onClose}: {barcode: string; o
     movements: [...own, ...ofSet],
     issues: issues.filter(i => barcodeOf(i.asset) === barcode),
     hospital: organizationName,
+    undone,
   });
   const page = set ? `/sets/${set.id}` : tool ? `/tools/${tool.id}` : undefined;
   return (

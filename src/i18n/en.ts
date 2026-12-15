@@ -1,5 +1,8 @@
 /** English UI text, keyed by the Greek text shown in the Greek UI (see i18n/index.ts). */
 export const en: Record<string, string> = {
+  'Χρήσεις σε ασθενείς': 'Uses on patients',
+  'Δεν υπάρχουν χρήσεις.': 'No uses.',
+  'Οι τελευταίες {0} από {1} χρήσεις.': 'The latest {0} of {1} uses.',
   'Κατασκευαστής · Κωδικός': 'Manufacturer · Code',
   'Τελευταία χρήση': 'Last use',
   'Θέση τώρα': 'Where now',
