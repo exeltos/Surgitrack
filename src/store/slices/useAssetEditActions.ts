@@ -4,7 +4,7 @@ import type {AssetKind, AssetState} from '../../types/domain';
 import {getLifecycleAlerts, normalizeUsageLimit} from '../helpers';
 import type {SetUpdatePatch, ToolUpdatePatch} from '../types';
 import {renameComposition, staleCompositionLines} from '../../core/nameCheck';
-import {templateWithAdded} from '../../core/compositionCheck';
+import {templateAsHeld, templateWithAdded} from '../../core/compositionCheck';
 import {describeChanges} from '../../core/editChanges';
 import {correctionText} from '../../core/usageHistory';
 import {tr} from '../../i18n';
@@ -267,6 +267,40 @@ export function useAssetEditActions(
     });
     notify(tr('{0} εργαλεία προστέθηκαν στο {1}.', chosen.length, target.barcode));
   };
+  /**
+   * «Παραμονή ως έχει»: a Set that lost (or gained) instruments with no replacement keeps the ones it holds. Its
+   * expected count and its template become what it has, so it no longer shows a shortage.
+   */
+  const keepSetComposition = (setId: string) => {
+    if (!can('asset.composition.manage')) return;
+    const target = sets.find(item => item.id === setId);
+    if (!target) return;
+    const members = tools.filter(tool => tool.setId === setId && tool.state !== 'RETIRED');
+    if (members.length === target.expected) return;
+    setSets(list =>
+      list.map(item =>
+        item.id === setId
+          ? {
+              ...item,
+              expected: members.length,
+              actual: members.length,
+              ...(item.compositionTemplate?.length
+                ? {compositionTemplate: templateAsHeld(item.compositionTemplate, members)}
+                : {}),
+            }
+          : item,
+      ),
+    );
+    addMovement({
+      asset: `${target.barcode} · ${target.name}`,
+      assetKind: 'SET',
+      from: 'Σύνθεση Σετ',
+      to: 'Σύνθεση Σετ',
+      status: `Παραμονή ως έχει · σύνθεση ${target.expected} → ${members.length} εργαλεία`,
+      by: currentUser.name,
+    });
+    notify(tr('{0}: η σύνθεση ορίστηκε σε {1} εργαλεία.', target.barcode, members.length));
+  };
   const lifecycleAlerts = useMemo(
     () =>
       getLifecycleAlerts(
@@ -356,6 +390,7 @@ export function useAssetEditActions(
   };
   return {
     addToolsToSet,
+    keepSetComposition,
     configureUsageLimit,
     correctUses,
     recordUsage,

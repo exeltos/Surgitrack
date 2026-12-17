@@ -281,3 +281,46 @@ html body .issue-age.old {
 .resolve-issue-outcomes small {
   color: var(--st-muted);
 }
+
+/* The Set page's notice: its instruments differ from its composition. */
+.set-composition-alert {
+  width: min(560px, calc(100vw - 32px));
+}
+.set-composition-alert-events {
+  display: grid;
+  gap: 6px;
+  padding: 0 20px 12px 68px;
+}
+.set-composition-alert-events > b {
+  color: var(--st-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.set-composition-alert-events ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.set-composition-alert-events li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--st-amber-soft);
+}
+.set-composition-alert-events li span,
+.set-composition-alert-events li small {
+  color: var(--st-muted);
+  font-size: 12px;
+}
+.set-composition-alert-events li strong {
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .set-composition-alert-events,
+  .set-composition-alert .resolve-issue-outcomes {
+    padding-left: 20px;
+  }
+}

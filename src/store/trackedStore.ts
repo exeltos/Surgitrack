@@ -84,6 +84,7 @@ export const ACTIONS = new Set([
   'renameTools',
   'syncCompositionNames',
   'addToolsToSet',
+  'keepSetComposition',
   'clearToast',
 ]);
 

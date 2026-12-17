@@ -55,6 +55,7 @@ export function SurgiProvider({
     activeDepartment,
     addAssetPhotos,
     addToolsToSet,
+    keepSetComposition,
     applyColorPlan,
     assignDepartment,
     assertCirculationAllowed,
@@ -275,6 +276,7 @@ export function SurgiProvider({
       renameTools,
       syncCompositionNames,
       addToolsToSet,
+      keepSetComposition,
       clearToast: () => setToast(undefined),
     }),
     // The actions are recreated every render and close over the state listed here, so keep this list in

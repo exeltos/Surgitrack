@@ -22,6 +22,7 @@ import UsageLimitCard from '../../components/assets/UsageLimitCard';
 import {isNew} from '../../core/usageStatus';
 import AssetEmptyState from '../../components/assets/AssetEmptyState';
 import AddToolsToSetModal from '../../components/assets/AddToolsToSetModal';
+import SetCompositionAlert from './SetCompositionAlert';
 import PrintPreviewModal from '../../components/assets/PrintPreviewModal';
 import BarcodeLabelPreview from '../../components/assets/BarcodeLabelPreview';
 import {useCompositionOptions} from '../../components/assets/usePrintLook';
@@ -92,6 +93,9 @@ export default function SetDetailPage() {
   const [reportOpen, setReportOpen] = useState(false);
   const [dispatchOpen, setDispatchOpen] = useState(false);
   const [addToolsOpen, setAddToolsOpen] = useState(false);
+  const [addToolsQuery, setAddToolsQuery] = useState('');
+  // Shown on opening a Set whose instruments differ from its composition, until answered or put off.
+  const [compositionAlert, setCompositionAlert] = useState(true);
 
   const [preview, setPreview] = useState<'COMPOSITION' | 'BARCODE' | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
@@ -360,7 +364,10 @@ export default function SetDetailPage() {
                 workflowLocked={workflowLocked}
                 expandedGroups={expandedGroups}
                 setExpandedGroups={setExpandedGroups}
-                onAddTools={() => setAddToolsOpen(true)}
+                onAddTools={() => {
+                  setAddToolsQuery('');
+                  setAddToolsOpen(true);
+                }}
               />
             )}
 
@@ -440,7 +447,26 @@ export default function SetDetailPage() {
           </div>
         </section>
       </div>
-      {!departmentView && addToolsOpen && <AddToolsToSetModal setId={set.id} onClose={() => setAddToolsOpen(false)} />}
+      {!departmentView && addToolsOpen && (
+        <AddToolsToSetModal setId={set.id} initialQuery={addToolsQuery} onClose={() => setAddToolsOpen(false)} />
+      )}
+      {!departmentView &&
+        compositionAlert &&
+        !addToolsOpen &&
+        !workflowLocked &&
+        can('asset.composition.manage') &&
+        members.length !== set.expected && (
+          <SetCompositionAlert
+            set={set}
+            held={members.length}
+            onAdd={query => {
+              setCompositionAlert(false);
+              setAddToolsQuery(query || '');
+              setAddToolsOpen(true);
+            }}
+            onClose={() => setCompositionAlert(false)}
+          />
+        )}
       {preview === 'COMPOSITION' && (
         <PrintPreviewModal
           title={tr('Σύνθεση {0}', set.barcode)}

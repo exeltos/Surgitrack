@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {compositionLines, templateWithAdded} from '../compositionCheck';
+import {compositionLines, templateAsHeld, templateWithAdded} from '../compositionCheck';
 
 describe('compositionLines', () => {
   const template = [
@@ -112,5 +112,18 @@ describe('the template after instruments are put into a Set by hand', () => {
 
   it('keeps a Set without a template without one', () => {
     expect(templateWithAdded(undefined, [], [kocher])).toBeUndefined();
+  });
+});
+
+describe('templateAsHeld', () => {
+  it('asks for no more than the Set holds and drops lines it holds none of', () => {
+    const template = [
+      {code: 'A1', name: 'ΛΑΒΙΔΑ', quantity: 2},
+      {code: 'B2', name: 'ΨΑΛΙΔΙ', quantity: 1},
+    ];
+    expect(templateAsHeld(template, [{barcode: 'T1', code: 'A1', name: 'ΛΑΒΙΔΑ'}])).toEqual([
+      {code: 'A1', name: 'ΛΑΒΙΔΑ', quantity: 1},
+    ]);
+    expect(templateAsHeld(undefined, [])).toBeUndefined();
   });
 });
