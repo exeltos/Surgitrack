@@ -2,7 +2,9 @@ import {displayAssetName} from '../../core/demoNames';
 import AssetFilterBar from '../../components/assets/AssetFilterBar';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import ExpiryBadge from '../../components/ui/ExpiryBadge';
-import {STERILE_STATES, expiryStatus, formatExpiry} from '../../core/sterileExpiry';
+import {STERILE_STATES, expiryFilterOptions, expiryStatus, formatExpiry, matchesExpiry} from '../../core/sterileExpiry';
+import {limitFilterOptions, matchesUsage, usageFilterOptions} from '../../core/usageFilter';
+import {useLibraries} from '../../core/LibraryStore';
 import {Link, useLocation, useNavigate, useSearchParams} from 'react-router-dom';
 import {ArrowLeft, ChevronRight, ClipboardList, Layers3, Wrench} from 'lucide-react';
 import {useSurgi} from '../../store/SurgiStore';
@@ -58,6 +60,11 @@ export default function DepartmentPage() {
   const [statusFilter, setStatusFilter] = useRememberedState<StatusFilter>('statusFilter', 'ALL');
   const [query, setQuery] = useRememberedState('query', '');
   const [specialty, setSpecialty] = useRememberedState('specialty', '');
+  const [manufacturer, setManufacturer] = useRememberedState('manufacturer', '');
+  const [limit, setLimit] = useRememberedState('limit', '');
+  const [usage, setUsage] = useRememberedState('usage', '');
+  const [expiry, setExpiry] = useRememberedState('expiry', '');
+  const {systemSettings} = useLibraries();
   const [lastOpened, setLastOpened] = useState(lastOpenedKey);
   const highlightedRef = useRef<HTMLElement | null>(null);
 
@@ -101,6 +108,14 @@ export default function DepartmentPage() {
   const specialties = [...new Set(sourceItems.map(item => item.asset.specialty?.trim()).filter(Boolean))].sort((a, b) =>
     a!.localeCompare(b!, 'el'),
   ) as string[];
+  const manufacturers = [...new Set(sourceItems.map(item => item.asset.manufacturer?.trim()).filter(Boolean))].sort(
+    (a, b) => a!.localeCompare(b!, 'el'),
+  ) as string[];
+  // A Set's uses are its own and those of its instruments with a limit (as on the Sets list).
+  const livesOf = (item: DepartmentItem) =>
+    item.kind === 'SET'
+      ? [item.asset, ...tools.filter(t => t.setId === item.asset.id && (t.maxUses || t.wearCheck))]
+      : [item.asset];
   const visibleItems = sourceItems.filter(item => {
     const stateOk =
       statusFilter === 'ALL' ||
@@ -110,7 +125,19 @@ export default function DepartmentPage() {
     const haystack =
       `${item.asset.name} ${item.asset.code} ${item.asset.barcode} ${item.asset.specialty} ${(item.asset as Tool).manufacturer || ''}`.toLowerCase();
     const specialtyOk = !specialty || item.asset.specialty?.trim() === specialty;
-    return stateOk && specialtyOk && haystack.includes(query.trim().toLowerCase());
+    const manufacturerOk = !manufacturer || item.asset.manufacturer?.trim() === manufacturer;
+    const usageOk =
+      (!limit && !usage) ||
+      (matchesUsage(limit, livesOf(item), systemSettings.usageWarningThreshold) &&
+        matchesUsage(usage, livesOf(item), systemSettings.usageWarningThreshold));
+    return (
+      stateOk &&
+      specialtyOk &&
+      manufacturerOk &&
+      usageOk &&
+      matchesExpiry(expiry, item.asset) &&
+      haystack.includes(query.trim().toLowerCase())
+    );
   });
   const stateText = (state: string) =>
     IN_STERILIZATION_STATES.includes(state)
@@ -220,6 +247,35 @@ export default function DepartmentPage() {
             placeholder: tr('Όλες οι ειδικότητες'),
             options: specialties.map(value => ({value, label: trData(value)})),
             onChange: setSpecialty,
+          },
+          {
+            key: 'manufacturer',
+            label: tr('Εταιρεία'),
+            value: manufacturer,
+            placeholder: tr('Όλες οι εταιρείες'),
+            options: manufacturers.map(value => ({value, label: value})),
+            onChange: setManufacturer,
+          },
+          {
+            key: 'limit',
+            value: limit,
+            placeholder: tr('Με ή χωρίς όριο'),
+            options: limitFilterOptions(),
+            onChange: setLimit,
+          },
+          {
+            key: 'usage',
+            value: usage,
+            placeholder: tr('Όλοι οι τύποι χρήσης'),
+            options: usageFilterOptions(),
+            onChange: setUsage,
+          },
+          {
+            key: 'expiry',
+            value: expiry,
+            placeholder: tr('Κάθε λήξη'),
+            options: expiryFilterOptions(tr),
+            onChange: setExpiry,
           },
         ]}
         extra={
