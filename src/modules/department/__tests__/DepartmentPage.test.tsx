@@ -65,4 +65,20 @@ describe('Department page', () => {
     while (!(relabel as HTMLButtonElement).disabled) fireEvent.click(relabel);
     expect(screen.getByRole('button', {name: /Ανοικτές εκκρεμότητες/}).textContent).toContain('4');
   });
+
+  it('offers the department the same filters as Sterilization: company, limit of uses, usage and expiry', () => {
+    renderPage(<DepartmentPage />, {path: '/department/tools', signedIn: department});
+    const rows = () =>
+      document.querySelectorAll('.department-assets-panel a, .department-assets-panel button.department-row').length;
+    const before = rows();
+    fireEvent.click(screen.getByRole('button', {name: /Φίλτρα/}));
+    const selects = screen.getAllByRole('combobox') as HTMLSelectElement[];
+    const texts = selects.map(s => s.options[0].textContent);
+    expect(texts).toEqual(
+      expect.arrayContaining(['Όλες οι εταιρείες', 'Με ή χωρίς όριο', 'Όλοι οι τύποι χρήσης', 'Κάθε λήξη']),
+    );
+    const limit = selects.find(s => s.options[0].textContent === 'Με ή χωρίς όριο')!;
+    fireEvent.change(limit, {target: {value: 'LIMITED'}});
+    expect(rows()).toBeLessThanOrEqual(before);
+  });
 });

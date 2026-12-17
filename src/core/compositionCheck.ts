@@ -74,6 +74,21 @@ export function compositionLines(
   return [...lines, ...rest];
 }
 
+/**
+ * A Set's template as it now holds: each line asks for no more than the Set has of it, and lines it has none of go
+ * («Παραμονή ως έχει» after an instrument left without a replacement). A Set with no template keeps none.
+ */
+export function templateAsHeld(
+  template: readonly TemplateLine[] | undefined,
+  members: readonly Member[],
+): TemplateLine[] | undefined {
+  if (!template?.length) return template ? [...template] : template;
+  const lines = compositionLines(template, members);
+  return template
+    .map((line, index) => ({...line, quantity: Math.min(line.quantity, lines[index].present)}))
+    .filter(line => line.quantity > 0);
+}
+
 type Requirement = {code: string; name: string; quantity: number};
 type Added = {code?: string; name: string};
 

@@ -1,5 +1,23 @@
 /** English UI text, keyed by the Greek text shown in the Greek UI (see i18n/index.ts). */
 export const en: Record<string, string> = {
+  'Στο Σετ λείπει 1 εργαλείο': '1 instrument missing from the Set',
+  'Το Σετ έχει 1 εργαλείο παραπάνω': 'The Set has 1 instrument more',
+  'Στο Σετ λείπουν {0} εργαλεία': '{0} instruments missing from the Set',
+  'Το Σετ έχει {0} εργαλεία παραπάνω': 'The Set has {0} instruments more',
+  'Τι έγινε': 'What happened',
+  'Δεν βρέθηκε η κίνηση στο ιστορικό· η σύνθεση διαφέρει από τα εργαλεία του Σετ.':
+    "No movement found in the history; the composition differs from the Set's instruments.",
+  'Τι θέλετε να γίνει;': 'What would you like to do?',
+  'Ένα ίδιο εργαλείο ({0}) από το απόθεμα ή άλλο Σετ μπαίνει στη θέση του.':
+    'A same instrument ({0}) from stock or another Set takes its place.',
+  'Ένα ίδιο εργαλείο από το απόθεμα ή άλλο Σετ μπαίνει στη θέση του.':
+    'A same instrument from stock or another Set takes its place.',
+  'Επιλέγετε όποιο εργαλείο θέλετε να μπει στο Σετ.': 'Choose any instrument to put into the Set.',
+  'Η σύνθεση του Σετ γίνεται {0} εργαλεία, όσα έχει τώρα.':
+    "The Set's composition becomes {0} instruments, as many as it has now.",
+  Αργότερα: 'Later',
+  Συνέχεια: 'Continue',
+  '{0}: η σύνθεση ορίστηκε σε {1} εργαλεία.': '{0}: composition set to {1} instruments.',
   'Χρήσεις σε ασθενείς': 'Uses on patients',
   'Δεν υπάρχουν χρήσεις.': 'No uses.',
   'Οι τελευταίες {0} από {1} χρήσεις.': 'The latest {0} of {1} uses.',

@@ -457,5 +457,7 @@ export type SurgiStoreValue = {
   /** Set compositions take the names their instruments now carry. */
   syncCompositionNames: () => void;
   addToolsToSet: (setId: string, toolIds: string[]) => void;
+  /** «Παραμονή ως έχει»: the Set's composition becomes the instruments it holds now. */
+  keepSetComposition: (setId: string) => void;
   clearToast: () => void;
 };

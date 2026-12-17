@@ -10,11 +10,20 @@ import {useSetColorQuestion} from './useSetColorQuestion';
 
 type Source = 'STOCK' | 'SET_MEMBER' | 'STANDALONE';
 
-export default function AddToolsToSetModal({setId, onClose}: {setId: string; onClose: () => void}) {
+export default function AddToolsToSetModal({
+  setId,
+  onClose,
+  initialQuery = '',
+}: {
+  setId: string;
+  onClose: () => void;
+  /** A search to start with (the code of an instrument to replace). */
+  initialQuery?: string;
+}) {
   const {tools, sets, addToolsToSet, applyColorPlan} = useSurgi();
   const colorQuestion = useSetColorQuestion();
   const [source, setSource] = useState<Source>('STOCK');
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQuery);
   const [department, setDepartment] = useState('');
   const [specialty, setSpecialty] = useState('');
   const [manufacturer, setManufacturer] = useState('');
