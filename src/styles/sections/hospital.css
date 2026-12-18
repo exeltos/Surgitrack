@@ -526,6 +526,19 @@
 .dash-list li:last-child {
   border-bottom: 0;
 }
+.dash-list li > button.dash-row-button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dash-list li > button.dash-row-button:hover b,
 .dash-list li > a:hover b {
   text-decoration: underline;
 }

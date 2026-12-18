@@ -101,9 +101,11 @@ export function useListMemory(contentRef: React.RefObject<HTMLElement>) {
       write(VISITED_CODE_KEY, codes);
     }
   }
+  // The page's own tab stays (the history inside Traceability is its «?tab=history»).
+  const tab = new URLSearchParams(location.search).get('tab');
   useEffect(() => {
-    if (preset) navigate(path, {replace: true});
-  }, [preset, path, navigate]);
+    if (preset) navigate(tab ? `${path}?${new URLSearchParams({tab}).toString()}` : path, {replace: true});
+  }, [preset, path, tab, navigate]);
 
   // Remember scroll positions as the user scrolls.
   useEffect(() => {

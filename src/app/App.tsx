@@ -91,7 +91,11 @@ const Guard = ({permission, children}: {permission: Permission | Permission[]; c
 /** «Ιστορικό» is a tab of Traceability for whoever has Traceability; a department keeps its own page. */
 function MovementsRoute() {
   const {can} = useSurgi();
-  return can('traceability.view') ? <Navigate to="/traceability?tab=history" replace /> : <MovementsPage />;
+  const {search} = useLocation();
+  // Who has Traceability finds the history there: a link's filters (?preset=1&q=…) go with it.
+  const params = new URLSearchParams(search);
+  params.set('tab', 'history');
+  return can('traceability.view') ? <Navigate to={`/traceability?${params.toString()}`} replace /> : <MovementsPage />;
 }
 
 export default function App() {
