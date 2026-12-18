@@ -1,5 +1,5 @@
 import {displayAssetName} from '../../core/demoNames';
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useState, type ReactNode} from 'react';
 import {Link} from 'react-router-dom';
 import {
   Activity,
@@ -30,6 +30,7 @@ import {movementText} from '../../core/movementText';
 import {equipmentChanges, type EquipmentChange} from '../../core/equipmentChanges';
 import PromoCards from '../../components/layout/PromoCards';
 import TodayBand from '../../components/layout/TodayBand';
+import AssetSheetDialog from '../reports/AssetSheetDialog';
 
 /** Where an item is in the sterilization cycle, in process order. */
 const PROCESS_STATES: AssetState[] = [
@@ -68,7 +69,7 @@ const plainStatus = (text: string) =>
     .trim();
 
 export default function HospitalOverviewPage() {
-  const {sets, tools, retiredTools, issues, movements, lifecycleAlerts, purchaseOrders, processLoads} = useSurgi();
+  const {sets, tools, retiredTools, issues, movements, lifecycleAlerts, purchaseOrders, processLoads, can} = useSurgi();
   // An issue or a movement names its Set or instrument as «barcode · name»: its row opens that card.
   const assetPath = (label: string) => {
     const barcode = label.split(' · ')[0].trim().toUpperCase();
@@ -80,6 +81,43 @@ export default function HospitalOverviewPage() {
     const tool = tools.find(known);
     return tool ? `/tools/${tool.id}` : undefined;
   };
+  /** A dd/mm/yyyy… date as the history's date filters take it (yyyy-mm-dd). */
+  const dayOf = (at: string) => {
+    const match = at.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    return match ? `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}` : '';
+  };
+  /** The history with these filters: in Traceability for who has it (its «Όλες οι κινήσεις» tab), else on its own. */
+  const historyPath = (filters: Record<string, string>) =>
+    can('traceability.view')
+      ? `/traceability?${new URLSearchParams({tab: 'history', preset: '1', ...filters}).toString()}`
+      : presetPath('/movements', filters);
+  /**
+   * Where an activity row opens: a Set's or an instrument's card; a retired instrument's sheet (it has no card); an
+   * instrument no longer kept (deleted) in the history, showing its own movements only.
+   */
+  const targetOf = (label: string): {to: string} | {sheet: string} => {
+    const to = assetPath(label);
+    if (to) return {to};
+    const barcode = label.split(' · ')[0].trim().toUpperCase();
+    if (retiredTools.some(t => t.barcode.toUpperCase() === barcode)) return {sheet: barcode};
+    return {to: historyPath({q: barcode})};
+  };
+  /** Several made together («3 εργαλεία»): the history of that day, showing those changes. */
+  const groupTarget = (c: EquipmentChange) => {
+    const day = dayOf(c.moves[0].at);
+    return historyPath({q: c.head, dateFrom: day, dateTo: day, kind: c.moves[0].assetKind});
+  };
+  const [sheet, setSheet] = useState<string | null>(null);
+  const rowLink = (target: {to: string} | {sheet: string}, children: ReactNode, title?: string) =>
+    'to' in target ? (
+      <Link to={target.to} title={title}>
+        {children}
+      </Link>
+    ) : (
+      <button type="button" className="dash-row-button" title={title} onClick={() => setSheet(target.sheet)}>
+        {children}
+      </button>
+    );
   const {departments, systemSettings, sterilizationWorkflow} = useLibraries();
   const {lang} = useAppPreferences();
   const L = (el: string, en: string) => (lang === 'el' ? el : en);
@@ -627,17 +665,19 @@ export default function HospitalOverviewPage() {
                 return (
                   <li key={c.key} className={`change-${c.kind.toLowerCase()}`}>
                     <Icon size={15} />
-                    <Link
-                      to={(c.moves.length === 1 && assetPath(first.asset)) || '/movements'}
-                      title={c.moves.length > 1 ? c.moves.map(m => displayAssetName(m.asset)).join('\n') : undefined}
-                    >
-                      <b>{changeTitle(c)}</b>
-                      <small>
-                        {changeLabel(c)}
-                        {where.length === 2 && where[0] !== where[1] ? ` · ${where[0]} → ${where[1]}` : ''} · {first.at}
-                        {first.by ? ` · ${trData(first.by)}` : ''}
-                      </small>
-                    </Link>
+                    {rowLink(
+                      c.moves.length === 1 ? targetOf(first.asset) : {to: groupTarget(c)},
+                      <>
+                        <b>{changeTitle(c)}</b>
+                        <small>
+                          {changeLabel(c)}
+                          {where.length === 2 && where[0] !== where[1] ? ` · ${where[0]} → ${where[1]}` : ''} ·{' '}
+                          {first.at}
+                          {first.by ? ` · ${trData(first.by)}` : ''}
+                        </small>
+                      </>,
+                      c.moves.length > 1 ? c.moves.map(m => displayAssetName(m.asset)).join('\n') : undefined,
+                    )}
                   </li>
                 );
               })}
@@ -654,12 +694,15 @@ export default function HospitalOverviewPage() {
               {shownMovements.slice(0, 10).map(m => (
                 <li key={m.id}>
                   <History size={15} />
-                  <Link to={assetPath(m.asset) || '/movements'}>
-                    <b>{displayAssetName(m.asset)}</b>
-                    <small>
-                      {plainStatus(movementText(m.status))} · {trData(m.from)} → {trData(m.to)} · {m.at}
-                    </small>
-                  </Link>
+                  {rowLink(
+                    targetOf(m.asset),
+                    <>
+                      <b>{displayAssetName(m.asset)}</b>
+                      <small>
+                        {plainStatus(movementText(m.status))} · {trData(m.from)} → {trData(m.to)} · {m.at}
+                      </small>
+                    </>,
+                  )}
                 </li>
               ))}
               {shownMovements.length === 0 && (
@@ -671,6 +714,7 @@ export default function HospitalOverviewPage() {
           )}
         </section>
       </div>
+      {sheet && <AssetSheetDialog barcode={sheet} onClose={() => setSheet(null)} />}
     </div>
   );
 }
