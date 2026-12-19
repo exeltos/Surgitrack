@@ -53,7 +53,7 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_STORAGE_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_STORAGE_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ env.SUPABASE_STORAGE_REGION }}
-          AWS_MAX_ATTEMPTS: "10"
+          AWS_MAX_ATTEMPTS: '10'
           AWS_RETRY_MODE: adaptive
         run: |
           set -euo pipefail
