@@ -50,8 +50,8 @@ jobs:
           set -euo pipefail
           mkdir -p "$WORK/data" "$WORK/manifests"
           info_key="$(aws s3api list-objects-v2 --bucket "$AWS_BACKUP_BUCKET" --prefix "$MANIFESTS_PREFIX" \
-            --query 'reverse(sort_by(Contents[?ends_with(Key, `manifest.info`)], &LastModified))[0].Key' --output text)"
-          if [ -z "$info_key" ] || [ "$info_key" = "None" ]; then
+            --output json | jq -r '[.Contents // [] | .[] | select(.Key | endswith("manifest.info"))] | sort_by(.LastModified) | last | .Key // empty')"
+          if [ -z "$info_key" ]; then
             echo "::error::No storage backup manifest found under s3://$AWS_BACKUP_BUCKET/$MANIFESTS_PREFIX"
             exit 1
           fi

@@ -53,8 +53,8 @@ jobs:
           set -euo pipefail
           mkdir -p restore
           latest_dump="$(aws s3api list-objects-v2 --bucket "$S3_BUCKET" --prefix "$S3_PREFIX" --region "$AWS_REGION" \
-            --query 'reverse(sort_by(Contents[?ends_with(Key, `.dump`)], &LastModified))[0].Key' --output text)"
-          if [ -z "$latest_dump" ] || [ "$latest_dump" = "None" ]; then
+            --output json | jq -r '[.Contents // [] | .[] | select(.Key | endswith(".dump"))] | sort_by(.LastModified) | last | .Key // empty')"
+          if [ -z "$latest_dump" ]; then
             echo "::error::No database backup found under s3://$S3_BUCKET/$S3_PREFIX"
             exit 1
           fi
