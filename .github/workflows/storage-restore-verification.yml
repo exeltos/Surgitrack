@@ -1,0 +1,90 @@
+# Surgitrack Storage restore verification
+#
+# Part of the AWS backup set for Surgitrack (same pattern as ISOWISE / AuditWise):
+#   production-backup.yml            database (pg_dump) -> S3, every night
+#   storage-backup.yml               Supabase Storage files -> S3, every night
+#   restore-verification.yml         latest database backup restored into an empty PostgreSQL, weekly
+#   storage-restore-verification.yml files downloaded back from S3 and checked against SHA-256, weekly
+#
+# S3 layout (bucket cloudqmbackups, eu-west-1; each app under its own folders so the
+# ISOWISE folders postgres/, storage/, storage-manifests/ are never touched):
+#   db/surgitrack/YYYY/MM/DD/surgitrack-<stamp>.dump + .sha256
+#   files/surgitrack/<storage bucket>/<object key>
+#   files-manifests/surgitrack/YYYY/MM/DD/HHMMSS/<storage bucket>.sha256 | .files, manifest.info
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions). A run without them fails,
+# so a night without a backup is never green:
+#   CLOUDQM_AWS_ACCESS_KEY_ID / CLOUDQM_AWS_SECRET_ACCESS_KEY   the AWS upload user (same as ISOWISE)
+#
+# Downloads the files back from S3 and checks every one against the SHA-256 list of the
+# newest storage backup.
+name: Surgitrack Storage Restore Verification
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: surgitrack-storage-restore-verification
+  cancel-in-progress: false
+
+jobs:
+  restore-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_BACKUP_BUCKET: cloudqmbackups
+      AWS_DEFAULT_REGION: eu-west-1
+      FILES_PREFIX: files/surgitrack
+      MANIFESTS_PREFIX: files-manifests/surgitrack/
+      WORK: ${{ github.workspace }}/storage-restore
+      AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDQM_AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDQM_AWS_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Download latest manifests
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK/data" "$WORK/manifests"
+          info_key="$(aws s3api list-objects-v2 --bucket "$AWS_BACKUP_BUCKET" --prefix "$MANIFESTS_PREFIX" \
+            --output json | jq -r '[.Contents // [] | .[] | select(.Key | endswith("manifest.info"))] | sort_by(.LastModified) | last | .Key // empty')"
+          if [ -z "$info_key" ]; then
+            echo "::error::No storage backup manifest found under s3://$AWS_BACKUP_BUCKET/$MANIFESTS_PREFIX"
+            exit 1
+          fi
+          run_prefix="${info_key%manifest.info}"
+          echo "Manifest set: $run_prefix"
+          aws s3 cp "s3://$AWS_BACKUP_BUCKET/$run_prefix" "$WORK/manifests/" --recursive --only-show-errors
+          ls "$WORK/manifests"/*.sha256 > /dev/null
+
+      - name: Download files from AWS
+        run: |
+          set -euo pipefail
+          for m in "$WORK"/manifests/*.sha256; do
+            bucket="$(basename "$m" .sha256)"
+            mkdir -p "$WORK/data/$bucket"
+            aws s3 sync "s3://$AWS_BACKUP_BUCKET/$FILES_PREFIX/$bucket/" "$WORK/data/$bucket/" --only-show-errors
+          done
+
+      - name: Verify SHA-256 integrity
+        run: |
+          set -euo pipefail
+          cd "$WORK/data"
+          total=0
+          for m in "$WORK"/manifests/*.sha256; do
+            bucket="$(basename "$m" .sha256)"
+            if [ -s "$m" ]; then
+              sha256sum --check --quiet "$m"
+            fi
+            n="$(wc -l < "$m")"
+            total="$((total + n))"
+            echo "$bucket verified files: $n"
+          done
+          echo "Storage restore verification passed: $total file(s) match their SHA-256." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Cleanup
+        if: always()
+        run: rm -rf "$WORK"

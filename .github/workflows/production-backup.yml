@@ -1,0 +1,109 @@
+# Surgitrack database backup to AWS S3
+#
+# Part of the AWS backup set for Surgitrack (same pattern as ISOWISE / AuditWise):
+#   production-backup.yml            database (pg_dump) -> S3, every night
+#   storage-backup.yml               Supabase Storage files -> S3, every night
+#   restore-verification.yml         latest database backup restored into an empty PostgreSQL, weekly
+#   storage-restore-verification.yml files downloaded back from S3 and checked against SHA-256, weekly
+#
+# S3 layout (bucket cloudqmbackups, eu-west-1; each app under its own folders so the
+# ISOWISE folders postgres/, storage/, storage-manifests/ are never touched):
+#   db/surgitrack/YYYY/MM/DD/surgitrack-<stamp>.dump + .sha256
+#   files/surgitrack/<storage bucket>/<object key>
+#   files-manifests/surgitrack/YYYY/MM/DD/HHMMSS/<storage bucket>.sha256 | .files, manifest.info
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions). A run without them fails,
+# so a night without a backup is never green:
+#   SUPABASE_DB_URL                      Supabase -> Connect -> Session pooler URI, with the database password
+#   CLOUDQM_AWS_ACCESS_KEY_ID / CLOUDQM_AWS_SECRET_ACCESS_KEY   the AWS upload user (same as ISOWISE)
+name: Surgitrack Production Backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: surgitrack-production-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_REGION: eu-west-1
+      S3_BUCKET: cloudqmbackups
+      S3_PREFIX: db/surgitrack
+      PG_IMAGE: postgres:17
+    steps:
+      - name: Create PostgreSQL logical backup
+        shell: bash
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Secret SUPABASE_DB_URL is not set; no backup was made."
+            exit 1
+          fi
+          mkdir -p backup
+          stamp="$(date -u +'%Y-%m-%dT%H-%M-%SZ')"
+          dump="backup/surgitrack-${stamp}.dump"
+          manifest="backup/surgitrack-${stamp}.sha256"
+
+          docker run --rm \
+            -e SUPABASE_DB_URL \
+            -v "$PWD/backup:/backup" \
+            "$PG_IMAGE" \
+            pg_dump --dbname="$SUPABASE_DB_URL" \
+              --format=custom \
+              --no-owner \
+              --no-privileges \
+              --file="/backup/$(basename "$dump")"
+
+          test -s "$dump"
+          (cd backup && sha256sum "$(basename "$dump")") > "$manifest"
+          echo "BACKUP_FILE=$dump" >> "$GITHUB_ENV"
+          echo "MANIFEST_FILE=$manifest" >> "$GITHUB_ENV"
+          echo "Dump size: $(du -h "$dump" | cut -f1)"
+
+      - name: Upload backup to private S3 bucket
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDQM_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDQM_AWS_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::Secrets CLOUDQM_AWS_ACCESS_KEY_ID / CLOUDQM_AWS_SECRET_ACCESS_KEY are not set; the backup was not uploaded."
+            exit 1
+          fi
+          prefix="$S3_PREFIX/$(date -u +'%Y/%m/%d')"
+          echo "S3_DAY_PREFIX=$prefix" >> "$GITHUB_ENV"
+          for f in "$BACKUP_FILE" "$MANIFEST_FILE"; do
+            aws s3 cp "$f" "s3://$S3_BUCKET/$prefix/$(basename "$f")" \
+              --region "$AWS_REGION" \
+              --sse AES256 \
+              --only-show-errors
+          done
+
+      - name: Verify uploaded backup
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDQM_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDQM_AWS_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          key="$S3_DAY_PREFIX/$(basename "$BACKUP_FILE")"
+          local_size="$(stat -c %s "$BACKUP_FILE")"
+          remote_size="$(aws s3api head-object --bucket "$S3_BUCKET" --key "$key" --region "$AWS_REGION" --query ContentLength --output text)"
+          if [ "$local_size" != "$remote_size" ]; then
+            echo "::error::Uploaded size $remote_size differs from local size $local_size."
+            exit 1
+          fi
+          echo "Backup verified: s3://$S3_BUCKET/$key ($remote_size bytes)"
+          echo "Backup stored at s3://$S3_BUCKET/$key ($(du -h "$BACKUP_FILE" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"

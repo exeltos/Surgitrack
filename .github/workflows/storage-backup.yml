@@ -1,0 +1,168 @@
+# Surgitrack Supabase Storage backup to AWS S3
+#
+# Part of the AWS backup set for Surgitrack (same pattern as ISOWISE / AuditWise):
+#   production-backup.yml            database (pg_dump) -> S3, every night
+#   storage-backup.yml               Supabase Storage files -> S3, every night
+#   restore-verification.yml         latest database backup restored into an empty PostgreSQL, weekly
+#   storage-restore-verification.yml files downloaded back from S3 and checked against SHA-256, weekly
+#
+# S3 layout (bucket cloudqmbackups, eu-west-1; each app under its own folders so the
+# ISOWISE folders postgres/, storage/, storage-manifests/ are never touched):
+#   db/surgitrack/YYYY/MM/DD/surgitrack-<stamp>.dump + .sha256
+#   files/surgitrack/<storage bucket>/<object key>
+#   files-manifests/surgitrack/YYYY/MM/DD/HHMMSS/<storage bucket>.sha256 | .files, manifest.info
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions). A run without them fails,
+# so a night without a backup is never green:
+#   SUPABASE_STORAGE_ACCESS_KEY_ID / SUPABASE_STORAGE_SECRET_ACCESS_KEY   Supabase -> Storage -> S3 Configuration -> New access key
+#   CLOUDQM_AWS_ACCESS_KEY_ID / CLOUDQM_AWS_SECRET_ACCESS_KEY   the AWS upload user (same as ISOWISE)
+#
+# Every Storage bucket of the project is copied (the list is read on each run, so a new
+# bucket is included without changing this file). Files are never removed from the copy,
+# so a file deleted in the app can still be recovered.
+name: Surgitrack Storage Backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '5 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: surgitrack-storage-backup
+  cancel-in-progress: false
+
+jobs:
+  storage-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_STORAGE_ENDPOINT: https://oklyqnoqzbhjudqbkulq.storage.supabase.co/storage/v1/s3
+      SUPABASE_STORAGE_REGION: eu-west-1
+      AWS_BACKUP_BUCKET: cloudqmbackups
+      AWS_BACKUP_REGION: eu-west-1
+      FILES_PREFIX: files/surgitrack
+      MANIFESTS_PREFIX: files-manifests/surgitrack
+      WORK: ${{ github.workspace }}/storage
+
+    steps:
+      - name: Download every Supabase Storage bucket
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_STORAGE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_STORAGE_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ env.SUPABASE_STORAGE_REGION }}
+          AWS_MAX_ATTEMPTS: '10'
+          AWS_RETRY_MODE: adaptive
+        run: |
+          set -euo pipefail
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::Secrets SUPABASE_STORAGE_ACCESS_KEY_ID / SUPABASE_STORAGE_SECRET_ACCESS_KEY are not set; no files were backed up."
+            exit 1
+          fi
+          # Fewer parallel requests: bursts against the Supabase S3 endpoint cause opaque GetObject errors.
+          aws configure set default.s3.max_concurrent_requests 4
+          aws configure set default.s3.max_queue_size 1000
+          mkdir -p "$WORK/data"
+
+          aws s3api list-buckets --endpoint-url "$SUPABASE_STORAGE_ENDPOINT" \
+            --query 'Buckets[].[Name]' --output text > "$WORK/buckets.raw"
+          { grep -v '^None$' "$WORK/buckets.raw" || true; } | sort > "$WORK/buckets.txt"
+          if [ ! -s "$WORK/buckets.txt" ]; then
+            echo "::error::No Storage bucket could be listed from the Supabase project."
+            exit 1
+          fi
+          echo "Buckets: $(paste -sd, "$WORK/buckets.txt")"
+
+          while IFS= read -r bucket; do
+            dest="$WORK/data/$bucket"
+            mkdir -p "$dest"
+            attempt=1
+            until aws s3 sync "s3://$bucket/" "$dest/" --endpoint-url "$SUPABASE_STORAGE_ENDPOINT" --only-show-errors; do
+              if [ "$attempt" -ge 5 ]; then
+                echo "$bucket: sync still reports errors after 5 attempts; checking completeness."
+                break
+              fi
+              echo "$bucket: sync attempt $attempt failed; retrying in $((attempt * 15))s..."
+              sleep "$((attempt * 15))"
+              attempt="$((attempt + 1))"
+            done
+
+            # Completeness gate: every object listed in the bucket must exist locally.
+            aws s3api list-objects-v2 --bucket "$bucket" --endpoint-url "$SUPABASE_STORAGE_ENDPOINT" \
+              --query 'Contents[].[Key]' --output text > "$WORK/$bucket.remote.raw"
+            { grep -v '^None$' "$WORK/$bucket.remote.raw" || true; } > "$WORK/$bucket.remote.keys"
+            missing=0
+            while IFS= read -r key; do
+              [ -z "$key" ] && continue
+              case "$key" in */) continue ;; esac
+              if [ ! -f "$dest/$key" ]; then
+                echo "$bucket MISSING after sync: $key"
+                missing="$((missing + 1))"
+              fi
+            done < "$WORK/$bucket.remote.keys"
+            if [ "$missing" -gt 0 ]; then
+              echo "::error::$missing object(s) could not be downloaded from bucket $bucket."
+              exit 1
+            fi
+            echo "$bucket: $(find "$dest" -type f | wc -l) file(s) downloaded"
+          done < "$WORK/buckets.txt"
+
+      - name: Build backup manifests
+        run: |
+          set -euo pipefail
+          cd "$WORK/data"
+          mkdir -p "$WORK/manifests"
+          while IFS= read -r bucket; do
+            find "$bucket" -type f -print0 | sort -z | xargs -0 -r sha256sum > "$WORK/manifests/$bucket.sha256"
+            find "$bucket" -type f | sort > "$WORK/manifests/$bucket.files"
+          done < "$WORK/buckets.txt"
+          printf 'created_at_utc=%s\nsupabase_project=oklyqnoqzbhjudqbkulq\nsource_buckets=%s\n' \
+            "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" "$(paste -sd, "$WORK/buckets.txt")" > "$WORK/manifests/manifest.info"
+
+      - name: Upload files and manifests to AWS S3
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDQM_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDQM_AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ env.AWS_BACKUP_REGION }}
+        run: |
+          set -euo pipefail
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ]; then
+            echo "::error::Secrets CLOUDQM_AWS_ACCESS_KEY_ID / CLOUDQM_AWS_SECRET_ACCESS_KEY are not set; the files were not uploaded."
+            exit 1
+          fi
+          while IFS= read -r bucket; do
+            aws s3 sync "$WORK/data/$bucket/" "s3://$AWS_BACKUP_BUCKET/$FILES_PREFIX/$bucket/" --sse AES256 --only-show-errors
+          done < "$WORK/buckets.txt"
+          stamp="$(date -u +'%Y/%m/%d/%H%M%S')"
+          # The manifest.info goes last: the restore check takes the newest one as a complete set.
+          for f in "$WORK"/manifests/*.sha256 "$WORK"/manifests/*.files "$WORK/manifests/manifest.info"; do
+            aws s3 cp "$f" "s3://$AWS_BACKUP_BUCKET/$MANIFESTS_PREFIX/$stamp/$(basename "$f")" --sse AES256 --only-show-errors
+          done
+
+      - name: Verify AWS copy
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDQM_AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDQM_AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ env.AWS_BACKUP_REGION }}
+        run: |
+          set -euo pipefail
+          echo "| Bucket | Files in Supabase | Files in AWS |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r bucket; do
+            local_count="$(find "$WORK/data/$bucket" -type f | wc -l)"
+            aws s3api list-objects-v2 --bucket "$AWS_BACKUP_BUCKET" --prefix "$FILES_PREFIX/$bucket/" \
+              --query 'Contents[].[Key]' --output text > "$WORK/$bucket.aws.raw"
+            remote_count="$({ grep -v '^None$' "$WORK/$bucket.aws.raw" || true; } | wc -l)"
+            echo "$bucket: supabase=$local_count aws=$remote_count"
+            echo "| $bucket | $local_count | $remote_count |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$remote_count" -lt "$local_count" ]; then
+              echo "::error::The AWS copy of $bucket has fewer files than Supabase."
+              exit 1
+            fi
+          done < "$WORK/buckets.txt"
+
+      - name: Cleanup temporary files
+        if: always()
+        run: rm -rf "$WORK"

@@ -1,0 +1,150 @@
+# Surgitrack database restore verification
+#
+# Part of the AWS backup set for Surgitrack (same pattern as ISOWISE / AuditWise):
+#   production-backup.yml            database (pg_dump) -> S3, every night
+#   storage-backup.yml               Supabase Storage files -> S3, every night
+#   restore-verification.yml         latest database backup restored into an empty PostgreSQL, weekly
+#   storage-restore-verification.yml files downloaded back from S3 and checked against SHA-256, weekly
+#
+# S3 layout (bucket cloudqmbackups, eu-west-1; each app under its own folders so the
+# ISOWISE folders postgres/, storage/, storage-manifests/ are never touched):
+#   db/surgitrack/YYYY/MM/DD/surgitrack-<stamp>.dump + .sha256
+#   files/surgitrack/<storage bucket>/<object key>
+#   files-manifests/surgitrack/YYYY/MM/DD/HHMMSS/<storage bucket>.sha256 | .files, manifest.info
+#
+# Repository secrets (Settings -> Secrets and variables -> Actions). A run without them fails,
+# so a night without a backup is never green:
+#   CLOUDQM_AWS_ACCESS_KEY_ID / CLOUDQM_AWS_SECRET_ACCESS_KEY   the AWS upload user (same as ISOWISE)
+#
+# Takes the newest dump from S3, checks its SHA-256, restores it into an empty, throw-away
+# PostgreSQL 17 on the runner and checks that the application tables came back with rows.
+# Supabase-only extensions (vault, pg_net, pg_cron, pgjwt) do not exist outside Supabase and
+# are left out of this test restore only.
+name: Surgitrack Restore Verification
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: surgitrack-restore-verification
+  cancel-in-progress: false
+
+jobs:
+  restore-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_REGION: eu-west-1
+      S3_BUCKET: cloudqmbackups
+      S3_PREFIX: db/surgitrack/
+      PG_IMAGE: postgres:17
+      AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDQM_AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDQM_AWS_SECRET_ACCESS_KEY }}
+
+    steps:
+      - name: Download latest backup
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p restore
+          latest_dump="$(aws s3api list-objects-v2 --bucket "$S3_BUCKET" --prefix "$S3_PREFIX" --region "$AWS_REGION" \
+            --output json | jq -r '[.Contents // [] | .[] | select(.Key | endswith(".dump"))] | sort_by(.LastModified) | last | .Key // empty')"
+          if [ -z "$latest_dump" ]; then
+            echo "::error::No database backup found under s3://$S3_BUCKET/$S3_PREFIX"
+            exit 1
+          fi
+          aws s3 cp "s3://$S3_BUCKET/$latest_dump" restore/production.dump --region "$AWS_REGION" --only-show-errors
+          aws s3 cp "s3://$S3_BUCKET/${latest_dump%.dump}.sha256" restore/production.sha256 --region "$AWS_REGION" --only-show-errors
+          echo "RESTORE_SOURCE=$latest_dump" >> "$GITHUB_ENV"
+
+      - name: Verify SHA-256 checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="$(awk '{print $1}' restore/production.sha256)"
+          actual="$(sha256sum restore/production.dump | awk '{print $1}')"
+          test -n "$expected"
+          if [ "$expected" != "$actual" ]; then
+            echo "::error::Checksum mismatch for $RESTORE_SOURCE"
+            exit 1
+          fi
+          echo "Checksum verified."
+
+      - name: Start isolated PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name restore-test -e POSTGRES_PASSWORD=restore_test_only -e POSTGRES_DB=restore_db "$PG_IMAGE"
+          for i in {1..30}; do
+            if docker exec restore-test pg_isready -U postgres -d restore_db >/dev/null 2>&1; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::Temporary PostgreSQL did not become ready."
+          exit 1
+
+      - name: Prepare portable restore list
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker cp restore/production.dump restore-test:/tmp/production.dump
+          docker exec restore-test pg_restore --list /tmp/production.dump > restore/restore.list
+          sed -i -E \
+            -e '/EXTENSION - (supabase_vault|pg_net|pg_cron|pgjwt)( |$)/d' \
+            -e '/COMMENT - EXTENSION (supabase_vault|pg_net|pg_cron|pgjwt)( |$)/d' \
+            -e '/ (TABLE DATA|SEQUENCE SET|TABLE|SEQUENCE|VIEW|FUNCTION) (vault|cron|net) /d' \
+            -e '/ vault[. ]/d' \
+            restore/restore.list
+          docker cp restore/restore.list restore-test:/tmp/restore.list
+
+      - name: Create Supabase compatibility roles
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec restore-test psql -U postgres -d restore_db -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN; CREATE ROLE authenticator NOLOGIN;"
+
+      - name: Restore backup into isolated database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec restore-test pg_restore \
+            --username=postgres \
+            --dbname=restore_db \
+            --no-owner \
+            --no-privileges \
+            --exit-on-error \
+            --use-list=/tmp/restore.list \
+            /tmp/production.dump
+
+      - name: Run restore integrity checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          q() { docker exec restore-test psql -U postgres -d restore_db -Atc "$1"; }
+          public_tables="$(q "SELECT count(*) FROM pg_catalog.pg_tables WHERE schemaname = 'public';")"
+          public_rows="$(q "SELECT coalesce(sum((xpath('/row/c/text()', query_to_xml(format('select count(*) as c from public.%I', tablename), false, true, '')))[1]::text::bigint), 0) FROM pg_catalog.pg_tables WHERE schemaname = 'public';")"
+          users="$(q "SELECT count(*) FROM auth.users;" 2>/dev/null || echo 0)"
+          echo "Restore source: $RESTORE_SOURCE"
+          echo "Public tables: $public_tables, rows: $public_rows, user accounts: $users"
+          {
+            echo "## Restore verification"
+            echo "| | |"; echo "|---|---|"
+            echo "| Backup | $RESTORE_SOURCE |"
+            echo "| Application tables | $public_tables |"
+            echo "| Rows in application tables | $public_rows |"
+            echo "| User accounts | $users |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$public_tables" -lt 1 ] || [ "$public_rows" -lt 1 ]; then
+            echo "::error::Restore verification failed: no application data came back."
+            exit 1
+          fi
+          echo "Restore verification passed."
+
+      - name: Remove isolated database
+        if: always()
+        shell: bash
+        run: docker rm -f restore-test >/dev/null 2>&1 || true
